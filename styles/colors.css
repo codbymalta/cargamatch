@@ -1,0 +1,19 @@
+:root {
+    /* Brand */
+    --color-primary: #F57C00;
+    --color-secondary: #1C3D5A;
+
+    /* Backgrounds */
+    --background-primary: #081728;
+    --background-secondary: #1C3D5A;
+    --background-tertiary: #243B55;
+
+    /* Text */
+    --text-primary: #FFFFFF;
+    --text-secondary: #B0BEC5;
+
+    /*Status de acompanhamento*/
+    --status-online: #00C853;
+    --status-warning: #FFB300;
+    --status-error: #D32F2F;
+}

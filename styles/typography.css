@@ -1,0 +1,18 @@
+/* Font family */
+:root {
+    /* size */
+    --font-size-xxs: 08px;
+    --font-size-xs: 10px;
+    --font-size-s: 12px;
+    --font-size-m: 14px;
+    --font-size-l: 16px;
+    --font-size-xl: 20px;
+    --font-size-xxl: 40px;
+    --font-size-xxxl: 64px;
+
+    /* weight */
+    --font-weight-regular: 400;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --font-weight-extrabold: 900;
+}
