@@ -1,0 +1,7 @@
+body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /* background-color: var(--color-secondary); */
+    font-family: var(--typography-font-family);
+}

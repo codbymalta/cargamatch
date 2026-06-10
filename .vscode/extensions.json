@@ -1,0 +1,13 @@
+{
+    "recommendations": [
+        "hnw.vscode-auto-open-markdown-preview",
+        "formulahendry.code-runner",
+        "adpyke.codesnap",
+        "vunguyentuan.vscode-css-variables",
+        "hediet.vscode-drawio",
+        "figma.figma-vscode-extension",
+        "ritwickdey.LiveServer",
+        "MS-CEINTL.vscode-language-pack-pt-BR",
+        "esbenp.prettier-vscode",
+    ]
+}
