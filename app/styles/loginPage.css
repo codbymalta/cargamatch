@@ -1,0 +1,16 @@
+body {
+    background-color: var(--background-primary);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.terminal-container {
+    width: 420px;
+
+    padding: var(--space-xl);
+
+    background-color: var(--background-secondary);
+
+    border-left: 4px solid var(--color-primary);
+}
