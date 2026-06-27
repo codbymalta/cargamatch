@@ -1,16 +1,95 @@
 body {
+    margin: 0;
+    min-height: 100vh;
     background-color: var(--background-primary);
 
     display: flex;
     justify-content: center;
     align-items: center;
+    color: var(--text-primary);
 }
 .terminal-container {
-    width: 420px;
+    width: 520px;
 
-    padding: var(--space-xl);
+    padding: var(--space-xxl);
 
-    background-color: var(--background-secondary);
-
+    background: linear-gradient(180deg, #0d2035 0%, #081728 100%);
+    border: 1px solid rgba(255, 255, 255, 08);
     border-left: 4px solid var(--color-primary);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 45);
+}
+
+header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 32px;
+    padding-bottom: 40px;
+    border-bottom: rgba(255, 255, 255, 08);
+}
+
+header h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.material-icon {
+    color: var(--color-primary);
+    font-size: 32px;
+}
+
+.role-selector {
+    display: flex;
+    margin-bottom: 32px;
+}
+
+.btn-role,
+.btn-role-active {
+    flex: 1;
+    height: 56px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+
+    border: 1px solid rgba(255, 255, 255, 15);
+    color: var(--color-secondary);
+    cursor: pointer;
+    transition: 3s;
+}
+
+.btn-role-active {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.btn-role:hovver {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.imput-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.square-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.square-box::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-primary);
 }
