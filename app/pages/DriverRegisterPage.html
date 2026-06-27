@@ -23,40 +23,47 @@
                 <button class="btn-role"><i class="material-icon">apartment</i> DESPACHANTE</button>
             </div>
 
-            <i class="material-icon select_check_box">check_box</i>
+            <div class="status-icon">
+                <i class="material-icon select_check_box">check_box</i>
+            </div>
 
             <form>
                 <section>
-                    <button>PERFIL DE MOTORISTA</button>
+                    <button type="button">PERFIL DE MOTORISTA</button>
                 </section>
 
                 <section>
-                    <label>NOME COMPLETO *</label>
-                    <input type="text" />
+                    <label for="name">NOME</label>
+                    <input id="name" name="name" type="text" required />
                 </section>
 
                 <section>
-                    <label>ID DO OPERADOR (EMAIL) *</label>
-                    <input type="email" />
+                    <label for="email">ID DO OPERADOR (EMAIL)</label>
+                    <input id="email" name="email" type="email" required />
                 </section>
 
                 <section>
-                    <label>CIDADE BASE</label>
-                    <input type="text" />
+                    <label for="city">CIDADE BASE</label>
+                    <input id="city" name="city" type="text" required />
                 </section>
 
                 <section>
-                    <label>CÓDIGO DE ACESSO *</label>
-                    <input type="text" />
+                    <label for="password">SENHA</label>
+                    <input id="password" name="password" type="password" required />
                 </section>
 
                 <section>
-                    <label>VERIFICAR CÓDIGO *</label>
-                    <input type="text" />
+                    <label for="confirm_Password">VERIFICAR SENHA</label>
+                    <input id="confirm_Password" name="confirmPassword" type="password" required />
                 </section>
 
                 <section>
-                    <button>ENVIAR REGISTRO</button>
+                    <button type="submit">ENVIAR REGISTRO</button>
+                </section>
+
+                <section>
+                    <label>JÁ REGISTRADO?</label> <br />
+                    <a href="testing_hyperlink">VOLTAR AO TERMINAL DE LOGIN</a>
                 </section>
             </form>
         </main>
