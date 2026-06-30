@@ -15,7 +15,7 @@ body {
     font-family: var(--font-primary);
     font-size: var(--font-size-m);
     font-weight: var(--font-weight-regular);
-    letter-spacing: var(--letter-spacing-normal);
+    letter-spacing: var(--letter-spacing-normal); /*epaçamento entre as letrar*/
     line-height: var(--line-height-normal); /* espaçamento entre linhas */
 }
 .terminal-container {
