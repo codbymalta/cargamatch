@@ -1,71 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>DriverRegister</title>
         <link rel="stylesheet" href="../styles/_root.css" />
+        <link rel="stylesheet" href="../styles/driverRegister.css" />
     </head>
-
     <body>
-        <main class="terminal-container">
-            <header>
-                <h2>NOVO REGISTRO</h2>
-                <p>CONCLUSÃO DE DADOS</p>
-                <p>0%</p>
-            </header>
+        <div class="main">
+            <main class="terminal-container">
+                <header class="terminal-header">
+                    <div class="header-title">
+                        <i class="material-icons">check_box</i>
+                        <h1 class="terminal-title">NOVO REGISTRO</h1>
+                    </div>
+                    <div class="progress-info">
+                        <p>CONCLUSÃO DE DADOS</p>
+                        <span id="progressText">0%</span>
+                    </div>
+                </header>
 
-            <div class="role-selector">
-                <button class="btn-role-active">
-                    <i class="material-icon">local_shipping</i> MOTORISTA
-                </button>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
 
-                <button class="btn-role"><i class="material-icon">apartment</i> DESPACHANTE</button>
-            </div>
+                <div class="role-selector">
+                    <button type="button" class="btn-role active" data-role="motorista">
+                        <i class="material-icons">local_shipping</i>
+                        <span class="btn-text">PERFIL DE MOTORISTA</span>
+                    </button>
+                    <button type="button" class="btn-role" data-role="despachante">
+                        <i class="material-icons">apartment</i>
+                        <span class="btn-text">PERFIL DE DESPACHANTE</span>
+                    </button>
+                </div>
 
-            <div class="status-icon">
-                <i class="material-icon select_check_box">check_box</i>
-            </div>
+                <form id="registerForm">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="square-box" for="name">NOME COMPLETO *</label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                placeholder="Digite seu nome"
+                                required
+                            />
+                        </div>
+                        <div class="input-group">
+                            <label class="square-box" for="email">ID DO OPERADOR (EMAIL) *</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="motorista@rede.com"
+                                required
+                            />
+                        </div>
+                    </div>
 
-            <form>
-                <section>
-                    <button type="button">PERFIL DE MOTORISTA</button>
-                </section>
+                    <div class="input-group">
+                        <label class="square-box" for="city">CIDADE BASE</label>
+                        <input type="text" id="city" name="city" placeholder="São Paulo" required />
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="square-box" for="password">CÓDIGO DE ACESSO *</label>
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Mín 8 caracteres"
+                                required
+                            />
+                        </div>
+                        <div class="input-group">
+                            <label class="square-box" for="confirmPassword"
+                                >VERIFICAR CÓDIGO *</label
+                            >
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirmPassword"
+                                placeholder="Repetir código"
+                                required
+                            />
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-login">ENVIAR REGISTRO</button>
+                </form>
 
-                <section>
-                    <label for="name">NOME</label>
-                    <input id="name" name="name" type="text" required />
-                </section>
-
-                <section>
-                    <label for="email">ID DO OPERADOR (EMAIL)</label>
-                    <input id="email" name="email" type="email" required />
-                </section>
-
-                <section>
-                    <label for="city">CIDADE BASE</label>
-                    <input id="city" name="city" type="text" required />
-                </section>
-
-                <section>
-                    <label for="password">SENHA</label>
-                    <input id="password" name="password" type="password" required />
-                </section>
-
-                <section>
-                    <label for="confirm_Password">VERIFICAR SENHA</label>
-                    <input id="confirm_Password" name="confirmPassword" type="password" required />
-                </section>
-
-                <section>
-                    <button type="submit">ENVIAR REGISTRO</button>
-                </section>
-
-                <section>
-                    <label>JÁ REGISTRADO?</label> <br />
-                    <a href="testing_hyperlink">VOLTAR AO TERMINAL DE LOGIN</a>
-                </section>
-            </form>
-        </main>
+                <div class="terminal-footer">
+                    <p>JÁ REGISTRADO?</p>
+                    <a href="loginPage.html">VOLTAR AO TERMINAL DE LOGIN</a>
+                </div>
+            </main>
+        </div>
     </body>
 </html>
