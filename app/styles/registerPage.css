@@ -131,7 +131,17 @@ body {
     font-size: 1.3rem;
 }
 
-#registerForm {
+/*.registerForm {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+} */
+
+.registerForm {
+    display: none;
+}
+
+.register-Form.active {
     display: flex;
     flex-direction: column;
     gap: 24px;
