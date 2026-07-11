@@ -36,11 +36,10 @@
                     </button>
                 </div>
 
-                <!--
                 <form id="driverRegisterForm" class="register-form active">
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="name">NOME COMPLETO *</label>
+                            <label class="square-box" for="driverName">NOME COMPLETO *</label>
                             <input
                                 type="text"
                                 id="driverName"
@@ -50,11 +49,13 @@
                             />
                         </div>
                         <div class="input-group">
-                            <label class="square-box" for="email">ID DO OPERADOR (EMAIL) *</label>
+                            <label class="square-box" for="driverEmail"
+                                >ID DO OPERADOR (EMAIL) *</label
+                            >
                             <input
                                 type="email"
                                 id="driverEmail"
-                                name="email"
+                                name="driverEmail"
                                 placeholder="motorista@rede.com"
                                 required
                             />
@@ -75,23 +76,25 @@
                     </div>
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="password">CÓDIGO DE ACESSO *</label>
+                            <label class="square-box" for="driverPassword"
+                                >CÓDIGO DE ACESSO *</label
+                            >
                             <input
+                                id="driverPassword"
                                 type="password"
-                                id="password"
                                 name="driverPassword"
                                 placeholder="Mín 8 caracteres"
                                 required
                             />
                         </div>
                         <div class="input-group">
-                            <label class="square-box" for="confirmPassword"
+                            <label class="square-box" for="driverConfirmPassword"
                                 >VERIFICAR CÓDIGO *</label
                             >
                             <input
-                                type="password"
                                 id="driverConfirmPassword"
-                                name="confirmPassword"
+                                type="password"
+                                name="driverConfirmPassword"
                                 placeholder="Repetir código"
                                 required
                             />
@@ -99,52 +102,88 @@
                     </div>
                     <button type="submit" class="btn-login">ENVIAR REGISTRO</button>
                 </form>
--->
 
                 <form id="dispatcherRegisterForm" class="register-form">
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="empresa"> NOME DA EMPRESA * </label>
+                            <label class="square-box" for="dispatcherCompanyName"> NOME DA EMPRESA * </label>
 
                             <input
-                                id="empresa"
+                                id="dispatcherCompanyName"
                                 type="text"
+                                name="dispatcherCompanyName"
                                 placeholder="Digite o nome da empresa"
+                                required
                             />
                         </div>
 
                         <div class="input-group">
-                            <label class="square-box" for="cnpj"> ID DE REGISTRO (CNPJ) * </label>
+                            <label class="square-box" for="dispatcherCnpj">
+                                ID DE REGISTRO (CNPJ) *
+                            </label>
 
-                            <input id="dispatcherCnpj" type="text" placeholder="00.000.000/0000-00" />
+                            <input
+                                id="dispatcherCnpj"
+                                type="text"
+                                placeholder="00.000.000/0000-00"
+                                required
+                            />
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="email"> EMAIL DE DESPACHO * </label>
+                            <label class="square-box" for="dispatcherEmail">
+                                EMAIL DE DESPACHO *
+                            </label>
 
-                            <input id="dispatcherEmail" type="email" placeholder="email@empresa.com" />
+                            <input
+                                id="dispatcherEmail"
+                                type="email"
+                                placeholder="email@empresa.com"
+                                required
+                            />
                         </div>
 
                         <div class="input-group">
-                            <label class="square-box" for="telefone"> CANAL DE COMUNICAÇÃO </label>
+                            <label class="square-box" for="dispatcherPhone">
+                                CANAL DE COMUNICAÇÃO
+                            </label>
 
-                            <input id="dispatcherTelefone" type="tel" placeholder="(00) 00000-0000" />
+                            <input
+                                id="dispatcherPhone"
+                                type="tel"
+                                placeholder="(00) 00000-0000"
+                                required
+                            />
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="senha"> CÓDIGO DE ACESSO * </label>
+                            <label class="square-box" for="dispatcherPassword">
+                                CÓDIGO DE ACESSO *
+                            </label>
 
-                            <input id="dispatcherSenha" type="password" placeholder="****" />
+                            <input
+                                id="dispatcherPassword"
+                                type="password"
+                                placeholder="Mín 8 caracteres"
+                                required
+                            />
                         </div>
 
                         <div class="input-group">
-                            <label class="square-box" for="confirmar"> VERIFICAR CÓDIGO * </label>
+                            <label class="square-box" for="dispatcherConfirmPassword">
+                                VERIFICAR CÓDIGO *
+                            </label>
 
-                            <input id="dispatcherConfirmar" type="password" placeholder="****" />
+                            <input
+                                id="dispatcherConfirmPassword"
+                                type="password"
+                                placeholder="Repetir código"
+                                required
+                            />
                         </div>
                     </div>
 
