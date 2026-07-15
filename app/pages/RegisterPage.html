@@ -62,18 +62,60 @@
                         </div>
                     </div>
 
-                    <div class="input-group">
-                        <label class="square-box" for="city">CIDADE BASE *</label>
-                        <select id="city" name="city">
-                            <option value="">Selecione uma cidade inicial</option>
-                            <option value="Rio de Janeiro">Rio de Janeiro</option>
-                            <option value="São Paulo">São Paulo</option>
-                            <option value="Belo Horizonte">Belo Horizonte</option>
-                            <option value="Curitiba">Curitiba</option>
-                            <option value="Porto Alegre">Porto Alegre</option>
-                            <option value="Salvador">Salvador</option>
-                        </select>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="square-box" for="driverCnh">CNH *</label>
+                            <input
+                                type="text"
+                                id="driverCnh"
+                                name="driverCnh"
+                                placeholder="Digite seu número de registro"
+                                required
+                            />
+                        </div>
+
+                        <div class="input-group">
+                            <label class="square-box" for="city">CIDADE BASE *</label>
+                            <select id="driverCity" name="driverCity">
+                                <option value="">Selecione uma cidade inicial</option>
+                                <option value="Rio de Janeiro">Rio de Janeiro</option>
+                                <option value="São Paulo">São Paulo</option>
+                                <option value="Belo Horizonte">Belo Horizonte</option>
+                                <option value="Curitiba">Curitiba</option>
+                                <option value="Porto Alegre">Porto Alegre</option>
+                                <option value="Salvador">Salvador</option>
+                            </select>
+                        </div>
                     </div>
+
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label class="square-box" for="driverTruckType"
+                                >MODELO DO VEÍCULO *</label
+                            >
+                            <input
+                                type="text"
+                                id="driverTruckType"
+                                name="driverTruckType"
+                                placeholder="Digite o tipo de caminhão"
+                            />
+                        </div>
+
+                        <div class="input-group">
+                            <label class="square-box" for="driverCapacity"
+                                >CAPACIDADE MÁXIMA *</label
+                            >
+                            <select id="driverCapacity" name="driverCapacity">
+                                <option value="">Selecione a quantidade limite</option>
+                                <option value="6 toneladas">6 toneladas</option>
+                                <option value="10 toneladas">10 toneladas</option>
+                                <option value="9 a 13,5 toneladas">9 a 13,5 toneladas</option>
+                                <option value="15 a 20 toneladas">15 a 20 toneladas</option>
+                                <option value="25 a 30 toneladas">25 a 30 toneladas</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <div class="form-row">
                         <div class="input-group">
                             <label class="square-box" for="driverPassword"
@@ -87,6 +129,7 @@
                                 required
                             />
                         </div>
+
                         <div class="input-group">
                             <label class="square-box" for="driverConfirmPassword"
                                 >VERIFICAR CÓDIGO *</label
@@ -106,7 +149,9 @@
                 <form id="dispatcherRegisterForm" class="register-form">
                     <div class="form-row">
                         <div class="input-group">
-                            <label class="square-box" for="dispatcherCompanyName"> NOME DA EMPRESA * </label>
+                            <label class="square-box" for="dispatcherCompanyName">
+                                NOME DA EMPRESA *
+                            </label>
 
                             <input
                                 id="dispatcherCompanyName"
