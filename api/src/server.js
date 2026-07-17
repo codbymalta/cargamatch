@@ -4,6 +4,7 @@ const dispatcherRoutes = require('../src/routes/dispatcherRoutes');
 const authRoutes = require('../src/routes/authRoutes');
 const freightRoutes = require('./routes/freightRoutes');
 const interestRoutes = require('./routes/interestRoutes');
+const dataRoutes = require('../src/routes/dataRoutes');
 
 const app = express();
 const PORT = 3000;
@@ -40,6 +41,10 @@ app.use('/freights', freightRoutes);
 // Api interesses
 
 app.use('/interests', interestRoutes);
+
+// Data
+
+app.use('/data', dataRoutes);
 
 app.listen(PORT, () => {
     console.log(`Servidor rodando em http://localhost:${PORT}`);

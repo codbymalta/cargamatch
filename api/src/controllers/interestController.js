@@ -56,8 +56,44 @@ function listInterests(req, res) {
     res.json(interests);
 }
 
+function listInterestsByFreight(req, res) {
+    const freightId = Number(req.params.id);
+
+    const freightExists = freights.find((freight) => {
+        return freight.id === freightId;
+    });
+
+    if (!freightExists) {
+        return res.status(404).json({
+            message: 'Frete não encontrado',
+        });
+    }
+
+    const freightInterests = interests.filter((interest) => {
+        return interest.freightId === freightId;
+    });
+
+    const driversInterested = freightInterests.map((interest) => {
+        const driver = drivers.find((driver) => {
+            return driver.id === interest.driverId;
+        });
+
+        return {
+            interestId: interest.id,
+            createdAt: interest.createdAt,
+            driver: driver,
+        };
+    });
+
+    res.json({
+        freight: freightExists,
+        interests: driversInterested,
+    });
+}
+
 module.exports = {
     createInterest,
     listInterests,
+    listInterestsByFreight,
     interests,
 };
