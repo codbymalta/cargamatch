@@ -72,7 +72,10 @@ driverRegisterForm.addEventListener('submit', async (event) => {
 
     const name = document.querySelector('#driverName').value.trim();
     const email = document.querySelector('#driverEmail').value.trim();
-    const city = document.querySelector('#city').value;
+    const cnh = document.querySelector('#driverCnh').value.trim();
+    const city = document.querySelector('#driverCity').value;
+    const truckType = document.querySelector('#driverTruckType').value.trim();
+    const capacity = document.querySelector('#driverCapacity').value;
     const password = document.querySelector('#driverPassword').value.trim();
     const confirmPassword = document.querySelector('#driverConfirmPassword').value.trim();
 
@@ -86,9 +89,9 @@ driverRegisterForm.addEventListener('submit', async (event) => {
         email: email,
         password: password,
         city: city,
-        cnh: '',
-        truckType: '',
-        capacity: '',
+        cnh: cnh,
+        truckType: truckType,
+        capacity: capacity,
     };
 
     try {
@@ -97,7 +100,7 @@ driverRegisterForm.addEventListener('submit', async (event) => {
         submitBtn.disabled = true;
         submitBtn.innerText = 'ENVIANDO REGISTRO...';
 
-        const response = await fetch(`%{API_URL}/drivers`, {
+        const response = await fetch(`${API_URL}/drivers`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
