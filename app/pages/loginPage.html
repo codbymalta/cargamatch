@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Login do Terminal</title>
+        <link rel="stylesheet" href="../styles/_root.css" />
+        <link rel="stylesheet" href="../styles/loginPage.css" />
+    </head>
+    <body class="login-page">
+        <div class="main">
+            <main class="terminal-container">
+                <header class="terminal-header">
+                    <i class="material-icons">arrow_forward_ios</i>
+                    <h1 class="terminal-title">LOGIN DO TERMINAL</h1>
+                </header>
+
+                <div class="role-selector">
+                    <button type="button" class="btn-role active" data-role="motorista">
+                        <i class="material-icons">local_shipping</i>
+                        <span class="btn-text">MOTORISTA</span>
+                    </button>
+                    <button type="button" class="btn-role" data-role="despachante">
+                        <i class="material-icons">apartment</i>
+                        <span class="btn-text">DESPACHANTE</span>
+                    </button>
+                </div>
+                <form class="login-form" id="loginForm">
+                    <div class="input-group">
+                        <label class="square-box" for="email">ID DO OPERADOR (EMAIL) </label>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="operador@exemplo.com"
+                            required
+                        />
+                    </div>
+                    <div class="input-group">
+                        <label class="square-box" for="password"> CÓDIGO DE ACESSO (SENHA) </label>
+                        <input type="password" id="password" placeholder="********" required />
+                    </div>
+                    <button type="submit" class="btn-login">INICIALIZAR CONEXÃO</button>
+                </form>
+                <div class="terminal-footer">
+                    <p>OPERADOR NÃO REGISTRADO?</p>
+                    <a href="./RegisterPage.html">SOLICITAR CADASTRO</a>
+                </div>
+            </main>
+        </div>
+        <script src="../scripts/loginPage.js"></script>
+    </body>
+</html>

@@ -1,24 +1,15 @@
-//Criação das variáveis
-const roleButtons = document.querySelectorAll('.btn-role');
+const API_URL = 'https://6a4d4484e1cf82a4a17e4561.mockapi.io/api/v1';
 
+const roleButtons = document.querySelectorAll('.btn-role');
 const driverRegisterForm = document.querySelector('#driverRegisterForm');
 const dispatcherRegisterForm = document.querySelector('#dispatcherRegisterForm');
-
 const progressText = document.getElementById('progressText');
 const progressFill = document.querySelector('.progress-fill');
 
-//URL para fazer ligação com backend
-const API_URL = 'http://localhost:3000';
-
-//Cria variável de seleção
 let selectedRole = 'motorista';
 
 function getActiveForm() {
-    if (selectedRole === 'motorista') {
-        return driverRegisterForm;
-    }
-
-    return dispatcherRegisterForm;
+    return selectedRole === 'motorista' ? driverRegisterForm : dispatcherRegisterForm;
 }
 
 function updateProgressBar() {
@@ -34,7 +25,7 @@ function updateProgressBar() {
         }
     });
 
-    const percentage = Math.round((filledFields / totalFields) * 100);
+    const percentage = totalFields > 0 ? Math.round((filledFields / totalFields) * 100) : 0;
 
     progressText.innerText = `${percentage}%`;
     progressFill.style.width = `${percentage}%`;
@@ -42,10 +33,7 @@ function updateProgressBar() {
 
 roleButtons.forEach((button) => {
     button.addEventListener('click', () => {
-        roleButtons.forEach((btn) => {
-            btn.classList.remove('active');
-        });
-
+        roleButtons.forEach((btn) => btn.classList.remove('active'));
         button.classList.add('active');
 
         selectedRole = button.dataset.role;
@@ -53,9 +41,7 @@ roleButtons.forEach((button) => {
         if (selectedRole === 'motorista') {
             driverRegisterForm.classList.add('active');
             dispatcherRegisterForm.classList.remove('active');
-        }
-
-        if (selectedRole === 'despachante') {
+        } else {
             dispatcherRegisterForm.classList.add('active');
             driverRegisterForm.classList.remove('active');
         }
@@ -67,15 +53,43 @@ roleButtons.forEach((button) => {
 driverRegisterForm.addEventListener('input', updateProgressBar);
 dispatcherRegisterForm.addEventListener('input', updateProgressBar);
 
-driverRegisterForm.addEventListener('submit', async (event) => {
+async function submitRegistration(form, endpoint, payload, successField) {
+    const submitBtn = form.querySelector('.btn-login');
+
+    try {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'ENVIANDO REGISTRO...';
+
+        const response = await fetch(`${API_URL}/${endpoint}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+            throw new Error(`Erro ao salvar no endpoint /${endpoint}`);
+        }
+
+        const data = await response.json();
+
+        alert(`Cadastrado com sucesso: ${data[successField]}`);
+
+        form.reset();
+        updateProgressBar();
+    } catch (error) {
+        console.error(error);
+        alert('Erro ao realizar o cadastro.');
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'ENVIAR REGISTRO';
+    }
+}
+
+driverRegisterForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const name = document.querySelector('#driverName').value.trim();
-    const email = document.querySelector('#driverEmail').value.trim();
-    const cnh = document.querySelector('#driverCnh').value.trim();
-    const city = document.querySelector('#driverCity').value;
-    const truckType = document.querySelector('#driverTruckType').value.trim();
-    const capacity = document.querySelector('#driverCapacity').value;
     const password = document.querySelector('#driverPassword').value.trim();
     const confirmPassword = document.querySelector('#driverConfirmPassword').value.trim();
 
@@ -85,57 +99,21 @@ driverRegisterForm.addEventListener('submit', async (event) => {
     }
 
     const newDriver = {
-        name: name,
-        email: email,
+        name: document.querySelector('#driverName').value.trim(),
+        email: document.querySelector('#driverEmail').value.trim(),
         password: password,
-        city: city,
-        cnh: cnh,
-        truckType: truckType,
-        capacity: capacity,
+        city: document.querySelector('#driverCity').value,
+        cnh: document.querySelector('#driverCnh').value.trim(),
+        truckType: document.querySelector('#driverTruckType').value.trim(),
+        capacity: document.querySelector('#driverCapacity').value,
     };
 
-    try {
-        const submitBtn = driverRegisterForm.querySelector('.btn-login');
-
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'ENVIANDO REGISTRO...';
-
-        const response = await fetch(`${API_URL}/drivers`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(newDriver),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error('Erro ao cadastrar motorista.');
-        }
-
-        alert(`Motorista cadastrado com sucesso: ${data.driver.name}`);
-
-        driverRegisterForm.reset();
-        updateProgressBar();
-    } catch (error) {
-        console.error(error);
-        alert('Erro ao cadastrar motorista.');
-    } finally {
-        const submitBtn = driverRegisterForm.querySelector('.btn-login');
-
-        submitBtn.disabled = false;
-        submitBtn.innerText = 'ENVIAR REGISTRO';
-    }
+    submitRegistration(driverRegisterForm, 'drivers', newDriver, 'name');
 });
 
-dispatcherRegisterForm.addEventListener('submit', async (event) => {
+dispatcherRegisterForm.addEventListener('submit', (event) => {
     event.preventDefault();
 
-    const companyName = document.querySelector('#dispatcherCompanyName').value.trim();
-    const cnpj = document.querySelector('#dispatcherCnpj').value.trim();
-    const email = document.querySelector('#dispatcherEmail').value.trim();
-    const phone = document.querySelector('#dispatcherPhone').value.trim();
     const password = document.querySelector('#dispatcherPassword').value.trim();
     const confirmPassword = document.querySelector('#dispatcherConfirmPassword').value.trim();
 
@@ -145,46 +123,14 @@ dispatcherRegisterForm.addEventListener('submit', async (event) => {
     }
 
     const newDispatcher = {
-        companyName: companyName,
-        cnpj: cnpj,
-        email: email,
+        companyName: document.querySelector('#dispatcherCompanyName').value.trim(),
+        cnpj: document.querySelector('#dispatcherCnpj').value.trim(),
+        email: document.querySelector('#dispatcherEmail').value.trim(),
         password: password,
-        phone: phone,
+        phone: document.querySelector('#dispatcherPhone').value.trim(),
     };
 
-    try {
-        const submitBtn = dispatcherRegisterForm.querySelector('.btn-login');
-
-        submitBtn.disabled = true;
-        submitBtn.innerText = 'ENVIANDO REGISTRO...';
-
-        const response = await fetch(`${API_URL}/dispatchers`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(newDispatcher),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error('Erro ao cadastrar despachante.');
-        }
-
-        alert(`Despachante cadastrado com sucesso: ${data.dispatcher.companyName}`);
-
-        dispatcherRegisterForm.reset();
-        updateProgressBar();
-    } catch (error) {
-        console.error(error);
-        alert('Erro ao cadastrar despachante.');
-    } finally {
-        const submitBtn = dispatcherRegisterForm.querySelector('.btn-login');
-
-        submitBtn.disabled = false;
-        submitBtn.innerText = 'ENVIAR REGISTRO';
-    }
+    submitRegistration(dispatcherRegisterForm, 'dispatchers', newDispatcher, 'companyName');
 });
 
 updateProgressBar();

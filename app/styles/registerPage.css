@@ -1,27 +1,22 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Roboto Mono', monospace;
-}
-
-body {
-    background-color: var(--background-primary);
+.register-page {
+    width: 100%;
     min-height: 100vh;
+    background-color: var(--background-primary);
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 16px;
+    font-family: 'Roboto Mono', monospace;
 }
 
-.main {
+.register-page .main {
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.terminal-container {
+.register-page .terminal-container {
     width: 100%;
     max-width: 850px;
     background: linear-gradient(180deg, #0d2035 0%, #081728 100%);
@@ -32,36 +27,38 @@ body {
     box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
 }
 
-.terminal-header {
+.register-page .terminal-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     margin-bottom: var(--space-l);
+    border-bottom: none;
+    padding-bottom: 0;
 }
 
-.header-title {
+.register-page .header-title {
     display: flex;
     align-items: center;
     gap: var(--space-m);
     color: var(--text-primary);
 }
 
-.header-title .material-icons {
+.register-page .header-title .material-icons {
     color: var(--color-primary);
     font-size: 2rem;
 }
 
-.terminal-title {
+.register-page .terminal-title {
     font-size: 1.5rem;
     font-weight: 700;
     letter-spacing: 1px;
 }
 
-.progress-info {
+.register-page .progress-info {
     text-align: right;
 }
 
-.progress-info p {
+.register-page .progress-info p {
     color: var(--text-secondary);
     font-size: 0.75rem;
     font-weight: 500;
@@ -69,33 +66,34 @@ body {
     margin-bottom: var(--space-xs);
 }
 
-#progressText {
+.register-page #progressText {
     color: var(--color-primary);
     font-size: 1.1rem;
     font-weight: 700;
 }
 
-.progress-bar {
+.register-page .progress-bar {
     width: 100%;
     height: 4px;
     background-color: rgba(255, 255, 255, 0.08);
     margin-bottom: 32px;
 }
 
-.progress-fill {
-    width: 0%;
+.register-page .progress-fill {
     height: 100%;
     background-color: var(--color-primary);
+    transition: width 0.3s ease;
 }
 
-.role-selector {
+.register-page .role-selector {
     display: flex;
     gap: var(--space-l);
     margin-bottom: var(--space-xl);
 }
 
-.btn-role {
+.register-page .btn-role {
     flex: 1;
+    height: auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -114,53 +112,54 @@ body {
         transform 0.3s;
 }
 
-.btn-role:hover {
+.register-page .btn-role:hover {
     border-color: var(--color-primary);
     color: var(--color-primary);
     transform: scale(1.03);
 }
 
-.btn-role.active {
+.register-page .btn-role.active {
     border: 2px solid var(--color-primary);
     color: var(--color-primary);
 }
 
-.btn-role .material-icons {
+.register-page .btn-role .material-icons {
     font-size: 1.3rem;
 }
 
-.register-form {
+.register-page .register-form {
     display: none;
 }
 
-.register-form.active {
+.register-page .register-form.active {
     display: flex;
     flex-direction: column;
     gap: var(--space-l);
 }
 
-.form-row {
+.register-page .form-row {
     display: flex;
     gap: var(--space-l);
 }
 
-.input-group {
+.register-page .input-group {
     flex: 1;
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
 }
 
-.square-box {
+.register-page .square-box {
     color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     display: flex;
     align-items: center;
+    gap: 0;
 }
 
-.square-box::before {
+.register-page .square-box::before {
     content: '';
     display: inline-block;
     width: 8px;
@@ -169,9 +168,10 @@ body {
     margin-right: var(--space-s);
 }
 
-.input-group input,
-.input-group select {
+.register-page .input-group input,
+.register-page .input-group select {
     width: 100%;
+    height: auto;
     padding: var(--space-m);
     background-color: rgba(0, 0, 0, 0.35);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -181,16 +181,17 @@ body {
     transition: border-color 0.2s;
 }
 
-.input-group input:focus {
+.register-page .input-group input:focus {
     border-color: var(--color-primary);
 }
 
-.input-group input::placeholder {
+.register-page .input-group input::placeholder {
     color: var(--text-secondary);
 }
 
-.btn-login {
+.register-page .btn-login {
     width: 100%;
+    height: auto;
     padding: var(--space-m);
     background: transparent;
     border: 1px solid var(--color-primary);
@@ -205,29 +206,32 @@ body {
         color 0.3s;
 }
 
-.btn-login:hover {
+.register-page .btn-login:hover {
     background-color: var(--color-primary);
     color: var(--background-primary);
 }
 
-.terminal-footer {
+.register-page .terminal-footer {
     margin-top: var(--space-xl);
+    padding-top: 0;
+    border-top: none;
     text-align: center;
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.terminal-footer p {
+.register-page .terminal-footer p {
     color: var(--text-secondary);
     font-size: 0.8rem;
     font-weight: 700;
     letter-spacing: 0.5px;
     pointer-events: none;
     user-select: none;
+    margin: 0;
 }
 
-.terminal-footer a {
+.register-page .terminal-footer a {
     color: var(--color-primary);
     text-decoration: none;
     font-size: 0.85rem;
@@ -236,32 +240,32 @@ body {
     transition: color 0.3s;
 }
 
-.terminal-footer a:hover {
+.register-page .terminal-footer a:hover {
     color: var(--text-primary);
 }
 
 @media (max-width: 650px) {
-    .terminal-container {
+    .register-page .terminal-container {
         padding: var(--space-l);
     }
 
-    .form-row {
+    .register-page .form-row {
         flex-direction: column;
         gap: var(--space-l);
     }
 
-    .role-selector {
+    .register-page .role-selector {
         flex-direction: column;
         gap: var(--space-s);
     }
 
-    .terminal-header {
+    .register-page .terminal-header {
         flex-direction: column;
         align-items: flex-start;
         gap: var(--space-m);
     }
 
-    .progress-info {
+    .register-page .progress-info {
         text-align: left;
         width: 100%;
     }
