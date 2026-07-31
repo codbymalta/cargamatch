@@ -1,18 +1,8 @@
-const prisma =require ('../database/prismaClient');
+const driverService = require('../services/driverService');
 
 async function createDriver(req, res) {
     try {
-        const newDriver = await prisma.driver.create({
-            data: {
-                name: req.body.name,
-                cnh: req.body.cnh,
-                email: req.body.email,
-                password: req.body.password,
-                city: req.body.city,
-                truckType: req.body.truckType,
-                capacity: req.body.capacity,
-            },
-        });
+        const newDriver = await driverService.createDriver(req.body);
 
         res.status(201).json({
             message: 'Motorista cadastrado com sucesso',
@@ -23,14 +13,14 @@ async function createDriver(req, res) {
 
         res.status(500).json({
             message: 'Erro ao cadastrar motorista',
+            error: error.message,
         });
     }
 }
 
-
 async function listDrivers(req, res) {
     try {
-        const drivers = await prisma.driver.findMany();
+        const drivers = await driverService.listDrivers();
 
         res.json(drivers);
     } catch (error) {
@@ -38,6 +28,7 @@ async function listDrivers(req, res) {
 
         res.status(500).json({
             message: 'Erro ao listar motoristas',
+            error: error.message,
         });
     }
 }
@@ -45,5 +36,4 @@ async function listDrivers(req, res) {
 module.exports = {
     createDriver,
     listDrivers,
-
 };

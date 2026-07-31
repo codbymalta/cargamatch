@@ -1,27 +1,26 @@
-const prisma = require ('../database/prismaClient');
+const dispatcherService = require('../services/dispatcherService');
 
 async function createDispatcher(req, res) {
-    const newDispatcher = await prisma.dispatcher.create({
-       data: {
-        companyName: req.body.companyName,
-        cnpj: req.body.cnpj,
-        email: req.body.email,
-        password: req.body.password,
-        phone: req.body.phone,
-       },
-    });
+    try {
+        const newDispatcher = await dispatcherService.createDispatcher(req.body);
 
-    
+        res.status(201).json({
+            message: 'Despachante cadastrado com sucesso',
+            dispatcher: newDispatcher,
+        });
+    } catch (error) {
+        console.error(error);
 
-    res.status(201).json({
-        message: 'Despachante cadastrado com sucesso',
-        dispatcher: newDispatcher,
-    });
+        res.status(500).json({
+            message: 'Erro ao cadastrar despachante',
+            error: error.message,
+        });
+    }
 }
 
 async function listDispatchers(req, res) {
     try {
-        const dispatchers = await prisma.dispatcher.findMany();
+        const dispatchers = await dispatcherService.listDispatchers();
 
         res.json(dispatchers);
     } catch (error) {
@@ -29,6 +28,7 @@ async function listDispatchers(req, res) {
 
         res.status(500).json({
             message: 'Erro ao listar despachantes',
+            error: error.message,
         });
     }
 }
@@ -36,5 +36,4 @@ async function listDispatchers(req, res) {
 module.exports = {
     createDispatcher,
     listDispatchers,
-    
 };

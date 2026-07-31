@@ -1,33 +1,22 @@
-const { drivers } = require('./driverController');
-const { dispatchers } = require('./dispatcherController');
+const authService = require('../services/authService');
 
-function login(req, res) {
-    const { email, password, role } = req.body;
+async function login(req, res) {
+    try {
+        const result = await authService.login(req.body);
 
-    let userFound;
-    if (role === 'motorista') {
-        userFound = drivers.find((driver) => {
-            return driver.email === email && driver.password === password;
+        res.json({
+            message: 'Login realizado com sucesso',
+            user: result.user,
+            role: result.role,
+            token: result.token,
+        });
+    } catch (error) {
+        console.error(error);
+
+        res.status(401).json({
+            message: error.message,
         });
     }
-
-    if (role === 'despachante') {
-        userFound = dispatchers.find((dispatcher) => {
-            return dispatcher.email === email && dispatcher.password === password;
-        });
-    }
-
-    if (!userFound) {
-        return res.status(401).json({
-            message: 'Email, senha ou perfil inválidos',
-        });
-    }
-
-    res.json({
-        message: 'Login realizado com sucesso',
-        user: userFound,
-        role: role,
-    });
 }
 
 module.exports = {

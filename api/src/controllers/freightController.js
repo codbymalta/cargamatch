@@ -1,33 +1,39 @@
-const freights = [];
+const freightService = require('../services/freightService');
 
-function createFreight(req, res) {
-    const newFreight = {
-        id: freights.length + 1,
-        origin: req.body.origin,
-        destination: req.body.destination,
-        cargoType: req.body.cargoType,
-        containerType: req.body.containerType,
-        weight: req.body.weight,
-        value: req.body.value,
-        deadline: req.body.deadline,
-        status: 'ABERTO',
-        dispatcherId: req.body.dispatcherId,
-    };
+async function createFreight(req, res) {
+    try {
+        const newFreight = await freightService.createFreight(req.body, req.user.id);
 
-    freights.push(newFreight);
+        res.status(201).json({
+            message: 'Frete cadastrado com sucesso',
+            freight: newFreight,
+        });
+    } catch (error) {
+        console.error(error);
 
-    res.status(201).json({
-        message: 'Frete cadastrado com sucesso',
-        freight: newFreight,
-    });
+        res.status(500).json({
+            message: 'Erro ao cadastrar frete',
+            error: error.message,
+        });
+    }
 }
 
-function listFreights(req, res) {
-    res.json(freights);
+async function listFreights(req, res) {
+    try {
+        const freights = await freightService.listFreights();
+
+        res.json(freights);
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Erro ao listar fretes',
+            error: error.message,
+        });
+    }
 }
 
 module.exports = {
     createFreight,
     listFreights,
-    freights,
 };
