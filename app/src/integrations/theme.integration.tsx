@@ -1,40 +1,38 @@
-"use client";
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import AppThemeProvider from "@/src/integrations/theme.integration";
+import "./globals.css";
 
-import { DefaultTheme } from "styled-components";
-import { ReactNode } from "react";
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
 
-const theme: DefaultTheme= {
-  colors: {
-    primary: "#F57C00",
-    secondary: "#1C3D5A",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
-    background: {
-      primary: "#081728",
-      secondary: "#1C3D5A",
-      tertiary: "#243B55",
-    },
-
-    text: {
-      primary: "#FFFFFF",
-      secondary: "#B0BEC5",
-    },
-
-    status: {
-      online: "#00C853",
-      warning: "#FFB300",
-      error: "#D32F2F",
-    },
-  },
+export const metadata: Metadata = {
+  title: "CargaMatch",
+  description: "Sistema de gerenciamento de fretes",
 };
 
-interface ThemeProps {
-  children: ReactNode;
-}
-
-export default function AppThemeProvider({ children }: ThemeProps) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <ThemeProvider theme={theme}>
-      {children}
-    </ThemeProvider>
+    <html
+      lang="pt-BR"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        <AppThemeProvider>
+          {children}
+        </AppThemeProvider>
+      </body>
+    </html>
   );
 }
