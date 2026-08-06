@@ -1,5 +1,8 @@
-/* Font family */
 :root {
+    /* Font family */
+    --font-primary: 'Manrope', sans-serif;
+    --font-secondary: 'Roboto Mono', monospace;
+
     /* size */
     --font-size-xxxs: 04px;
     --font-size-xxs: 08px;
@@ -16,4 +19,14 @@
     --font-weight-semibold: 600;
     --font-weight-bold: 700;
     --font-weight-extrabold: 900;
+
+    /* spacing */
+    --letter-spacing-tight: -0.02em;
+    --letter-spacing-normal: 0em;
+    --letter-spacing-wide: 0.08em;
+    --letter-spacing-wider: 0.16em;
+
+    /* line height */
+    --line-height-small: 120%;
+    --line-height-medium: 140%;
 }
