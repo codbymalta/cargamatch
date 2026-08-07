@@ -1,0 +1,207 @@
+.login-page {
+    width: 100%;
+    min-height: 100vh;
+    background-color: var(--background-primary);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    font-family: 'Roboto Mono', monospace;
+}
+
+.login-page .main {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-page .terminal-container {
+    width: 100%;
+    max-width: 450px;
+    background: linear-gradient(180deg, #0d2035 0%, #081728 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-left: 4px solid var(--color-primary);
+    padding: var(--space-xxl);
+    position: relative;
+    box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
+}
+
+.login-page .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: var(--space-m);
+}
+
+.login-page .terminal-header .material-icons {
+    color: var(--color-primary);
+    font-size: 1.8rem;
+}
+
+.login-page .terminal-title {
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.login-page .role-selector {
+    display: flex;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+}
+
+.login-page .btn-role {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--color-secondary);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+    transition:
+        color 0.3s,
+        border-color 0.3s,
+        transform 0.3s;
+}
+
+.login-page .btn-role:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: scale(1.02);
+}
+
+.login-page .btn-role.active {
+    border: 2px solid var(--color-primary);
+    color: var(--color-primary);
+}
+
+.login-page .btn-role .material-icons {
+    font-size: 1.2rem;
+    color: inherit;
+}
+
+.login-page .login-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+}
+
+.login-page .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.login-page .square-box {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+}
+
+.login-page .square-box::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: var(--color-primary);
+    margin-right: var(--space-s);
+}
+
+.login-page .input-group input {
+    width: 100%;
+    padding: var(--space-m);
+    background-color: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    font-family: 'Roboto Mono', monospace;
+}
+
+.login-page .input-group input:focus {
+    border-color: var(--color-primary);
+}
+
+.login-page .input-group input::placeholder {
+    color: var(--text-secondary);
+}
+
+.login-page .btn-login {
+    width: 100%;
+    padding: var(--space-m);
+    background: transparent;
+    border: 1px solid var(--color-primary);
+    color: var(--color-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: var(--space-s);
+    transition:
+        background-color 0.3s,
+        color 0.3s;
+    font-family: 'Roboto Mono', monospace;
+}
+
+.login-page .btn-login:hover {
+    background-color: var(--color-primary);
+    color: var(--background-primary);
+}
+
+.login-page .terminal-footer {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-l);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-page .terminal-footer p {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0;
+    user-select: none;
+}
+
+.login-page .terminal-footer a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+}
+
+.login-page .terminal-footer a:hover {
+    color: var(--text-primary);
+}
+
+@media (max-width: 480px) {
+    .login-page .terminal-container {
+        padding: var(--space-l);
+    }
+
+    .login-page .role-selector {
+        flex-direction: column;
+        gap: var(--space-s);
+    }
+}
