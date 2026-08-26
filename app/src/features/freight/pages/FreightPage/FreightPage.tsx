@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { FreightFormData } from "./FreightPage.types";
 import { Input } from "@/src/components/Input/Input";
 import { Card } from "@/src/components/Card/Card";
-import { StatusBadge } from "@/src/components/StatusBadge/StatusBadge";
 
 export default function FreightPage() {
     const [formData, setFormData] = useState<FreightFormData>({
@@ -85,10 +84,11 @@ export default function FreightPage() {
                             }
                             required
                         />
-                            {/* Restam div's para serem feitas */}
                     </div>
-                </form>
+                    
+                    {/* Restam div's para serem feitas */}
 
+                </form>
             </Card>
         </main>
     );
