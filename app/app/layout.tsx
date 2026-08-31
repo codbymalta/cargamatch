@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${manropeSans.variable} ${robotoMono.variable} h-full antialiased`}
+      className={`${manropeSans.variable} ${robotoMono.variable}`}
     >
       <head>
         <link
@@ -34,7 +34,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/icon?family=Material+Icons"
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body>
         <AppThemeProvider>
           {children}
         </AppThemeProvider>

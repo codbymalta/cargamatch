@@ -1,32 +1,14 @@
-import { link } from "fs";
-import Link from "next/link";
+
+
 import styled from "styled-components";
 
 
-export const RegisterContainer = styled.main`
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    background-color: #081728;
-`;
-
-export const RegisterCard = styled.section`
-    width: 100%;
-    max-width: 850px;
-    padding: 40px;
-    background: linear-gradient(180deg, #0d2035 0%, #081728 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-left: 4px solid #f57c00;
-    box-shadow: 0 24px 40px rgba(0,0,0,0.45);
-`;
 
 export const Header = styled.header`
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-botton: 24px;
+    margin-bottom: 24px;
 
     .material-icons {
         color: #f57c00;
@@ -37,7 +19,7 @@ export const Header = styled.header`
 export const HeaderTitle = styled.div`
     display: flex;
     align-items: center;
-    gap: 13;
+    gap: 13px;
     color: #ffffff;
 `;
 
@@ -69,14 +51,14 @@ export const ProgressBar = styled.div`
     width: 100%;
     height: 4px;
     background-color: rgba(255, 255, 255, 0.08);
-    margin-botton: 32px;
+    margin-bottom: 32px;
 `;
 
 export const ProgressFill = styled.div<{ $percentage: number }> `
     height: 100%;
     background-color: #f57c00;
-    transition: widht 0.3s ease;
-    width: ${({ $percentage }) => $percentage};
+    transition: width 0.3s ease;
+    width: ${({ $percentage }) => $percentage}%;
 `;
 
 export const Form = styled.form`
@@ -109,39 +91,12 @@ export const Field = styled.div`
 
         &::before {
             content: "";
-            display: incline-block;
+            display: inline-block;
             width: 8px;
             height: 8px;
             background-color: #f57c00;
             margin-right: 8px;
             
         }
-    }
-`;
-export const Footer = styled.div`
-    margin-top: 32px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-`;
-
-export const FooterText = styled.p`
-    color: #b0bec5;
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin: 0;
-`;
-export const FooterLink = styled(Link)`
-    color: #f57c00;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    transition: color 0.3s;
-
-    &:hover {
-        color: #ffffff;
     }
 `;
