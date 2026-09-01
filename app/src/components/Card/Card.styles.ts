@@ -1,8 +1,8 @@
 import styled from "styled-components";
 
 export const StyledCard = styled.div`
-    padding: 24px;
-    background: #132B46;
-    border: 1px solid #1C3D5A;
-    color: #D9DDE3;
+    padding: ${({ theme }) => theme.spacing.l};
+    background: ${({ theme }) => theme.colors.background.card};
+    border: 1px solid ${({ theme }) => theme.colors.brand.secondary};
+    color: ${({ theme }) => theme.colors.text.primary};
 `;
