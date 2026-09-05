@@ -11,6 +11,7 @@ export const StyledButton = styled.button`
     letter-spacing: 1px;
     cursor: pointer;
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    transition: background-color 0.3s, color 0.3s;
 
     &:hover {
       background-color: ${({ theme }) => theme.colors.brand.primary};

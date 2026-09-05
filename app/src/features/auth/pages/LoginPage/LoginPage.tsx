@@ -6,10 +6,10 @@ import type { UserRole } from "./LoginPage.types";
 import { Button } from "@/src/components/Button/Button";
 import { Input } from "@/src/components/Input/Input";
 import { Footer } from "../../components/Footer/Footer";
+import { TerminalHeader } from "../../components/TerminalHeader/TerminalHeader";
+import { FormField } from "@/src/components/FormField/FormField";
 import {
-  Field,
   Form,
-  Title,
 } from "./LoginPage.styles";
 import { AuthLayout } from "../../components/AuthLayout/AuthLayout";
 
@@ -27,12 +27,14 @@ export default function LoginPage() {
   }
   return (
     <AuthLayout size="login">
-      <Title>LOGIN DO TERMINAL</Title>
-      <RoleSelector value={role} onChange={setRole} />
+      <TerminalHeader
+        icon="arrow_forward_ios"
+        title="LOGIN DO TERMINAL"
+        variant="login" />
+      <RoleSelector variant="login" value={role} onChange={setRole} />
 
       <Form onSubmit={handleSubmit}>
-        <Field>
-          <label htmlFor="email">ID DO OPERADOR (EMAIL)</label>
+        <FormField label="ID DO OPERADOR (EMAIL)" htmlFor="email">
           <Input
             id="email"
             type="email"
@@ -41,10 +43,9 @@ export default function LoginPage() {
             onChange={(event) => setEmail(event.target.value)}
             required
           />
-        </Field>
+        </FormField>
 
-        <Field>
-          <label htmlFor="password">CÓDIGO DE ACESSO (SENHA)</label>
+        <FormField label="CÓDIGO DE ACESSO" htmlFor="password">
           <Input
             id="password"
             type="password"
@@ -53,12 +54,13 @@ export default function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             required
           />
-        </Field>
+        </FormField>
 
         <Button type="submit">INICIALIZAR CONEXÃO</Button>
       </Form>
       <Footer
-        message="OPERADOR JÁ REGISTRADO?"
+        variant="login"
+        message="OPERADOR NÃO REGISTRADO?"
         linkLabel="SOLICITAR CADASTRO"
         href="/register"
       />

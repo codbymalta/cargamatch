@@ -11,10 +11,11 @@ export const AuthContainer = styled.main`
 `;
 
 export const AuthCard = styled.section<{
-    $size: "login" | "register";
+  $size: "login" | "register";
 }>`
   width: 100%;
   max-width: ${({ $size }) => ($size === "login" ? "450px" : "850px")};
+  min-height: ${({ $size }) => ($size === "register" ? "800px" : "auto")};
   padding: ${({ theme }) => theme.spacing.xxl};
   background: linear-gradient(
     180deg,
@@ -24,4 +25,10 @@ export const AuthCard = styled.section<{
   border: 1px solid ${({ theme }) => theme.colors.border.subtle};
   border-left: 4px solid ${({ theme }) => theme.colors.brand.primary};
   box-shadow: 0 24px 40px rgba(0, 0, 0, 0.45);
+
+  @media (max-width: ${({ $size }) =>
+    $size === "login" ? "480px" : "650px"}) {
+    min-height: auto;
+    padding: ${({ theme }) => theme.spacing.l};
+  }
 `;

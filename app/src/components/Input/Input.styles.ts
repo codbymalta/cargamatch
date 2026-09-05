@@ -8,6 +8,7 @@ export const StyledInput = styled.input`
   color: ${({ theme }) => theme.colors.text.primary};
   font-size:${({ theme }) => theme.typography.fontSize.m};
   outline: none;
+  transition: border-color 0.2s;
   font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
 
   &:focus {

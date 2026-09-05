@@ -7,10 +7,10 @@ import {
 } from "./Footer.styles"
 
 export function Footer({
-    message, linkLabel, href,
+    message, linkLabel, href, variant
 }: FooterProps) {
     return (
-        <FooterContainer>
+        <FooterContainer $variant={variant}>
             <FooterMessage>{message}</FooterMessage>
             <FooterLink href={href}>{linkLabel}</FooterLink>
         </FooterContainer>

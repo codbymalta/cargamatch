@@ -1,19 +1,25 @@
 import type { TerminalHeaderProps } from "./TerminalHeader.types";
+import {
+    HeaderContainer,
+    HeaderText,
+    HeaderTitle,
+} from "./TerminalHeader.styles";
 
 export function TerminalHeader({
 
     icon,
     title,
+    variant,
     children,
 }: TerminalHeaderProps) {
     return (
-        <header>
-            <div>
+        <HeaderContainer $variant={variant}>
+            <HeaderTitle $variant={variant}>
                 <span className="material-icons">{icon}</span>
-                <h1>{title}</h1>
-            </div>
+                <HeaderText $variant={variant}>{title}</HeaderText>
+            </HeaderTitle>
 
             {children}
-        </header>
+        </HeaderContainer>
     );
 }

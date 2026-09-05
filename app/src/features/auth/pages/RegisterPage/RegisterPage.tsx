@@ -7,16 +7,15 @@ import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPa
 import { Input } from "@/src/components/Input/Input";
 import { Button } from "@/src/components/Button/Button";
 import { Footer } from "../../components/Footer/Footer";
+import { TerminalHeader } from "../../components/TerminalHeader/TerminalHeader";
+import { FormField } from "@/src/components/FormField/FormField";
+import { ProgressBar } from "@/src/components/ProgressBar/ProgressBar";
+import { Select } from "@/src/components/Select/Select";
 import {
-    Header,
-    HeaderTitle,
-    Title,
     ProgressInfo,
-    ProgressBar,
-    ProgressFill,
     Form,
     FormRow,
-    Field
+    ProgressContainer,
 } from "./RegisterPage.styles";
 import { AuthLayout } from "../../components/AuthLayout/AuthLayout";
 
@@ -155,108 +154,114 @@ export default function RegisterPage() {
 
     return (
         <AuthLayout size="register">
-            <Header>
-                <HeaderTitle>
-                    <span className="material-icons">check_box</span>
-                    <Title>NOVO REGISTRO</Title>
-                </HeaderTitle>
+            <TerminalHeader
+                icon="check_box"
+                title="NOVO REGISTRO"
+                variant="register">
 
                 <ProgressInfo>
                     <p>CONCLUSÃO DE DADOS</p>
                     <span>{progress}%</span>
                 </ProgressInfo>
-            </Header>
+            </TerminalHeader>
 
-            <ProgressBar>
-                <ProgressFill $percentage={progress} />
-            </ProgressBar>
+            <ProgressContainer>
+                <ProgressBar value={progress} />
+            </ProgressContainer>
 
-            <RoleSelector value={role} onChange={setRole} />
+            <RoleSelector variant="register" value={role} onChange={setRole} />
 
             <Form onSubmit={handleSubmit}>
                 {role === "motorista" ? (
                     <>
                         <FormRow>
-                            <Field>
-                                <label htmlFor="name">Nome completo</label>
+                            <FormField label="Nome completo" htmlFor="name">
                                 <Input
                                     id="name"
+                                    placeholder="Digite seu nome"
                                     value={driverData.name}
                                     onChange={(e) =>
                                         handleDriverFieldChange("name", e.target.value)
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="email">ID do operador (email)</label>
+                            <FormField label="E-mail do operador" htmlFor="email">
                                 <Input
                                     id="email"
                                     type="email"
+                                    placeholder="motorista@rede.com"
                                     value={driverData.email}
                                     onChange={(e) =>
                                         handleDriverFieldChange("email", e.target.value)
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <Field>
-                                <label htmlFor="cnh">CNH</label>
+                            <FormField label="CNH" htmlFor="cnh">
                                 <Input
                                     id="cnh"
+                                    placeholder="Digite seu número de registro"
                                     value={driverData.cnh}
                                     onChange={(e) =>
                                         handleDriverFieldChange("cnh", e.target.value)
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="city">Cidade base</label>
-                                <Input
+                            <FormField label="Cidade base" htmlFor="city">
+                                <Select
                                     id="city"
                                     value={driverData.city}
-                                    onChange={(e) =>
-                                        handleDriverFieldChange("city", e.target.value)
-                                    }
+                                    onChange={(e) => handleDriverFieldChange("city", e.target.value)}
                                     required
-                                />
-                            </Field>
+                                >
+                                    <option value="">Selecione uma cidade inicial</option>
+                                    <option value="Rio de Janeiro">Rio de Janeiro</option>
+                                    <option value="São Paulo">São Paulo</option>
+                                    <option value="Belo Horizonte">Belo Horizonte</option>
+                                    <option value="Curitiba">Curitiba</option>
+                                    <option value="Porto Alegre">Porto Alegre</option>
+                                    <option value="Salvador">Salvador</option>
+                                </Select>
+                            </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <Field>
-                                <label htmlFor="truckType">Modelo do veículo</label>
+                            <FormField label="Modelo do veículo" htmlFor="truckType">
                                 <Input
                                     id="truckType"
+                                    placeholder="Digite o tipo de caminhão"
                                     value={driverData.truckType}
                                     onChange={(e) =>
                                         handleDriverFieldChange("truckType", e.target.value)
                                     }
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="capacity">Capacidade máxima (toneladas)</label>
-                                <Input
+                            <FormField label="Capacidade máxima (Toneladas)" htmlFor="capacity">
+                                <Select
                                     id="capacity"
-                                    type="number"
                                     value={driverData.capacity}
-                                    onChange={(e) =>
-                                        handleDriverFieldChange("capacity", e.target.value)
-                                    }
-                                />
-                            </Field>
+                                    onChange={(e) => handleDriverFieldChange("capacity", e.target.value)}
+                                >
+                                    <option value="">Selecione a quantidade limite</option>
+                                    <option value="6">Até 6 toneladas</option>
+                                    <option value="10">Até 10 toneladas</option>
+                                    <option value="13.5">Até 13,5 toneladas</option>
+                                    <option value="20">Até 20 toneladas</option>
+                                    <option value="30">Até 30 toneladas</option>
+                                </Select>
+                            </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <Field>
-                                <label htmlFor="password">Código de acesso (senha)</label>
+                            <FormField label="Código de acesso" htmlFor="password">
                                 <Input
                                     id="password"
                                     type="password"
@@ -267,10 +272,9 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="confirmPassword">Verificar código</label>
+                            <FormField label="Repita o código" htmlFor="confirmPassword">
                                 <Input
                                     id="confirmPassword"
                                     type="password"
@@ -284,16 +288,16 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
                         </FormRow>
                     </>
                 ) : (
                     <>
                         <FormRow>
-                            <Field>
-                                <label htmlFor="companyName">Nome da empresa</label>
+                            <FormField label="Nome da empresa" htmlFor="companyName">
                                 <Input
                                     id="companyName"
+                                    placeholder="Digite o nome da empresa"
                                     value={dispatcherData.companyName}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange(
@@ -303,10 +307,9 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="cnpj">ID de registro (CNPJ)</label>
+                            <FormField label="CNPJ" htmlFor="cnpj">
                                 <Input
                                     id="cnpj"
                                     placeholder="00.000.000/0000-00"
@@ -316,25 +319,24 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <Field>
-                                <label htmlFor="dispatcherEmail">Email de despacho</label>
+                            <FormField label="E-mail" htmlFor="dispatcherEmail">
                                 <Input
                                     id="dispatcherEmail"
                                     type="email"
+                                    placeholder="email@empresa.com"
                                     value={dispatcherData.email}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("email", e.target.value)
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="phone">Canal de comunicação</label>
+                            <FormField label="Telefone/celular" htmlFor="phone">
                                 <Input
                                     id="phone"
                                     type="tel"
@@ -344,12 +346,11 @@ export default function RegisterPage() {
                                         handleDispatcherFieldChange("phone", e.target.value)
                                     }
                                 />
-                            </Field>
+                            </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <Field>
-                                <label htmlFor="dispatcherPassword">Código de acesso</label>
+                            <FormField label="Código de acesso" htmlFor="dispatcherPassword">
                                 <Input
                                     id="dispatcherPassword"
                                     type="password"
@@ -363,12 +364,11 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
 
-                            <Field>
-                                <label htmlFor="dispatcherConfirmPassword">
-                                    Verificar código
-                                </label>
+                            <FormField label="Repita o código" htmlFor="dispatcherConfirmPassword">
+
+
                                 <Input
                                     id="dispatcherConfirmPassword"
                                     type="password"
@@ -382,7 +382,7 @@ export default function RegisterPage() {
                                     }
                                     required
                                 />
-                            </Field>
+                            </FormField>
                         </FormRow>
                     </>
                 )}
@@ -393,6 +393,7 @@ export default function RegisterPage() {
             </Form>
 
             <Footer
+                variant="register"
                 message="JÁ REGISTRADO?"
                 linkLabel="VOLTAR AO TERMINAL DE LOGIN"
                 href="/login"

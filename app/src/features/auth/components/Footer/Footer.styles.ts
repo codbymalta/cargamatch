@@ -2,14 +2,20 @@
 import Link from "next/link";
 import { styled } from "styled-components";
 
-export const FooterContainer = styled.footer`
+export const FooterContainer = styled.footer<{
+    $variant: "login" | "register";
+}>`
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;
     margin-top: ${({ theme }) => theme.spacing.xl};
-    padding-top:${({ theme }) => theme.spacing.l};
-    border-top: 1px solid  ${({ theme }) => theme.colors.border.subtle};
+    padding-top: ${({ $variant, theme }) =>
+        $variant === "login" ? theme.spacing.l : "0"};
+    border-top: ${({ $variant, theme }) =>
+        $variant === "login"
+            ? `1px solid ${theme.colors.border.subtle}`
+            : "none"};
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
     
 

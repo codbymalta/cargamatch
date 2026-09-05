@@ -5,27 +5,33 @@ import {
 import type { RoleSelectorProps } from "./RoleSelector.types";
 
 export function RoleSelector({
+  variant,
   value,
   onChange,
 }: RoleSelectorProps) {
   return (
-    <RoleSelectorContainer>
+    <RoleSelectorContainer $variant={variant}>
       <RoleButton
         type="button"
+        $variant={variant}
         $isActive={value === "motorista"}
         onClick={() => onChange("motorista")}
         aria-pressed={value === "motorista"}
       >
-        MOTORISTA
+        <span className="material-icons">local_shipping</span>
+        <span>MOTORISTA</span>
+
       </RoleButton>
 
       <RoleButton
         type="button"
+        $variant={variant}
         $isActive={value === "despachante"}
         onClick={() => onChange("despachante")}
         aria-pressed={value === "despachante"}
       >
-        DESPACHANTE
+        <span className="material-icons">apartment</span>
+        <span>DESPACHANTE</span>
       </RoleButton>
     </RoleSelectorContainer>
   );
