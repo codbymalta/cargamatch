@@ -1,4 +1,4 @@
-import type { FreightStatus } from "@/src/features/freight/pages/FreightPage/FreightPage.types";
+import type { FreightStatus } from "@/src/features/freight/types/Freight.types";
 
 export interface FreightCardData {
     id: number;

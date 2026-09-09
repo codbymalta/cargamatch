@@ -1,4 +1,4 @@
-export type FreightStatus = 'ABERTO';
+import type { FreightStatus } from "../../types/Freight.types";
 
 export interface Freight {
     origin: string;
