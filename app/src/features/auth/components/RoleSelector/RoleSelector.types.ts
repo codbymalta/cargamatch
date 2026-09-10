@@ -1,4 +1,4 @@
-import type { UserRole } from "../../pages/LoginPage/LoginPage.types";
+import type { UserRole } from "../../types/auth.types";
 
 export interface RoleSelectorProps {
   variant: "login" | "register";
