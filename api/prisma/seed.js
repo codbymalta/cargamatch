@@ -1,6 +1,7 @@
 const { PrismaClient } = require ('@prisma/client');
 
 const prisma = new PrismaClient;
+const bcrypt = require("bcryptjs");
 
 async function main() {
     // limpa os dados antigos 
@@ -9,6 +10,7 @@ async function main() {
     await prisma.freight.deleteMany();
     await prisma.driver.deleteMany();
     await prisma.dispatcher.deleteMany();
+    const hashedPassword = await bcrypt.hash("123456", 10);
 
     // cria um motorista
 
@@ -17,7 +19,7 @@ async function main() {
             name: 'Anderson',
             cnh: '12345678900',
             email: 'motorista@teste.com',
-            password: '123456',
+            password: hashedPassword,
             city: 'Rio Grande',
             truckType: 'Truck',
             capacity: 12000,
@@ -31,7 +33,7 @@ async function main() {
             companyName: 'Empresa Teste',
             cnpj: '00.000.000/0001-00',
             email: 'despachante@teste.com',
-            password: '123456',
+            ppassword: hashedPassword,
             phone: '(53) 99999-9999',
         },
     });

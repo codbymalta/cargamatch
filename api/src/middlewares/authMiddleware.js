@@ -26,7 +26,7 @@ function authMiddleware(req, res, next) {
     }
 
     try {
-        const decoded = jwt.verify(token, 'cargamatch_secret');
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         req.user = {
             id: decoded.id,
