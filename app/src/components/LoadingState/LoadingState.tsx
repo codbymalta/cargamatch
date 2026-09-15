@@ -1,3 +1,5 @@
+"use client";
+
 import { LoadingMessage, LoadingSpinner, LoadingStateContainer, } from "./LoadingState.styles";
 import type { LoadingStateProps } from "./LoadingState.types";
 

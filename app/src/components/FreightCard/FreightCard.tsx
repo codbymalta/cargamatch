@@ -1,3 +1,5 @@
+"use client";
+
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 import { Button } from "../Button/Button";
 import type { FreightCardProps } from "./FreightCard.types";
