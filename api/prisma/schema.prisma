@@ -12,6 +12,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum FreightStatus {
+  ABERTO
+  SELECIONADO
+  FECHADO
+}
+
+enum InterestStatus {
+  PENDENTE
+  ACEITO
+  RECUSADO
+}
+
 model Driver {
   id        Int    @id @default(autoincrement())
   name      String
@@ -23,6 +35,8 @@ model Driver {
   capacity  Int
 
   interests Interest[]
+
+  selectedFreights Freight[] @relation("SelectedDriver")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -43,18 +57,22 @@ model Dispatcher {
 }
 
 model Freight {
-  id            Int      @id @default(autoincrement())
-  origin        String
-  destination   String
-  cargoType     String
-  containerType String
-  weight        Int
-  value         Float
-  deadline      DateTime
-  status        String   @default("ABERTO")
+  id                Int           @id @default(autoincrement())
+  origin            String
+  destination       String
+  cargoType         String
+  containerType     String
+  containerQuantity Int
+  weight            Int
+  value             Float
+  deadline          DateTime
+  status            FreightStatus @default(ABERTO)
 
   dispatcherId Int
   dispatcher   Dispatcher @relation(fields: [dispatcherId], references: [id])
+
+  driverId Int?
+  driver   Driver? @relation("SelectedDriver", fields: [driverId], references: [id])
 
   interests Interest[]
 
@@ -71,7 +89,10 @@ model Interest {
   driverId Int
   driver   Driver @relation(fields: [driverId], references: [id])
 
+  status InterestStatus @default(PENDENTE)
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([freightId, driverId])
 }
