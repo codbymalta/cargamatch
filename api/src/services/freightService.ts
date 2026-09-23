@@ -119,3 +119,92 @@ export async function selectDriver(
 
   return updatedFreight;
 }
+
+export async function confirmFreight(
+  freightId: number,
+  driverId: number,
+) {
+  const freight = await prisma.freight.findUnique({
+    where: {
+      id: freightId,
+    },
+  });
+
+  if (!freight) {
+    throw new Error("Frete não encontrado");
+  }
+
+  if (freight.status !== "SELECIONADO") {
+    throw new Error(
+      "Apenas fretes selecionados podem ser confirmados",
+    );
+  }
+
+  if (freight.driverId !== driverId) {
+    throw new Error(
+      "Você não foi selecionado para este frete",
+    );
+  }
+
+  return prisma.freight.update({
+    where: {
+      id: freightId,
+    },
+    data: {
+      status: "FECHADO",
+    },
+  });
+}
+
+export async function rejectFreight(
+  freightId: number,
+  driverId: number,
+) {
+  const freight = await prisma.freight.findUnique({
+    where: {
+      id: freightId,
+    },
+  });
+
+  if (!freight) {
+    throw new Error("Frete não encontrado");
+  }
+
+  if (freight.status !== "SELECIONADO") {
+    throw new Error(
+      "Apenas fretes selecionados podem ser recusados",
+    );
+  }
+
+  if (freight.driverId !== driverId) {
+    throw new Error(
+      "Você não foi selecionado para este frete",
+    );
+  }
+
+
+  const [updatedFreight] = await prisma.$transaction([
+    prisma.freight.update({
+      where: {
+        id: freightId,
+      },
+      data: {
+        driverId: null,
+        status: "ABERTO",
+      },
+    }),
+    prisma.interest.update({
+      where: {
+        freightId_driverId: {
+          freightId,
+          driverId,
+        },
+      },
+      data: {
+        status: "RECUSADO",
+      },
+    }),
+  ]);
+
+  return updatedFreight;
+}

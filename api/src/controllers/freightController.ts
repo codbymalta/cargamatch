@@ -84,3 +84,67 @@ export async function selectDriver(
     });
   }
 }
+
+export async function confirmFreight(
+  req: Request<{ id: string }>,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
+
+  try {
+    const freight = await freightService.confirmFreight(
+      Number(req.params.id),
+      req.user.id,
+    );
+
+    res.json({
+      message: "Frete confirmado com sucesso",
+      freight,
+    });
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Erro ao confirmar frete";
+
+    res.status(400).json({
+      message,
+    });
+  }
+}
+
+export async function rejectFreight(
+  req: Request<{ id: string }>,
+  res: Response,
+
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
+
+  try {
+    const freight = await freightService.rejectFreight(
+      Number(req.params.id),
+      req.user.id,
+    );
+
+    res.json({
+      message: "Frete recusado. Ele está disponível para nova seleção.",
+      freight,
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Erro ao recusar frete";
+
+    res.status(400).json({
+      message,
+    });
+  }
+}
