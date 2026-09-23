@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 import { FreightCard } from "./FreightCard";
+import { fn } from "storybook/test";
 
 const mockFreight = {
   id: 1042,
@@ -22,7 +23,6 @@ const meta: Meta<typeof FreightCard> = {
       description: "Texto do botão de ação.",
     },
     onAction: {
-      action: "actionClicked",
       description: "Função executada ao clicar na ação.",
     },
   },
@@ -49,7 +49,7 @@ export const UnknownCompany: Story = {
 export const WithAction: Story = {
   args: {
     actionLabel: "ACEITAR FRETE",
-    onAction: () => alert("Frete aceito!"),
+    onAction: fn(),
   },
 };
 

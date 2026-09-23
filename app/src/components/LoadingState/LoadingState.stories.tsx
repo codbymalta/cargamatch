@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 import { LoadingState } from "./LoadingState";
+import { theme } from "@/src/integrations/theme.integration";
 
 const meta: Meta<typeof LoadingState> = {
   title: "Components/LoadingState",
@@ -34,7 +35,7 @@ export const ReactNodeMessage: Story = {
   args: {
     message: (
       <span>
-        PROCESSANDO OPERAÇÃO <strong style={{ color: "#00c853" }}>[AGUARDE]</strong>
+        PROCESSANDO OPERAÇÃO <strong style={{ color: theme.colors.status.online }}>[AGUARDE]</strong>
       </span>
     ),
   },

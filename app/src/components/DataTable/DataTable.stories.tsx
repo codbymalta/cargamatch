@@ -1,4 +1,4 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from "@storybook/nextjs";
 import { DataTable } from "./DataTable";
 import { StatusBadge } from "../StatusBadge/StatusBadge";
 import type { DataTableColumn } from "./DataTable.types";
@@ -78,27 +78,4 @@ export const WithStatusBadges: Story = {
       getRowKey={(item) => item.id}
     />
   ),
-};
-
-export const WideContent: Story = {
-  render: () => {
-    const wideColumns: DataTableColumn<SampleRow>[] = [
-      ...badgeColumns,
-      {
-        id: "detalhes",
-        header: "OBSERVAÇÕES OPERACIONAIS COMPLETA DE TRANSPORTE E LOGÍSTICA DE CARGA HEAVY DUTY",
-        render: () => "Carga com monitoramento de temperatura em tempo real via telemetria avançada e escolta armada.",
-      },
-    ];
-
-    return (
-      <div style={{ maxWidth: "500px", border: "1px solid #1e3a5f" }}>
-        <DataTable
-          columns={wideColumns}
-          data={sampleData}
-          getRowKey={(item) => item.id}
-        />
-      </div>
-    );
-  },
 };

@@ -29,7 +29,7 @@ export const Cores: Story = {
                 style={{
                     display: "grid",
                     gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-                    gap: "24px",
+                    gap: theme.spacing.l,
                 }}
             >
                 {colorTokens.map((token) => (
