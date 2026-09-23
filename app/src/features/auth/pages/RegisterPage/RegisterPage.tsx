@@ -117,10 +117,10 @@ export default function RegisterPage() {
                 name: driverData.name,
                 email: driverData.email,
                 cnh: driverData.cnh,
-                renavam: driverData.renavam,
-                plate: driverData.plate,
                 city: driverData.city,
                 truckType: driverData.truckType,
+                plate: driverData.plate,
+                renavam: driverData.renavam,
                 capacity: Number(driverData.capacity),
                 password: driverData.password,
             };
