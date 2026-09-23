@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Roboto_Mono } from "next/font/google";
 import AppThemeProvider from "@/src/integrations/theme.integration";
+import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
 
 const manropeSans = Manrope({
@@ -35,9 +36,11 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <AppThemeProvider>
-          {children}
-        </AppThemeProvider>
+        <StyledComponentsRegistry>
+          <AppThemeProvider>
+            {children}
+          </AppThemeProvider>
+        </StyledComponentsRegistry>
       </body>
     </html>
   );

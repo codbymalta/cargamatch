@@ -1,3 +1,5 @@
+"use client";
+
 import type { DataTableProps } from "./DataTable.types";
 import {
     HeaderCell,
