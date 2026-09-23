@@ -1,3 +1,5 @@
+"use client";
+
 import { EmptyStateAction, EmptyStateContainer, EmptyStateDescription, EmptyStateIcon, EmptyStateTitle } from "./EmptyState.styles";
 import type { EmptyStateProps } from "./EmptyState.types";
 

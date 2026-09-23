@@ -1,3 +1,5 @@
+"use client";
+
 import { StyledStatusBadge } from "./StatusBadge.styles";
 import type { StatusBadgeProps } from "./StatusBadge.types";
 
