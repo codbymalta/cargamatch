@@ -25,6 +25,8 @@ const initialDriverData: DriverRegisterFormData = {
     name: "",
     email: "",
     cnh: "",
+    renavam: "",
+    plate: "",
     city: "",
     truckType: "",
     capacity: "",
@@ -115,6 +117,8 @@ export default function RegisterPage() {
                 name: driverData.name,
                 email: driverData.email,
                 cnh: driverData.cnh,
+                renavam: driverData.renavam,
+                plate: driverData.plate,
                 city: driverData.city,
                 truckType: driverData.truckType,
                 capacity: Number(driverData.capacity),
@@ -257,6 +261,32 @@ export default function RegisterPage() {
                                     <option value="20">Até 20 toneladas</option>
                                     <option value="30">Até 30 toneladas</option>
                                 </Select>
+                            </FormField>
+                        </FormRow>
+
+                        <FormRow>
+                            <FormField label="RENAVAM" htmlFor="renavam">
+                                <Input
+                                    id="renavam"
+                                    placeholder="Digite seu código RENAVAM"
+                                    value={driverData.renavam}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("renavam", e.target.value)
+                                    }
+                                    required
+                                />
+                            </FormField>
+
+                            <FormField label="Placa" htmlFor="plate">
+                                <Input
+                                    id="plate"
+                                    placeholder="Digite o número da placa"
+                                    value={driverData.plate}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("plate", e.target.value)
+                                    }
+                                    required
+                                />
                             </FormField>
                         </FormRow>
 
