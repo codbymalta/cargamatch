@@ -4,6 +4,8 @@ export interface DriverRegisterFormData{
     cnh: string;
     city: string;
     truckType: string;
+    plate: string;
+    renavam: string;
     capacity: string;
     password: string;
     confirmPassword: string;
