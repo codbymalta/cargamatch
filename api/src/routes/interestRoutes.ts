@@ -6,6 +6,9 @@ import roleMiddleware from "../middlewares/roleMiddleware";
 const router = Router();
 router.post("/", authMiddleware, roleMiddleware("motorista"), createInterest);
 router.get("/", listInterests);
-router.get("/freight/:id", listInterestsByFreight);
+router.get("/freight/:id",
+    authMiddleware,
+    roleMiddleware("despachante"),
+    listInterestsByFreight);
 
 export default router;

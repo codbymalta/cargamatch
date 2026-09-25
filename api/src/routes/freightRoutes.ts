@@ -5,6 +5,8 @@ import {
     selectDriver,
     confirmFreight,
     rejectFreight,
+    listMyFreights,
+    listAssignedFreights,
 } from "../controllers/freightController";
 import authMiddleware from "../middlewares/authMiddleware";
 import roleMiddleware from "../middlewares/roleMiddleware";
@@ -19,7 +21,6 @@ router.patch("/:id/select-driver",
     roleMiddleware("despachante"),
     selectDriver,
 );
-
 router.patch(
     "/:id/confirm",
     authMiddleware,
@@ -33,6 +34,20 @@ router.patch(
     roleMiddleware("motorista"),
     rejectFreight,
 )
+router.get(
+    "/my",
+    authMiddleware,
+    roleMiddleware("despachante"),
+    listMyFreights,
+);
+
+router.get(
+    "/assigned",
+    authMiddleware,
+    roleMiddleware("motorista"),
+    listAssignedFreights,
+);
+
 router.get("/", listFreights);
 
 export default router;

@@ -9,6 +9,8 @@ const driverSelect = {
   email: true,
   city: true,
   truckType: true,
+  plate: true,
+  renavam: true,
   capacity: true,
   createdAt: true,
   updatedAt: true,

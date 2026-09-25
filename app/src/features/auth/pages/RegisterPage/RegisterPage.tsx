@@ -27,6 +27,8 @@ const initialDriverData: DriverRegisterFormData = {
     cnh: "",
     city: "",
     truckType: "",
+    plate: "",
+    renavam: "",
     capacity: "",
     password: "",
     confirmPassword: "",
@@ -117,6 +119,8 @@ export default function RegisterPage() {
                 cnh: driverData.cnh,
                 city: driverData.city,
                 truckType: driverData.truckType,
+                plate: driverData.plate,
+                renavam: driverData.renavam,
                 capacity: Number(driverData.capacity),
                 password: driverData.password,
             };

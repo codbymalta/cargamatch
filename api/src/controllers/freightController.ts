@@ -41,7 +41,7 @@ export async function listFreights(
   res: Response,
 ): Promise<void> {
   try {
-    const freights = await freightService.listFreights();
+    const freights = await freightService.listOpenFreights();
 
     res.json(freights);
   } catch {
@@ -147,4 +147,53 @@ export async function rejectFreight(
       message,
     });
   }
+}
+
+export async function listMyFreights(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
+
+  try {
+    const freights = await freightService.listFreightsByDispatcher(
+      req.user.id,
+    );
+
+    res.json(freights);
+  } catch {
+    res.status(500).json({
+      message: "Erro ao listar seus fretes",
+    });
+  }
+}
+
+export async function listAssignedFreights(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
+
+  try {
+    const freights = await freightService.listFreightByDriver(req.user.id);
+
+    res.json(freights);
+
+  } catch {
+    res.status(500).json({
+      message: "Erro ao listar fretes do motorista"
+    });
+
+  }
+
 }

@@ -17,6 +17,8 @@ async function main(): Promise<void> {
       password,
       city: "Rio Grande",
       truckType: "Truck",
+      plate: "ABC1D23",
+      renavam: "12345678901",
       capacity: 25000,
     },
   });

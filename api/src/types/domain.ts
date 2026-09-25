@@ -19,6 +19,8 @@ export interface CreateDriverInput {
   password: string;
   city: string;
   truckType: string;
+  plate: string;
+  renavam: string;
   capacity: number;
 }
 

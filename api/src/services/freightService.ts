@@ -18,11 +18,37 @@ export function createFreight(data: CreateFreightInput, dispatcherId: number) {
   });
 }
 
-export function listFreights() {
+export function listOpenFreights() {
   return prisma.freight.findMany({
+    where: {
+      status: "ABERTO",
+    },
     include: {
       dispatcher: {
-        select: { id: true, companyName: true, cnpj: true, email: true, phone: true, createdAt: true, updatedAt: true },
+        select: {
+          id: true,
+          companyName: true,
+        },
+      },
+    },
+  });
+}
+
+export function listFreightsByDispatcher(dispatcherId: number) {
+  return prisma.freight.findMany({
+    where: {
+      dispatcherId,
+    },
+    include: {
+      driver: {
+        select: {
+          id: true,
+          name: true,
+          city: true,
+          truckType: true,
+          plate: true,
+          capacity: true,
+        },
       },
     },
   });
@@ -207,4 +233,25 @@ export async function rejectFreight(
   ]);
 
   return updatedFreight;
+}
+
+export function listFreightByDriver(driverId: number) {
+  return prisma.freight.findMany({
+    where: {
+      driverId,
+      status: {
+        in: ["SELECIONADO", "FECHADO"],
+      },
+    },
+    include: {
+      dispatcher: {
+        select: {
+          id: true,
+          companyName: true,
+          email: true,
+          phone: true,
+        },
+      },
+    },
+  });
 }

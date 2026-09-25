@@ -32,6 +32,8 @@ model Driver {
   password  String
   city      String
   truckType String
+  plate     String @unique
+  renavam   String @unique
   capacity  Int
 
   interests Interest[]

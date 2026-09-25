@@ -26,8 +26,15 @@ export async function listInterests(_req: Request, res: Response): Promise<void>
 }
 
 export async function listInterestsByFreight(req: Request<{ id: string }>, res: Response): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
   try {
-    res.json(await interestService.listInterestsByFreight(Number(req.params.id)));
+    res.json(await interestService.listInterestsByFreight(Number(req.params.id), req.user.id,),
+    );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro ao listar interesses";
     res.status(404).json({ message });
