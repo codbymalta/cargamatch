@@ -209,6 +209,7 @@ export default function RegisterPage() {
                             <FormField label="CNH" htmlFor="cnh">
                                 <Input
                                     id="cnh"
+                                    pattern="\d{11}"
                                     placeholder="Digite seu número de registro"
                                     value={driverData.cnh}
                                     onChange={(e) =>
@@ -255,12 +256,41 @@ export default function RegisterPage() {
                                     onChange={(e) => handleDriverFieldChange("capacity", e.target.value)}
                                 >
                                     <option value="">Selecione a quantidade limite</option>
-                                    <option value="6">Até 6 toneladas</option>
-                                    <option value="10">Até 10 toneladas</option>
-                                    <option value="13.5">Até 13,5 toneladas</option>
-                                    <option value="20">Até 20 toneladas</option>
-                                    <option value="30">Até 30 toneladas</option>
+                                    <option value="6000">Até 6 toneladas</option>
+                                    <option value="10000">Até 10 toneladas</option>
+                                    <option value="13500">Até 13,5 toneladas</option>
+                                    <option value="20000">Até 20 toneladas</option>
+                                    <option value="30000">Até 30 toneladas</option>
                                 </Select>
+                            </FormField>
+                        </FormRow>
+
+                        <FormRow>
+                            <FormField label="RENAVAM" htmlFor="renavam">
+                                <Input
+                                    id="renavam"
+                                    pattern="\d{11}"
+                                    placeholder="Digite seu código RENAVAM"
+                                    value={driverData.renavam}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("renavam", e.target.value)
+                                    }
+                                    required
+                                />
+                            </FormField>
+
+                            <FormField label="Placa" htmlFor="plate">
+                                <Input
+                                    id="plate"
+                                    placeholder="Digite o número da placa"
+                                    maxLength={8}
+                                    pattern="^[A-Za-z]{3}-?[0-9][A-Za-z0-9][0-9]{2}$"
+                                    value={driverData.plate}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("plate", e.target.value)
+                                    }
+                                    required
+                                />
                             </FormField>
                         </FormRow>
 
@@ -270,6 +300,7 @@ export default function RegisterPage() {
                                     id="password"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
+                                    minLength={8}
                                     value={driverData.password}
                                     onChange={(e) =>
                                         handleDriverFieldChange("password", e.target.value)
@@ -317,6 +348,7 @@ export default function RegisterPage() {
                                 <Input
                                     id="cnpj"
                                     placeholder="00.000.000/0000-00"
+                                    pattern="/^\d{14}$/"
                                     value={dispatcherData.cnpj}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("cnpj", e.target.value)
@@ -345,6 +377,8 @@ export default function RegisterPage() {
                                     id="phone"
                                     type="tel"
                                     placeholder="(00) 00000-0000"
+                                    maxLength={15}
+                                    required
                                     value={dispatcherData.phone}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("phone", e.target.value)
@@ -359,6 +393,7 @@ export default function RegisterPage() {
                                     id="dispatcherPassword"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
+                                    minLength={8}
                                     value={dispatcherData.password}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange(
