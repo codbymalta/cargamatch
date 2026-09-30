@@ -2,20 +2,18 @@ import styled from "styled-components";
 
 export const StyledInput = styled.input`
   width: 100%;
-  padding: ${({ theme }) => theme.spacing.m};
+  padding: 13px;
   background-color: rgba(0, 0, 0, 0.35);
-  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
-  color: ${({ theme }) => theme.colors.text.primary};
-  font-size:${({ theme }) => theme.typography.fontSize.m};
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 0.95rem;
   outline: none;
-  transition: border-color 0.2s;
-  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
 
   &:focus {
-    border-color: ${({ theme }) => theme.colors.brand.primary};
+    border-color: #f57c00;
   }
 
   &::placeholder {
-    color: ${({ theme }) => theme.colors.text.secondary};
+    color: #b0bec5;
   }
 `;
