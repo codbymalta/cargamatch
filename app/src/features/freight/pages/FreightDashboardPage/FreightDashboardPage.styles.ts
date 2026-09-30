@@ -68,3 +68,7 @@ export const FilterGrid = styled.div`
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: ${({ theme }) => theme.spacing.l};
 `;
+
+export const ResultsSection = styled.section`
+    margin-top: ${({ theme }) => theme.spacing.l};
+`;
