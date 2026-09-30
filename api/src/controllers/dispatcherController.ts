@@ -1,13 +1,56 @@
 import type { Request, Response } from "express";
 import * as dispatcherService from "../services/dispatcherService";
 import type { CreateDispatcherInput } from "../types/domain";
+import { createDispatcherSchema } from "../validators/registrationSchemas";
+import { Prisma } from "@prisma/client";
 
-export async function createDispatcher(req: Request<unknown, unknown, CreateDispatcherInput>, res: Response): Promise<void> {
+export async function createDispatcher(
+  req: Request<unknown, unknown, CreateDispatcherInput>,
+  res: Response,
+): Promise<void> {
+  const validation = createDispatcherSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    res.status(400).json({
+      message: validation.error.issues[0]?.message ?? "Dados inválidos.",
+    });
+    return;
+  }
+
   try {
-    const dispatcher = await dispatcherService.createDispatcher(req.body);
-    res.status(201).json({ message: "Despachante cadastrado com sucesso", dispatcher });
+    const dispatcher = await dispatcherService.createDispatcher(
+      validation.data,
+    );
+
+    res.status(201).json({
+      message: "Despachante cadastrado com sucesso",
+      dispatcher,
+    });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao cadastrar despachante";
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      const field = Array.isArray(error.meta?.target)
+        ? error.meta.target[0]
+        : undefined;
+
+      const fieldLabels: Record<string, string> = {
+        email: "e-mail",
+        cnpj: "CNPJ",
+      };
+
+      res.status(409).json({
+        message: `Já existe um despachante com este ${fieldLabels[field ?? ""] ?? "dado"
+          }.`,
+      });
+      return;
+    }
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Erro ao cadastrar despachante";
+
     res.status(500).json({ message });
   }
 }

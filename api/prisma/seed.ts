@@ -26,7 +26,7 @@ async function main(): Promise<void> {
   const dispatcher = await prisma.dispatcher.create({
     data: {
       companyName: "Empresa Teste",
-      cnpj: "00.000.000/0001-00",
+      cnpj: "00000000000100",
       email: "despachante@teste.com",
       password,
       phone: "(53) 99999-9999",

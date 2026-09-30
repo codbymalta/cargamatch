@@ -209,7 +209,9 @@ export default function RegisterPage() {
                             <FormField label="CNH" htmlFor="cnh">
                                 <Input
                                     id="cnh"
-                                    pattern="\d{11}"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
                                     placeholder="Digite seu número de registro"
                                     value={driverData.cnh}
                                     onChange={(e) =>
@@ -246,6 +248,7 @@ export default function RegisterPage() {
                                     onChange={(e) =>
                                         handleDriverFieldChange("truckType", e.target.value)
                                     }
+                                    required
                                 />
                             </FormField>
 
@@ -254,6 +257,7 @@ export default function RegisterPage() {
                                     id="capacity"
                                     value={driverData.capacity}
                                     onChange={(e) => handleDriverFieldChange("capacity", e.target.value)}
+                                    required
                                 >
                                     <option value="">Selecione a quantidade limite</option>
                                     <option value="6000">Até 6 toneladas</option>
@@ -269,7 +273,9 @@ export default function RegisterPage() {
                             <FormField label="RENAVAM" htmlFor="renavam">
                                 <Input
                                     id="renavam"
-                                    pattern="\d{11}"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
                                     placeholder="Digite seu código RENAVAM"
                                     value={driverData.renavam}
                                     onChange={(e) =>
@@ -347,8 +353,10 @@ export default function RegisterPage() {
                             <FormField label="CNPJ" htmlFor="cnpj">
                                 <Input
                                     id="cnpj"
-                                    placeholder="00.000.000/0000-00"
-                                    pattern="/^\d{14}$/"
+                                    placeholder="00000000000000"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{14}"
+                                    maxLength={14}
                                     value={dispatcherData.cnpj}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("cnpj", e.target.value)
