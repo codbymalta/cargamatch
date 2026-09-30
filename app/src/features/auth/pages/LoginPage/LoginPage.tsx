@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
-import type { UserRole } from "../../types/auth.types";
+import type {
+  LoginResponse,
+  UserRole,
+} from "../../types/auth.types";
 import { Button } from "@/src/components/Button/Button";
 import { Input } from "@/src/components/Input/Input";
 import { Footer } from "../../components/Footer/Footer";
@@ -12,18 +15,69 @@ import {
   Form,
 } from "./LoginPage.styles";
 import { AuthLayout } from "../../components/AuthLayout/AuthLayout";
+import { useRouter } from "next/navigation";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [role, setRole] = useState<UserRole>("motorista");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    console.log({
-      role,
-      email,
-      password,
-    });
+
+    if (!API_URL) {
+      alert("A URL da API não está configurada");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          role,
+        }),
+      });
+
+      const data: LoginResponse = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Não foi possível realizar o login.");
+      }
+
+      sessionStorage.setItem("cargamatch_token", data.token);
+      sessionStorage.setItem("cargamatch_role", data.role);
+
+      alert("Login realizado com sucesso.");
+
+      router.replace(
+        data.role === "motorista"
+          ? "/motorista/fretes"
+          : "/despachante/fretes",
+      );
+
+
+      alert("Login realizado com sucesso.");
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Erro ao realizar o login.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+
   }
   return (
     <AuthLayout size="login">
@@ -56,7 +110,9 @@ export default function LoginPage() {
           />
         </FormField>
 
-        <Button type="submit">INICIALIZAR CONEXÃO</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "CONECTANDO..." : "INICIALIZAR CONEXÃO"}
+        </Button>
       </Form>
       <Footer
         variant="login"
