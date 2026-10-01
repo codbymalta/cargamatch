@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
-import type { UserRole } from "../LoginPage/LoginPage.types";
+import type { UserRole } from "../../types/auth.types";
 import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPage.types";
 import { Input } from "@/src/components/Input/Input";
 import { Button } from "@/src/components/Button/Button";

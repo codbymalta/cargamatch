@@ -8,7 +8,7 @@ import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
 import type {
   LoginResponse,
   UserRole,
-} from "./LoginPage.types";
+} from "../../types/auth.types";
 import {
   Field,
   Form,
