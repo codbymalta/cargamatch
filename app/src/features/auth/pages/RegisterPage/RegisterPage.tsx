@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
-import type { UserRole } from "../../types/auth.types";
+import type { UserRole } from "../LoginPage/LoginPage.types";
 import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPage.types";
 import { Input } from "@/src/components/Input/Input";
 import { Button } from "@/src/components/Button/Button";
@@ -306,7 +306,6 @@ export default function RegisterPage() {
                                     id="password"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
-                                    minLength={8}
                                     value={driverData.password}
                                     onChange={(e) =>
                                         handleDriverFieldChange("password", e.target.value)
@@ -385,8 +384,6 @@ export default function RegisterPage() {
                                     id="phone"
                                     type="tel"
                                     placeholder="(00) 00000-0000"
-                                    maxLength={15}
-                                    required
                                     value={dispatcherData.phone}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("phone", e.target.value)
@@ -401,7 +398,6 @@ export default function RegisterPage() {
                                     id="dispatcherPassword"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
-                                    minLength={8}
                                     value={dispatcherData.password}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange(
