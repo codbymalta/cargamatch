@@ -6,6 +6,10 @@ export const PageContainer = styled.main`
     min-height: 100vh;
     padding: ${({ theme }) => theme.spacing.l};
     background-color: ${({ theme }) => theme.colors.background.primary};
+    
+    @media (max-width: 650px) {
+        padding: ${({ theme }) => theme.spacing.m};
+    }
 `;
 
 export const PageContent = styled.div`
@@ -21,6 +25,11 @@ export const PageHeader = styled.header`
     gap: ${({ theme }) => theme.spacing.l};
     padding-bottom: ${({ theme }) => theme.spacing.l};
     border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
+
+    @media (max-width: 650px) {
+        flex-direction: column;
+        align-items: stretch;
+    }
 `;
 
 export const TitleRow = styled.div`
@@ -57,6 +66,9 @@ export const RefreshButton = styled(Button)`
     gap: ${({ theme }) => theme.spacing.s};
     width: auto;
     flex-shrink: 0;
+    @media (max-width: 650px) {
+        width: 100%;
+    }
 `;
 
 export const FiltersSection = styled.section`
@@ -67,6 +79,10 @@ export const FilterGrid = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: ${({ theme }) => theme.spacing.l};
+
+    @media (max-width: 650px) {
+        grid-template-columns: 1fr;
+    }
 `;
 
 export const ResultsSection = styled.section`

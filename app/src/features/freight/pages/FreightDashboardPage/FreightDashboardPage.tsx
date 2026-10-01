@@ -22,13 +22,13 @@ import { useState } from "react";
 import type { FreightFilters } from "./FreightDashboardPage.types";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 
-    function normalizeText(value: string) {
-        return value
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLowerCase()
-            .trim();
-    }
+function normalizeText(value: string) {
+    return value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+}
 
 export default function FreightDashboardPage() {
     const [filters, setFilters] = useState<FreightFilters>({
@@ -57,11 +57,11 @@ export default function FreightDashboardPage() {
     }
 
     function handleRefreshRadar() {
-    setFilters({
-        origin: "",
-        destination: "",
-    });
-}
+        setFilters({
+            origin: "",
+            destination: "",
+        });
+    }
 
     return (
         <PageContainer>
@@ -77,7 +77,7 @@ export default function FreightDashboardPage() {
                         </TitleRow>
 
                         <PageSubtitle>
-                        &gt; ESCANEANDO ROTAS DISPONÍVEIS...
+                            &gt; ESCANEANDO ROTAS DISPONÍVEIS...
                         </PageSubtitle>
                     </div>
 
@@ -90,41 +90,41 @@ export default function FreightDashboardPage() {
                     </RefreshButton>
                 </PageHeader>
 
-                    <FiltersSection>
-                        <TerminalPanel title="FILTROS DE ROTA">
-                            <FilterGrid>
-                                <FormField
-                                    label="PONTO DE ORIGEM"
-                                    htmlFor="origin-filter"
-                                >
-                                    <Input
-                                        id="origin-filter"
-                                        type="search"
-                                        placeholder="Digite a cidade..."
-                                        value={filters.origin}
-                                        onChange={(event) =>
-                                            updateFilter("origin", event.target.value)
-                                        }
-                                    />
-                                </FormField>
+                <FiltersSection>
+                    <TerminalPanel title="FILTROS DE ROTA">
+                        <FilterGrid>
+                            <FormField
+                                label="PONTO DE ORIGEM"
+                                htmlFor="origin-filter"
+                            >
+                                <Input
+                                    id="origin-filter"
+                                    type="search"
+                                    placeholder="Digite a cidade..."
+                                    value={filters.origin}
+                                    onChange={(event) =>
+                                        updateFilter("origin", event.target.value)
+                                    }
+                                />
+                            </FormField>
 
-                                <FormField
-                                    label="PONTO DE DESTINO"
-                                    htmlFor="destination-filter"
-                                >
-                                    <Input
-                                        id="destination-filter"
-                                        type="search"
-                                        placeholder="Digite a cidade..."
-                                        value={filters.destination}
-                                        onChange={(event) =>
-                                            updateFilter("destination", event.target.value)
-                                        }
-                                    />
-                                </FormField>
-                            </FilterGrid>
-                        </TerminalPanel>
-                    </FiltersSection>
+                            <FormField
+                                label="PONTO DE DESTINO"
+                                htmlFor="destination-filter"
+                            >
+                                <Input
+                                    id="destination-filter"
+                                    type="search"
+                                    placeholder="Digite a cidade..."
+                                    value={filters.destination}
+                                    onChange={(event) =>
+                                        updateFilter("destination", event.target.value)
+                                    }
+                                />
+                            </FormField>
+                        </FilterGrid>
+                    </TerminalPanel>
+                </FiltersSection>
 
                 <ResultsSection aria-live="polite">
                     {filteredFreights.length > 0 ? (
