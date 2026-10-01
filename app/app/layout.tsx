@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { Manrope, Roboto_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import AppThemeProvider from "@/src/integrations/theme.integration";
-import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
 
-const manropeSans = Manrope({
-  variable: "--font-primary",
+const geistSans = Geist({
+  variable: "--font-geist-sans",
   subsets: ["latin"],
 });
 
-const robotoMono = Roboto_Mono({
-  variable: "--font-secondary",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -27,20 +26,12 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${manropeSans.variable} ${robotoMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/icon?family=Material+Icons"
-        />
-      </head>
-      <body>
-        <StyledComponentsRegistry>
-          <AppThemeProvider>
-            {children}
-          </AppThemeProvider>
-        </StyledComponentsRegistry>
+      <body className="min-h-full flex flex-col">
+        <AppThemeProvider>
+          {children}
+        </AppThemeProvider>
       </body>
     </html>
   );

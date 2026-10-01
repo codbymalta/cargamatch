@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
-import type { UserRole } from "../../types/auth.types";
+import type { UserRole } from "../LoginPage/LoginPage.types";
 import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPage.types";
 import { Input } from "@/src/components/Input/Input";
 import { Button } from "@/src/components/Button/Button";
@@ -25,10 +25,10 @@ const initialDriverData: DriverRegisterFormData = {
     name: "",
     email: "",
     cnh: "",
-    renavam: "",
-    plate: "",
     city: "",
     truckType: "",
+    plate: "",
+    renavam: "",
     capacity: "",
     password: "",
     confirmPassword: "",
@@ -209,7 +209,9 @@ export default function RegisterPage() {
                             <FormField label="CNH" htmlFor="cnh">
                                 <Input
                                     id="cnh"
-                                    pattern="\d{11}"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
                                     placeholder="Digite seu número de registro"
                                     value={driverData.cnh}
                                     onChange={(e) =>
@@ -246,6 +248,7 @@ export default function RegisterPage() {
                                     onChange={(e) =>
                                         handleDriverFieldChange("truckType", e.target.value)
                                     }
+                                    required
                                 />
                             </FormField>
 
@@ -254,13 +257,14 @@ export default function RegisterPage() {
                                     id="capacity"
                                     value={driverData.capacity}
                                     onChange={(e) => handleDriverFieldChange("capacity", e.target.value)}
+                                    required
                                 >
                                     <option value="">Selecione a quantidade limite</option>
-                                    <option value="6">Até 6 toneladas</option>
-                                    <option value="10">Até 10 toneladas</option>
-                                    <option value="13.5">Até 13,5 toneladas</option>
-                                    <option value="20">Até 20 toneladas</option>
-                                    <option value="30">Até 30 toneladas</option>
+                                    <option value="6000">Até 6 toneladas</option>
+                                    <option value="10000">Até 10 toneladas</option>
+                                    <option value="13500">Até 13,5 toneladas</option>
+                                    <option value="20000">Até 20 toneladas</option>
+                                    <option value="30000">Até 30 toneladas</option>
                                 </Select>
                             </FormField>
                         </FormRow>
@@ -269,7 +273,9 @@ export default function RegisterPage() {
                             <FormField label="RENAVAM" htmlFor="renavam">
                                 <Input
                                     id="renavam"
-                                    pattern="\d{11}"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
                                     placeholder="Digite seu código RENAVAM"
                                     value={driverData.renavam}
                                     onChange={(e) =>
@@ -300,7 +306,6 @@ export default function RegisterPage() {
                                     id="password"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
-                                    minLength={8}
                                     value={driverData.password}
                                     onChange={(e) =>
                                         handleDriverFieldChange("password", e.target.value)
@@ -347,8 +352,10 @@ export default function RegisterPage() {
                             <FormField label="CNPJ" htmlFor="cnpj">
                                 <Input
                                     id="cnpj"
-                                    placeholder="00.000.000/0000-00"
-                                    pattern="/^\d{14}$/"
+                                    placeholder="00000000000000"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{14}"
+                                    maxLength={14}
                                     value={dispatcherData.cnpj}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("cnpj", e.target.value)
@@ -377,8 +384,6 @@ export default function RegisterPage() {
                                     id="phone"
                                     type="tel"
                                     placeholder="(00) 00000-0000"
-                                    maxLength={15}
-                                    required
                                     value={dispatcherData.phone}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("phone", e.target.value)
@@ -393,7 +398,6 @@ export default function RegisterPage() {
                                     id="dispatcherPassword"
                                     type="password"
                                     placeholder="Mín 8 caracteres"
-                                    minLength={8}
                                     value={dispatcherData.password}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange(

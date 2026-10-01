@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ThemeProvider } from "styled-components";
 
-export const theme = {
+const theme = {
   colors: {
     brand: {
       primary: "#F57C00",

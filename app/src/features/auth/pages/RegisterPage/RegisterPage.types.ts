@@ -1,4 +1,4 @@
-export interface DriverRegisterFormData{
+export interface DriverRegisterFormData {
     name: string;
     email: string;
     cnh: string;
