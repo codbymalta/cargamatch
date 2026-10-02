@@ -10,7 +10,8 @@ export const StyledInput = styled.input`
   outline: none;
 
   &:focus {
-    border-color: #f57c00;
+    border-color: var(--auth-accent, #f57c00);
+    box-shadow: 0 0 0 3px var(--auth-accent-soft, rgba(245, 124, 0, 0.16));
   }
 
   &::placeholder {
