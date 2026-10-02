@@ -23,11 +23,14 @@ export const RoleButton = styled.button<{
   padding: ${({ theme }) => theme.spacing.m};
   border: ${({ $isActive, theme }) =>
     $isActive
-      ? `2px solid ${theme.colors.brand.primary}`
+      ? "2px solid var(--auth-accent, " + theme.colors.brand.primary + ")"
       : "1px solid rgba(255, 255, 255, 0.15)"};
-  background: transparent;
+  background: ${({ $isActive }) =>
+    $isActive ? "var(--auth-accent-soft, transparent)" : "transparent"};
   color: ${({ $isActive, theme }) =>
-    $isActive ? theme.colors.brand.primary : theme.colors.brand.secondary};
+    $isActive
+      ? "var(--auth-accent, " + theme.colors.brand.primary + ")"
+      : theme.colors.brand.secondary};
   font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
   font-size: ${({ $variant }) =>
     $variant === "register" ? "0.85rem" : "0.8rem"};
@@ -37,8 +40,10 @@ export const RoleButton = styled.button<{
   transition: color 0.3s, border-color 0.3s, transform 0.3s;
 
   &:hover {
-    border-color: ${({ theme }) => theme.colors.brand.primary};
-    color: ${({ theme }) => theme.colors.brand.primary};
+    border-color: ${({ theme }) =>
+      "var(--auth-accent, " + theme.colors.brand.primary + ")"};
+    color: ${({ theme }) =>
+      "var(--auth-accent, " + theme.colors.brand.primary + ")"};
     transform: scale(${({ $variant }) =>
       $variant === "register" ? "1.03" : "1.02"});
   }
