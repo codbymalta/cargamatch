@@ -1,70 +1,137 @@
 "use client";
 
-import { useState } from "react";
-import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
-import type { UserRole } from "../../types/auth.types";
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/src/components/Button/Button";
 import { Input } from "@/src/components/Input/Input";
-import { Footer } from "../../components/Footer/Footer";
-import { TerminalHeader } from "../../components/TerminalHeader/TerminalHeader";
-import { FormField } from "@/src/components/FormField/FormField";
+import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
+import type {
+  LoginResponse,
+  UserRole,
+} from "../../types/auth.types";
 import {
+  Description,
+  Eyebrow,
+  Field,
   Form,
+  LoginContainer,
+  TerminalCard,
+  Title,
 } from "./LoginPage.styles";
-import { AuthLayout } from "../../components/AuthLayout/AuthLayout";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const [role, setRole] = useState<UserRole>("motorista");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    console.log({
-      role,
-      email,
-      password,
-    });
+
+    if (!API_URL) {
+      alert("A URL da API não está configurada.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+
+      const response = await fetch(`${API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email,
+          password,
+          role,
+        }),
+      });
+
+      const data: LoginResponse = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Não foi possível realizar o login.");
+      }
+
+      sessionStorage.setItem("cargamatch_token", data.token);
+      sessionStorage.setItem("cargamatch_role", data.role);
+
+      alert("Login realizado com sucesso.");
+
+      router.replace(
+        data.role === "motorista"
+          ? "/motorista/fretes"
+          : "/despachante/fretes",
+      );
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Erro ao realizar o login.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
+
   return (
-    <AuthLayout size="login">
-      <TerminalHeader
-        icon="arrow_forward_ios"
-        title="LOGIN DO TERMINAL"
-        variant="login" />
-      <RoleSelector variant="login" value={role} onChange={setRole} />
+    <LoginContainer $role={role}>
+      <TerminalCard>
+        <Eyebrow>
+          {role === "motorista" ? "ACESSO DO OPERADOR" : "CENTRAL DE OPERAÇÕES"}
+        </Eyebrow>
+        <Title>
+          {role === "motorista"
+            ? "TERMINAL DO MOTORISTA"
+            : "TERMINAL DO DESPACHANTE"}
+        </Title>
+        <Description>
+          {role === "motorista"
+            ? "Acesse fretes compatíveis e mantenha sua rota em movimento."
+            : "Publique fretes, acompanhe candidatos e coordene suas operações."}
+        </Description>
 
-      <Form onSubmit={handleSubmit}>
-        <FormField label="ID DO OPERADOR (EMAIL)" htmlFor="email">
-          <Input
-            id="email"
-            type="email"
-            placeholder="operador@exemplo.com"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            required
-          />
-        </FormField>
+        <RoleSelector
+          variant="login"
+          value={role}
+          onChange={setRole}
+        />
 
-        <FormField label="CÓDIGO DE ACESSO" htmlFor="password">
-          <Input
-            id="password"
-            type="password"
-            placeholder="********"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </FormField>
+        <Form onSubmit={handleSubmit}>
+          <Field>
+            <label htmlFor="email">ID DO OPERADOR (EMAIL)</label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="operador@exemplo.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+          </Field>
 
-        <Button type="submit">INICIALIZAR CONEXÃO</Button>
-      </Form>
-      <Footer
-        variant="login"
-        message="OPERADOR NÃO REGISTRADO?"
-        linkLabel="SOLICITAR CADASTRO"
-        href="/register"
-      />
-    </AuthLayout>
+          <Field>
+            <label htmlFor="password">CÓDIGO DE ACESSO (SENHA)</label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="********"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+          </Field>
 
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "CONECTANDO..." : "INICIALIZAR CONEXÃO"}
+          </Button>
+        </Form>
+      </TerminalCard>
+    </LoginContainer>
   );
 }

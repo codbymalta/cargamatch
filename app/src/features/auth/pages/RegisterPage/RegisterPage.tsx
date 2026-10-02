@@ -27,6 +27,8 @@ const initialDriverData: DriverRegisterFormData = {
     cnh: "",
     city: "",
     truckType: "",
+    plate: "",
+    renavam: "",
     capacity: "",
     password: "",
     confirmPassword: "",
@@ -117,6 +119,8 @@ export default function RegisterPage() {
                 cnh: driverData.cnh,
                 city: driverData.city,
                 truckType: driverData.truckType,
+                plate: driverData.plate,
+                renavam: driverData.renavam,
                 capacity: Number(driverData.capacity),
                 password: driverData.password,
             };
@@ -205,6 +209,9 @@ export default function RegisterPage() {
                             <FormField label="CNH" htmlFor="cnh">
                                 <Input
                                     id="cnh"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
                                     placeholder="Digite seu número de registro"
                                     value={driverData.cnh}
                                     onChange={(e) =>
@@ -241,6 +248,7 @@ export default function RegisterPage() {
                                     onChange={(e) =>
                                         handleDriverFieldChange("truckType", e.target.value)
                                     }
+                                    required
                                 />
                             </FormField>
 
@@ -249,14 +257,46 @@ export default function RegisterPage() {
                                     id="capacity"
                                     value={driverData.capacity}
                                     onChange={(e) => handleDriverFieldChange("capacity", e.target.value)}
+                                    required
                                 >
                                     <option value="">Selecione a quantidade limite</option>
-                                    <option value="6">Até 6 toneladas</option>
-                                    <option value="10">Até 10 toneladas</option>
-                                    <option value="13.5">Até 13,5 toneladas</option>
-                                    <option value="20">Até 20 toneladas</option>
-                                    <option value="30">Até 30 toneladas</option>
+                                    <option value="6000">Até 6 toneladas</option>
+                                    <option value="10000">Até 10 toneladas</option>
+                                    <option value="13500">Até 13,5 toneladas</option>
+                                    <option value="20000">Até 20 toneladas</option>
+                                    <option value="30000">Até 30 toneladas</option>
                                 </Select>
+                            </FormField>
+                        </FormRow>
+
+                        <FormRow>
+                            <FormField label="RENAVAM" htmlFor="renavam">
+                                <Input
+                                    id="renavam"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{11}"
+                                    maxLength={11}
+                                    placeholder="Digite seu código RENAVAM"
+                                    value={driverData.renavam}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("renavam", e.target.value)
+                                    }
+                                    required
+                                />
+                            </FormField>
+
+                            <FormField label="Placa" htmlFor="plate">
+                                <Input
+                                    id="plate"
+                                    placeholder="Digite o número da placa"
+                                    maxLength={8}
+                                    pattern="^[A-Za-z]{3}-?[0-9][A-Za-z0-9][0-9]{2}$"
+                                    value={driverData.plate}
+                                    onChange={(e) =>
+                                        handleDriverFieldChange("plate", e.target.value)
+                                    }
+                                    required
+                                />
                             </FormField>
                         </FormRow>
 
@@ -312,7 +352,10 @@ export default function RegisterPage() {
                             <FormField label="CNPJ" htmlFor="cnpj">
                                 <Input
                                     id="cnpj"
-                                    placeholder="00.000.000/0000-00"
+                                    placeholder="00000000000000"
+                                    inputMode="numeric"
+                                    pattern="[0-9]{14}"
+                                    maxLength={14}
                                     value={dispatcherData.cnpj}
                                     onChange={(e) =>
                                         handleDispatcherFieldChange("cnpj", e.target.value)
