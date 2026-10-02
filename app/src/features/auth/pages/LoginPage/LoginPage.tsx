@@ -10,6 +10,8 @@ import type {
   UserRole,
 } from "../../types/auth.types";
 import {
+  Description,
+  Eyebrow,
   Field,
   Form,
   LoginContainer,
@@ -78,9 +80,21 @@ export default function LoginPage() {
   }
 
   return (
-    <LoginContainer>
+    <LoginContainer $role={role}>
       <TerminalCard>
-        <Title>LOGIN DO TERMINAL</Title>
+        <Eyebrow>
+          {role === "motorista" ? "ACESSO DO OPERADOR" : "CENTRAL DE OPERAÇÕES"}
+        </Eyebrow>
+        <Title>
+          {role === "motorista"
+            ? "TERMINAL DO MOTORISTA"
+            : "TERMINAL DO DESPACHANTE"}
+        </Title>
+        <Description>
+          {role === "motorista"
+            ? "Acesse fretes compatíveis e mantenha sua rota em movimento."
+            : "Publique fretes, acompanhe candidatos e coordene suas operações."}
+        </Description>
 
         <RoleSelector
           variant="login"
