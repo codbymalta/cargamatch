@@ -1,15 +1,24 @@
 import type { Request, Response } from "express";
 import * as interestService from "../services/interestService";
 import type { CreateInterestInput } from "../types/domain";
+import { createInterestSchema, routeIdSchema } from "../validators/registrationSchemas";
 
 export async function createInterest(req: Request<unknown, unknown, CreateInterestInput>, res: Response): Promise<void> {
   if (!req.user) {
     res.status(401).json({ message: "Usuário não autenticado" });
     return;
   }
+  const validation = createInterestSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    res.status(400).json({
+      message: validation.error.issues[0]?.message ?? "Dados inválidos.",
+    });
+    return;
+  }
 
   try {
-    const interest = await interestService.createInterest(req.body, req.user.id);
+    const interest = await interestService.createInterest(validation.data, req.user.id);
     res.status(201).json({ message: "Interesse registrado com sucesso", interest });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro ao registrar interesse";
@@ -17,13 +26,6 @@ export async function createInterest(req: Request<unknown, unknown, CreateIntere
   }
 }
 
-export async function listInterests(_req: Request, res: Response): Promise<void> {
-  try {
-    res.json(await interestService.listInterests());
-  } catch {
-    res.status(500).json({ message: "Erro ao listar interesses" });
-  }
-}
 
 export async function listInterestsByFreight(req: Request<{ id: string }>, res: Response): Promise<void> {
   if (!req.user) {
@@ -31,9 +33,21 @@ export async function listInterestsByFreight(req: Request<{ id: string }>, res: 
       message: "Usuário não autenticado",
     });
     return;
+
+
+  }
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message:
+        paramsValidation.error.issues[0]?.message ??
+        "Identificador inválido.",
+    });
+    return;
   }
   try {
-    res.json(await interestService.listInterestsByFreight(Number(req.params.id), req.user.id,),
+    res.json(await interestService.listInterestsByFreight(paramsValidation.data.id, req.user.id,),
     );
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro ao listar interesses";

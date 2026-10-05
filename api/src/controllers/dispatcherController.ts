@@ -54,11 +54,3 @@ export async function createDispatcher(
     res.status(500).json({ message });
   }
 }
-
-export async function listDispatchers(_req: Request, res: Response): Promise<void> {
-  try {
-    res.json(await dispatcherService.listDispatchers());
-  } catch {
-    res.status(500).json({ message: "Erro ao listar despachantes" });
-  }
-}
