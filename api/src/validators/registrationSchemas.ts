@@ -108,3 +108,76 @@ export const loginSchema = z.object({
         "Informe um perfil válido.",
     ),
 });
+
+export const createFreightSchema = z.object({
+    origin: z
+        .string()
+        .trim()
+        .min(2, "Informe a origem do frete."),
+
+    destination: z
+        .string()
+        .trim()
+        .min(2, "Informe o destino do frete."),
+
+    cargoType: z
+        .string()
+        .trim()
+        .min(2, "Informe o tipo de carga."),
+
+    containerType: z
+        .string()
+        .trim()
+        .min(2, "Informe o tipo de contêiner."),
+
+    containerQuantity: z
+        .coerce
+        .number()
+        .int("A quantidade de contêineres deve ser um número inteiro.")
+        .positive("A quantidade de contêineres deve ser maior que zero"),
+
+    weight: z
+        .coerce
+        .number()
+        .int("O peso deve ser um número inteiro em quilogramas")
+        .positive("O peso deve ser maior que zero."),
+
+    value: z
+        .coerce
+        .number()
+        .positive("O valor do frete deve ser maior que zero."),
+
+    deadline: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe o prazo no formato AAAA-MM-DD",),
+});
+
+export const createInterestSchema = z.object({
+    freightId: z
+        .coerce
+        .number({
+            error: "O identificador do frete deve ser um número inteiro.",
+        })
+        .int("O identificador do frete deve ser um número inteiro.")
+        .positive("O identificador do frete deve ser maior que zero."),
+});
+
+export const selectDriverSchema = z.object({
+    driverId: z
+        .coerce
+        .number({
+            error: "O identificador do motorista deve ser um número inteiro.",
+        })
+        .int("O identificador do motorista deve ser um número inteiro.")
+        .positive("O identificador do motorista deve ser maior que zero."),
+});
+
+export const routeIdSchema = z.object({
+    id: z
+        .coerce
+        .number({
+            error: "O identificador deve ser um número inteiro.",
+        })
+        .int("O identificador deve ser um número inteiro.")
+        .positive("O identificador deve ser maior que zero."),
+});

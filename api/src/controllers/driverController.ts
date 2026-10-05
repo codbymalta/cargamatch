@@ -55,10 +55,3 @@ export async function createDriver(
     res.status(500).json({ message });
   }
 }
-export async function listDrivers(_req: Request, res: Response): Promise<void> {
-  try {
-    res.json(await driverService.listDrivers());
-  } catch {
-    res.status(500).json({ message: "Erro ao listar motoristas" });
-  }
-}

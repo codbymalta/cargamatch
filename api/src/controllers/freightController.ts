@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import * as freightService from "../services/freightService";
+import { createFreightSchema, routeIdSchema, selectDriverSchema } from "../validators/registrationSchemas";
 import type {
   CreateFreightInput,
   SelectDriverInput,
@@ -16,9 +17,19 @@ export async function createFreight(
     return;
   }
 
+  const validation = createFreightSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    res.status(400).json({
+      message: validation.error.issues[0]?.message ?? "Dados inválidos.",
+    });
+
+    return;
+  }
+
   try {
     const freight = await freightService.createFreight(
-      req.body,
+      validation.data,
       req.user.id,
     );
 
@@ -62,10 +73,29 @@ export async function selectDriver(
     return;
   }
 
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message: paramsValidation.error.issues[0]?.message ?? "Identificador inválido.",
+    });
+    return;
+  }
+
+
+  const validation = selectDriverSchema.safeParse(req.body);
+
+  if (!validation.success) {
+    res.status(400).json({
+      message: validation.error.issues[0]?.message ?? "Dados inválidos.",
+    });
+    return;
+  }
+
   try {
     const freight = await freightService.selectDriver(
-      Number(req.params.id),
-      req.body,
+      paramsValidation.data.id,
+      validation.data,
       req.user.id,
     );
 
@@ -96,9 +126,20 @@ export async function confirmFreight(
     return;
   }
 
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message:
+        paramsValidation.error.issues[0]?.message ??
+        "Identificador inválido.",
+    });
+    return;
+  }
+
   try {
     const freight = await freightService.confirmFreight(
-      Number(req.params.id),
+      paramsValidation.data.id,
       req.user.id,
     );
 
@@ -130,9 +171,20 @@ export async function rejectFreight(
     return;
   }
 
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message:
+        paramsValidation.error.issues[0]?.message ??
+        "Identificador inválido.",
+    });
+    return;
+  }
+
   try {
     const freight = await freightService.rejectFreight(
-      Number(req.params.id),
+      paramsValidation.data.id,
       req.user.id,
     );
 
