@@ -4,14 +4,9 @@ import type { CreateInterestInput } from "../types/domain";
 const driverPublicSelect = {
   id: true,
   name: true,
-  cnh: true,
-  email: true,
+  city: true,
   truckType: true,
-  plate: true,
-  renavam: true,
   capacity: true,
-  createdAt: true,
-  updatedAt: true,
 } as const;
 
 export async function createInterest(data: CreateInterestInput, driverId: number) {
@@ -38,11 +33,6 @@ export async function createInterest(data: CreateInterestInput, driverId: number
   return prisma.interest.create({ data: { freightId, driverId } });
 }
 
-export function listInterests() {
-  return prisma.interest.findMany({
-    include: { driver: { select: driverPublicSelect }, freight: true }
-  });
-}
 
 export async function listInterestsByFreight(freightId: number, dispatcherId: number,) {
   const id = Number(freightId);
