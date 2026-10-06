@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import type { ActiveJobsTab } from "./ActiveJobsPage.types";
+import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
 
 export default function ActiveJobsPage() {
+    useRequireAuth("motorista");
     const [activeTab, setActiveTab] = useState<ActiveJobsTab>("applications");
 
     return (

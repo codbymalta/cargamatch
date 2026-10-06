@@ -21,6 +21,7 @@ import { Input } from "@/src/components/Input/Input";
 import { useState } from "react";
 import type { FreightFilters } from "./FreightDashboardPage.types";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
+import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
 
 function normalizeText(value: string) {
     return value
@@ -31,6 +32,7 @@ function normalizeText(value: string) {
 }
 
 export default function FreightDashboardPage() {
+    useRequireAuth("motorista");
     const [filters, setFilters] = useState<FreightFilters>({
         origin: "",
         destination: "",

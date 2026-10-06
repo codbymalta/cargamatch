@@ -1,0 +1,60 @@
+import styled from "styled-components";
+import { Button } from "@/src/components/Button/Button";
+
+export const PageContainer = styled.main`
+    width: 100%;
+    min-height: 100vh;
+    padding: ${({ theme }) => theme.spacing.l};
+    background-color: ${({ theme }) => theme.colors.background.primary};
+
+    @media (max-width: 650px) {
+        padding: ${({ theme }) => theme.spacing.m};
+    }
+`;
+
+export const PageHeader = styled.header`
+    display: flex;
+    align-items: center;
+    gap: ${({ theme }) => theme.spacing.m};
+`;
+
+export const TitleIcon = styled.span`
+    color: ${({ theme }) => theme.colors.text.primary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xl};
+`;
+
+export const PageTitle = styled.h1`
+    margin: 0;
+    color: ${({ theme }) => theme.colors.text.primary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xl};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.extrabold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+`;
+
+export const PageSubtitle = styled.p`
+    margin: ${({ theme }) => theme.spacing.s} 0 0;
+    color: ${({ theme }) => theme.colors.text.secondary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.s};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+`;
+
+export const Tabs = styled.div`
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: ${({ theme }) => theme.spacing.l};
+`;
+
+export const TabButton = styled(Button)<{ $active: boolean}>`
+    color: ${({ $active, theme }) => 
+        $active ? theme.colors.brand.primary : theme.colors.text.secondary};
+    background-color: ${({ $active, theme }) => 
+        $active ? theme.colors.background.card : "transparent"};
+    border-color: ${({ $active, theme }) =>
+        $active ? theme.colors.brand.primary : theme.colors.border.subtle};
+
+    &:hover {
+        color: ${({ theme }) => theme.colors.brand.primary};
+        background-color: ${({ theme }) => theme.colors.background.card};
+    }
+`;
