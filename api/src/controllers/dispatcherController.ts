@@ -46,11 +46,10 @@ export async function createDispatcher(
       });
       return;
     }
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao cadastrar despachante";
+    console.error(error);
 
-    res.status(500).json({ message });
+    res.status(500).json({
+      message: "Erro interno do servidor.",
+    });
   }
 }

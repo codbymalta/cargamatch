@@ -38,11 +38,10 @@ export async function createFreight(
       freight,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Erro ao cadastrar frete";
+    console.error(error);
 
     res.status(500).json({
-      message,
+      message: "Erro interno do servidor.",
     });
   }
 }

@@ -47,11 +47,10 @@ export async function createDriver(
       });
       return;
     }
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao cadastrar motorista";
+    console.error(error);
 
-    res.status(500).json({ message });
+    res.status(500).json({
+      message: "Erro interno do servidor.",
+    });
   }
 }
