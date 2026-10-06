@@ -24,7 +24,3 @@ export async function createDriver(data: CreateDriverInput) {
     select: driverSelect,
   });
 }
-
-export function listDrivers() {
-  return prisma.driver.findMany({ select: driverSelect });
-}

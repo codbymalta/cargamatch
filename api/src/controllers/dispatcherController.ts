@@ -46,19 +46,10 @@ export async function createDispatcher(
       });
       return;
     }
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao cadastrar despachante";
+    console.error(error);
 
-    res.status(500).json({ message });
-  }
-}
-
-export async function listDispatchers(_req: Request, res: Response): Promise<void> {
-  try {
-    res.json(await dispatcherService.listDispatchers());
-  } catch {
-    res.status(500).json({ message: "Erro ao listar despachantes" });
+    res.status(500).json({
+      message: "Erro interno do servidor.",
+    });
   }
 }

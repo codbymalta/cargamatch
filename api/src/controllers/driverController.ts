@@ -47,18 +47,10 @@ export async function createDriver(
       });
       return;
     }
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao cadastrar motorista";
+    console.error(error);
 
-    res.status(500).json({ message });
-  }
-}
-export async function listDrivers(_req: Request, res: Response): Promise<void> {
-  try {
-    res.json(await driverService.listDrivers());
-  } catch {
-    res.status(500).json({ message: "Erro ao listar motoristas" });
+    res.status(500).json({
+      message: "Erro interno do servidor.",
+    });
   }
 }

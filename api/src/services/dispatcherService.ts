@@ -20,7 +20,3 @@ export async function createDispatcher(data: CreateDispatcherInput) {
     select: dispatcherSelect,
   });
 }
-
-export function listDispatchers() {
-  return prisma.dispatcher.findMany({ select: dispatcherSelect });
-}
