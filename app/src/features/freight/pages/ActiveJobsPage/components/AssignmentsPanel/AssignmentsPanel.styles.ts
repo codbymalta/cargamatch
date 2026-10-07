@@ -89,7 +89,7 @@ export const DetailLabel = styled.p`
 
 export const DetailValue = styled.p`
   margin: 0;
-  color: ${({ theme }) => theme.colors.brand.primary};
+  color: ${({ theme }) => theme.colors.text.primary};
   font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
   font-size: ${({ theme }) => theme.typography.fontSize.l};
   font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
@@ -157,4 +157,8 @@ export const RejectButton = styled(Button)`
   @media (max-width: 650px) {
     width: 100%;
   }
+`;
+
+export const AccentValue = styled(DetailValue)`
+    color: ${({ theme }) => theme.colors.brand.primary};
 `;

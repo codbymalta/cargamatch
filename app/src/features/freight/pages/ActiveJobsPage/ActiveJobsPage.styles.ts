@@ -13,13 +13,18 @@ export const PageContainer = styled.main`
 `;
 
 export const PageHeader = styled.header`
+    padding-bottom: ${({ theme }) => theme.spacing.l};
+    border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
+`;
+
+export const TitleRow = styled.div`
     display: flex;
     align-items: center;
     gap: ${({ theme }) => theme.spacing.m};
 `;
 
 export const TitleIcon = styled.span`
-    color: ${({ theme }) => theme.colors.text.primary};
+    color: ${({ theme }) => theme.colors.brand.primary};
     font-size: ${({ theme }) => theme.typography.fontSize.xl};
 `;
 
@@ -45,10 +50,10 @@ export const Tabs = styled.div`
     margin-top: ${({ theme }) => theme.spacing.l};
 `;
 
-export const TabButton = styled(Button)<{ $active: boolean}>`
-    color: ${({ $active, theme }) => 
+export const TabButton = styled(Button)<{ $active: boolean }>`
+    color: ${({ $active, theme }) =>
         $active ? theme.colors.brand.primary : theme.colors.text.secondary};
-    background-color: ${({ $active, theme }) => 
+    background-color: ${({ $active, theme }) =>
         $active ? theme.colors.background.card : "transparent"};
     border-color: ${({ $active, theme }) =>
         $active ? theme.colors.brand.primary : theme.colors.border.subtle};
