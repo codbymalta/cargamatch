@@ -9,6 +9,7 @@ import {
     PageSubtitle,
     PageTitle,
     TabButton,
+    TabPanel,
     Tabs,
     TitleIcon,
     TitleRow,
@@ -21,6 +22,28 @@ import { mockAssignments } from "./components/AssignmentsPanel/AssignmentsPanel.
 export default function ActiveJobsPage() {
     useRequireAuth("motorista");
     const [activeTab, setActiveTab] = useState<ActiveJobsTab>("applications");
+    const [assignments, setAssignments] = useState(mockAssignments);
+
+    function handleAcceptAssignment(assignmentId: number) {
+        setAssignments((currentAssignments) =>
+            currentAssignments.map((assignment) =>
+                assignment.id === assignmentId
+                    ? {
+                        ...assignment,
+                        status: "FECHADO",
+                    }
+                    : assignment,
+            ),
+        );
+    }
+
+    function handleRejectAssignment(assignmentId: number) {
+        setAssignments((currentAssignments) =>
+            currentAssignments.filter(
+                (assignment) => assignment.id !== assignmentId,
+            ),
+        );
+    }
 
     return (
         <PageContainer>
@@ -45,25 +68,45 @@ export default function ActiveJobsPage() {
 
             <Tabs role="tablist" aria-label="Trabalhos ativos">
                 <TabButton
+                    id="applications-tab"
                     type="button"
                     role="tab"
+                    aria-controls="applications-panel"
                     $active={activeTab === "applications"}
                     aria-selected={activeTab === "applications"}
                     onClick={() => setActiveTab("applications")}
                 >
-                    CANDIDATURAS
+                    CANDIDATURAS ({applicationsMock.length})
                 </TabButton>
 
                 <TabButton
+                    id="assignments-tab"
                     type="button"
                     role="tab"
+                    aria-controls="assignments-panel"
                     $active={activeTab === "assignments"}
                     aria-selected={activeTab === "assignments"}
                     onClick={() => setActiveTab("assignments")}
                 >
-                    ATRIBUIÇÕES
+                    ATRIBUIÇÕES ({assignments.length})
                 </TabButton>
             </Tabs>
+
+            <TabPanel
+                id={`${activeTab}-panel`}
+                role="tabpanel"
+                aria-labelledby={`${activeTab}-tab`}
+            >
+                {activeTab === "applications" ? (
+                    <ApplicationsPanel applications={applicationsMock} />
+                ) : (
+                    <AssignmentsPanel
+                        assignments={assignments}
+                        onAccept={handleAcceptAssignment}
+                        onReject={handleRejectAssignment}
+                    />
+                )}
+            </TabPanel>
         </PageContainer>
     );
 }

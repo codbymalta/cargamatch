@@ -10,6 +10,7 @@ import type {
 import {
     ApplicationCard,
     CardHeader,
+    DateValue,
     DetailGroup,
     DetailLabel,
     DetailValue,
@@ -129,9 +130,9 @@ export function ApplicationsPanel({
 
                             <DetailGroup>
                                 <DetailLabel>DATA DE REGISTRO</DetailLabel>
-                                <PriceValue>
+                                <DateValue>
                                     {application.registeredAt}
-                                </PriceValue>
+                                </DateValue>
                             </DetailGroup>
                         </DetailsGrid>
                     </ApplicationCard>

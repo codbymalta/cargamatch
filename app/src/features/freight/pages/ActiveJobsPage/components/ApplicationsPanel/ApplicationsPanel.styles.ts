@@ -21,6 +21,11 @@ export const CardHeader = styled.header`
     padding: ${({ theme }) => theme.spacing.m}
         ${({ theme }) => theme.spacing.l};
     border-bottom: 1px solid ${({ theme }) => theme.colors.brand.secondary};
+
+    @media (max-width: 650px) {
+        align-items: flex-start;
+        flex-direction: column;
+    }
 `;
 
 export const DispatcherInfo = styled.div`
@@ -96,6 +101,7 @@ export const PriceValue = styled(DetailValue)`
     font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
 `;
 
-export const TabPanel = styled.div`
-    margin-top: ${({ theme }) => theme.spacing.l};
+export const DateValue = styled(DetailValue)`
+    color: ${({ theme }) => theme.colors.brand.primary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
 `;

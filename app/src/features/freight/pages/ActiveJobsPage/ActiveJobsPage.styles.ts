@@ -2,6 +2,14 @@ import styled from "styled-components";
 import { Button } from "@/src/components/Button/Button";
 
 export const PageContainer = styled.main`
+    box-sizing: border-box;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
     width: 100%;
     min-height: 100vh;
     padding: ${({ theme }) => theme.spacing.l};
@@ -62,4 +70,8 @@ export const TabButton = styled(Button)<{ $active: boolean }>`
         color: ${({ theme }) => theme.colors.brand.primary};
         background-color: ${({ theme }) => theme.colors.background.card};
     }
+`;
+
+export const TabPanel = styled.div`
+    margin-top: ${({ theme }) => theme.spacing.l};
 `;

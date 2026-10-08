@@ -9,6 +9,7 @@ import type {
 } from "./AssignmentsPanel.types";
 import {
     AcceptButton,
+    AccentValue,
     ActionButtons,
     ActionFooter,
     ActionNotice,
@@ -111,18 +112,18 @@ export function AssignmentsPanel({
 
                             <DetailBlock>
                                 <DetailLabel>Remuneração</DetailLabel>
-                                <DetailValue>
+                                <AccentValue>
                                     {currencyFormatter.format(assignment.value)}
-                                </DetailValue>
+                                </AccentValue>
                             </DetailBlock>
 
                             <DetailBlock>
                                 <DetailLabel>Prazo</DetailLabel>
-                                <DetailValue>
+                                <AccentValue>
                                     {deadlineFormatter.format(
                                         new Date(assignment.deadline),
                                     )}
-                                </DetailValue>
+                                </AccentValue>
                             </DetailBlock>
                         </AssignmentDetails>
 

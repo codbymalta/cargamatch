@@ -2,6 +2,14 @@ import styled from "styled-components";
 import { Button } from "@/src/components/Button/Button";
 
 export const PageContainer = styled.main`
+    box-sizing: border-box;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
     width: 100%;
     min-height: 100vh;
     padding: ${({ theme }) => theme.spacing.l};

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import AppThemeProvider from "@/src/integrations/theme.integration";
+import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -36,9 +37,11 @@ export default function RootLayout({
       </head>
 
       <body className="min-h-full flex flex-col">
-        <AppThemeProvider>
-          {children}
-        </AppThemeProvider>
+        <StyledComponentsRegistry>
+          <AppThemeProvider>
+            {children}
+          </AppThemeProvider>
+        </StyledComponentsRegistry>
       </body>
     </html>
   );
