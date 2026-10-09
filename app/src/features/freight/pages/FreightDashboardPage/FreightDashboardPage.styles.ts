@@ -23,7 +23,7 @@ export const PageContainer = styled.main`
 export const PageContent = styled.div`
     width: 100%;
     max-width: 100%;
-    margin: 0 auto;
+    margin: ${({ theme }) => theme.spacing.l} auto 0;
 `;
 
 export const PageHeader = styled.header`

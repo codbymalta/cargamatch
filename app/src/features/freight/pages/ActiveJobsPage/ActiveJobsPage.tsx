@@ -62,7 +62,7 @@ export default function ActiveJobsPage() {
                 </TitleRow>
 
                 <PageSubtitle>
-                    &gt; MONITORANDO STATUS DE CANDIDATURA E ATRIBUIÇÕES
+                    &gt; STATUS DE CANDIDATURA E ATRIBUIÇÕES
                 </PageSubtitle>
             </PageHeader>
 

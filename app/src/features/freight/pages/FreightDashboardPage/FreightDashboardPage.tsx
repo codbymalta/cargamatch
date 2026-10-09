@@ -22,6 +22,8 @@ import { useState } from "react";
 import type { FreightFilters } from "./FreightDashboardPage.types";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { useRouter } from "next/navigation";
+import AppHeader from "@/src/components/AppHeader";
 
 function normalizeText(value: string) {
     return value
@@ -33,6 +35,15 @@ function normalizeText(value: string) {
 
 export default function FreightDashboardPage() {
     useRequireAuth("motorista");
+
+    const router = useRouter();
+
+    function handleLogout() {
+        sessionStorage.removeItem("cargamatch_token");
+        sessionStorage.removeItem("cargamatch_role");
+        router.replace("/login");
+    }
+
     const [filters, setFilters] = useState<FreightFilters>({
         origin: "",
         destination: "",
@@ -67,6 +78,27 @@ export default function FreightDashboardPage() {
 
     return (
         <PageContainer>
+            <AppHeader
+                brandIcon="local_shipping"
+                navigation={[
+                    {
+                        id: "freights",
+                        label: "PAINEL DE FRETES",
+                        active: true,
+                        onClick: () => router.push("/motorista/fretes"),
+                    },
+                    {
+                        id: "jobs",
+                        label: "TRABALHOS ATIVOS",
+                        onClick: () => router.push("/motorista/trabalhos"),
+                    }
+                ]}
+                account={{
+                    label: "FUNÇÃO ATIVA",
+                    value: "MOTORISTA",
+                }}
+                onLogout={handleLogout}
+            />
             <PageContent>
                 <PageHeader>
                     <div>
