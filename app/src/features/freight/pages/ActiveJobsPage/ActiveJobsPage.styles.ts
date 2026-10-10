@@ -21,6 +21,7 @@ export const PageContainer = styled.main`
 `;
 
 export const PageHeader = styled.header`
+    margin-top: ${({ theme }) => theme.spacing.l};
     padding-bottom: ${({ theme }) => theme.spacing.l};
     border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
 `;

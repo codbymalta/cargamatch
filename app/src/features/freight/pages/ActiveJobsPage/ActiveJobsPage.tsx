@@ -18,9 +18,20 @@ import { ApplicationsPanel } from "./components/ApplicationsPanel/ApplicationsPa
 import { applicationsMock } from "./components/ApplicationsPanel/ApplicationsPanel.data";
 import { AssignmentsPanel } from "./components/AssignmentsPanel/AssignmentsPanel";
 import { mockAssignments } from "./components/AssignmentsPanel/AssignmentsPanel.data";
+import { useRouter } from "next/navigation";
+import AppHeader from "@/src/components/AppHeader";
 
 export default function ActiveJobsPage() {
     useRequireAuth("motorista");
+
+    const router = useRouter();
+
+    function handleLogout() {
+        sessionStorage.removeItem("cargamatch_token");
+        sessionStorage.removeItem("cargamatch_role");
+        router.replace("/login");
+    }
+
     const [activeTab, setActiveTab] = useState<ActiveJobsTab>("applications");
     const [assignments, setAssignments] = useState(mockAssignments);
 
@@ -47,6 +58,28 @@ export default function ActiveJobsPage() {
 
     return (
         <PageContainer>
+            <AppHeader
+                brandIcon="local_shipping"
+                navigation={[
+                    {
+                        id: "freights",
+                        label: "PAINEL DE FRETES",
+                        onClick: () => router.push("/motorista/fretes"),
+                    },
+                    {
+                        id: "jobs",
+                        label: "TRABALHOS ATIVOS",
+                        active: true,
+                        onClick: () => router.push("/motorista/trabalhos"),
+                    },
+                ]}
+                account={{
+                    label: "FUNÇÃO ATIVA",
+                    value: "MOTORISTA",
+                }}
+                onLogout={handleLogout}
+            />
+
             <PageHeader>
                 <TitleRow>
                     <TitleIcon
