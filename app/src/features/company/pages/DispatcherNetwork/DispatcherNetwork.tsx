@@ -12,7 +12,19 @@ export const DispatcherNetwork: React.FC<DispatcherNetworkProps> = ({
 }) => {
   return (
     <Container>
-      <AppHeader onTerminalClick={onTerminalClick} onRegisterClick={onRegisterClick}/>
+      <AppHeader
+        navigation={[
+          {
+            id: "terminal",
+            label: "TERMINAL",
+            onClick: onTerminalClick,
+          },
+        ]}
+        primaryAction={{
+          label: "REGISTRAR",
+          onClick: onRegisterClick,
+        }}
+/>
       <HeroSection onLoginClick={onLoginClick}/>
         <SiteFooter/>
       </Container>

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createInterest, listInterestsByFreight } from "../controllers/interestController";
+import { createInterest, listInterestsByFreight, listMyInterests } from "../controllers/interestController";
 import authMiddleware from "../middlewares/authMiddleware";
 import roleMiddleware from "../middlewares/roleMiddleware";
 
@@ -9,6 +9,13 @@ router.post("/",
     roleMiddleware("motorista"),
     createInterest);
 
+
+router.get(
+    "/my",
+    authMiddleware,
+    roleMiddleware("motorista"),
+    listMyInterests,
+);
 router.get("/freight/:id",
     authMiddleware,
     roleMiddleware("despachante"),
