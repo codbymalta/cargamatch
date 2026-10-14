@@ -1,6 +1,8 @@
 import styled from "styled-components";
 
 export const FieldContainer = styled.div`
+    
+    min-width: 0;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -10,9 +12,11 @@ export const FieldContainer = styled.div`
         display: flex;
         align-items: center;
         color: ${({ theme }) => theme.colors.text.secondary};
-        font-size: 0.8rem;
+        font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+        font-size: ${({ theme }) => theme.typography.fontSize.xs};
         font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-        letter-spacing: 0.5px;
+        letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+        
 
         &::before {
         width: 8px;
