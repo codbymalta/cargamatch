@@ -13,7 +13,6 @@ import {
   DetailValue,
   FreightCardContainer,
   FreightDetails,
-  FreightId,
   FreightSummary,
   PriceValue,
 } from "./FreightCard.styles";
@@ -24,7 +23,6 @@ export function FreightCard({
     onAction,
 }: FreightCardProps) {
     const {
-        id,
         cargoType,
         status,
         companyName,
@@ -37,8 +35,6 @@ export function FreightCard({
     return (
     <FreightCardContainer>
         <CardHeader>
-        <FreightId>ID: {id}</FreightId>
-
         <StatusBadge variant="warning">
             {status}
         </StatusBadge>

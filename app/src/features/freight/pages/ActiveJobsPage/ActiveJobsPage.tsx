@@ -1,8 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import type { ActiveJobsTab } from "./ActiveJobsPage.types";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import AppHeader from "@/src/components/AppHeader";
+import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import {
+    confirmFreight,
+    listAssignedFreights,
+    rejectFreight,
+    listMyInterests,
+} from "@/src/features/freight/services/freightApi";
+import type { ApplicationData } from "./components/ApplicationsPanel/ApplicationsPanel.types";
+import { toAssignedFreight, toApplicationData } from "@/src/features/freight/services/freightMapper";
+import type { ActiveJobsTab } from "./ActiveJobsPage.types";
 import {
     PageContainer,
     PageHeader,
@@ -15,45 +26,121 @@ import {
     TitleRow,
 } from "./ActiveJobsPage.styles";
 import { ApplicationsPanel } from "./components/ApplicationsPanel/ApplicationsPanel";
-import { applicationsMock } from "./components/ApplicationsPanel/ApplicationsPanel.data";
 import { AssignmentsPanel } from "./components/AssignmentsPanel/AssignmentsPanel";
-import { mockAssignments } from "./components/AssignmentsPanel/AssignmentsPanel.data";
-import { useRouter } from "next/navigation";
-import AppHeader from "@/src/components/AppHeader";
+import type { AssignedFreight } from "./components/AssignmentsPanel/AssignmentsPanel.types";
 
 export default function ActiveJobsPage() {
     useRequireAuth("motorista");
 
     const router = useRouter();
+    const [activeTab, setActiveTab] = useState<ActiveJobsTab>("applications");
+    const [applications, setApplications] = useState<ApplicationData[]>([]);
+    const [isLoadingApplications, setIsLoadingApplications] = useState(true);
+    const [applicationsError, setApplicationsError] = useState("");
+    const [assignments, setAssignments] = useState<AssignedFreight[]>([]);
+    const [isLoadingAssignments, setIsLoadingAssignments] = useState(true);
+    const [assignmentsError, setAssignmentsError] = useState("");
+    const [pendingAssignmentId, setPendingAssignmentId] = useState<number | null>(
+        null,
+    );
 
+    async function loadAssignments() {
+        try {
+            const apiAssignments = await listAssignedFreights();
+
+            setAssignments(apiAssignments.map(toAssignedFreight));
+        } catch (error) {
+            setAssignmentsError(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível carregar as atribuições.",
+            );
+        } finally {
+            setIsLoadingAssignments(false);
+        }
+    }
+
+    async function loadApplications() {
+        try {
+            const apiInterests = await listMyInterests();
+
+            setApplications(apiInterests.map(toApplicationData));
+        } catch (error) {
+            setApplicationsError(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível carregar as candidaturas.",
+            );
+        } finally {
+            setIsLoadingApplications(false);
+        }
+    }
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadAssignments();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, []);
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadApplications();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, []);
     function handleLogout() {
         sessionStorage.removeItem("cargamatch_token");
         sessionStorage.removeItem("cargamatch_role");
         router.replace("/login");
     }
 
-    const [activeTab, setActiveTab] = useState<ActiveJobsTab>("applications");
-    const [assignments, setAssignments] = useState(mockAssignments);
+    async function handleAcceptAssignment(assignmentId: number) {
+        try {
+            setPendingAssignmentId(assignmentId);
+            setAssignmentsError("");
 
-    function handleAcceptAssignment(assignmentId: number) {
-        setAssignments((currentAssignments) =>
-            currentAssignments.map((assignment) =>
-                assignment.id === assignmentId
-                    ? {
-                        ...assignment,
-                        status: "FECHADO",
-                    }
-                    : assignment,
-            ),
-        );
+            await confirmFreight(assignmentId);
+
+            setAssignments((currentAssignments) =>
+                currentAssignments.map((assignment) =>
+                    assignment.id === assignmentId
+                        ? { ...assignment, status: "FECHADO" }
+                        : assignment,
+                ),
+            );
+        } catch (error) {
+            setAssignmentsError(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível confirmar a atribuição.",
+            );
+        } finally {
+            setPendingAssignmentId(null);
+        }
     }
 
-    function handleRejectAssignment(assignmentId: number) {
-        setAssignments((currentAssignments) =>
-            currentAssignments.filter(
-                (assignment) => assignment.id !== assignmentId,
-            ),
-        );
+    async function handleRejectAssignment(assignmentId: number) {
+        try {
+            setPendingAssignmentId(assignmentId);
+            setAssignmentsError("");
+
+            await rejectFreight(assignmentId);
+
+            setAssignments((currentAssignments) =>
+                currentAssignments.filter((assignment) => assignment.id !== assignmentId),
+            );
+        } catch (error) {
+            setAssignmentsError(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível recusar a atribuição.",
+            );
+        } finally {
+            setPendingAssignmentId(null);
+        }
     }
 
     return (
@@ -73,25 +160,16 @@ export default function ActiveJobsPage() {
                         onClick: () => router.push("/motorista/trabalhos"),
                     },
                 ]}
-                account={{
-                    label: "FUNÇÃO ATIVA",
-                    value: "MOTORISTA",
-                }}
+                account={{ label: "FUNÇÃO ATIVA", value: "MOTORISTA" }}
                 onLogout={handleLogout}
             />
 
             <PageHeader>
                 <TitleRow>
-                    <TitleIcon
-                        className="material-icons"
-                        aria-hidden="true"
-                    >
+                    <TitleIcon className="material-icons" aria-hidden="true">
                         sensors
                     </TitleIcon>
-
-                    <PageTitle>
-                        RASTREADOR DE TRABALHOS ATIVOS
-                    </PageTitle>
+                    <PageTitle>RASTREADOR DE TRABALHOS ATIVOS</PageTitle>
                 </TitleRow>
 
                 <PageSubtitle>
@@ -109,7 +187,7 @@ export default function ActiveJobsPage() {
                     aria-selected={activeTab === "applications"}
                     onClick={() => setActiveTab("applications")}
                 >
-                    CANDIDATURAS ({applicationsMock.length})
+                    CANDIDATURAS ({applications.length})
                 </TabButton>
 
                 <TabButton
@@ -131,10 +209,29 @@ export default function ActiveJobsPage() {
                 aria-labelledby={`${activeTab}-tab`}
             >
                 {activeTab === "applications" ? (
-                    <ApplicationsPanel applications={applicationsMock} />
+                    applicationsError ? (
+                        <EmptyState
+                            icon={<span className="material-icons">error_outline</span>}
+                            title="FALHA AO CARREGAR CANDIDATURAS"
+                            description={applicationsError}
+                        />
+                    ) : (
+                        <ApplicationsPanel
+                            applications={applications}
+                            isLoading={isLoadingApplications}
+                        />
+                    )
+                ) : assignmentsError ? (
+                    <EmptyState
+                        icon={<span className="material-icons">error_outline</span>}
+                        title="FALHA AO CARREGAR ATRIBUIÇÕES"
+                        description={assignmentsError}
+                    />
                 ) : (
                     <AssignmentsPanel
                         assignments={assignments}
+                        isLoading={isLoadingAssignments}
+                        pendingAssignmentId={pendingAssignmentId}
                         onAccept={handleAcceptAssignment}
                         onReject={handleRejectAssignment}
                     />
