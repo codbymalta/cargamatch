@@ -18,6 +18,11 @@ import {
   PriceValue,
 } from "./FreightCard.styles";
 
+const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
+
 export function FreightCard({
     freight,
     actionLabel,
@@ -67,7 +72,7 @@ export function FreightCard({
 
         <DetailGroup>
             <DetailLabel>REMUNERAÇÃO</DetailLabel>
-            <PriceValue>{value}</PriceValue>
+            <PriceValue>{currencyFormatter.format(value)}</PriceValue>
         </DetailGroup>
         </FreightDetails>
 

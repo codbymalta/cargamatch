@@ -74,7 +74,7 @@ export default function ActiveJobsPage() {
                     },
                 ]}
                 account={{
-                    label: "FUNÇÃO ATIVA",
+                    label: "ACESSO COMO",
                     value: "MOTORISTA",
                 }}
                 onLogout={handleLogout}
@@ -90,7 +90,7 @@ export default function ActiveJobsPage() {
                     </TitleIcon>
 
                     <PageTitle>
-                        RASTREADOR DE TRABALHOS ATIVOS
+                        TRABALHOS ATIVOS
                     </PageTitle>
                 </TitleRow>
 

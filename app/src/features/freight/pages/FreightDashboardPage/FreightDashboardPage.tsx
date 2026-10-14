@@ -94,7 +94,7 @@ export default function FreightDashboardPage() {
                     }
                 ]}
                 account={{
-                    label: "FUNÇÃO ATIVA",
+                    label: "ACESSO COMO",
                     value: "MOTORISTA",
                 }}
                 onLogout={handleLogout}
@@ -117,10 +117,10 @@ export default function FreightDashboardPage() {
 
                     <RefreshButton type="button" onClick={handleRefreshRadar}>
                         <span className="material-icons" aria-hidden="true">
-                            refresh
+                            filter_alt_off
                         </span>
 
-                        ATUALIZAR RADAR
+                        LIMPAR FILTROS
                     </RefreshButton>
                 </PageHeader>
 
@@ -166,7 +166,7 @@ export default function FreightDashboardPage() {
                             <FreightCard
                                 key={freight.id}
                                 freight={freight}
-                                actionLabel="SOLICITAR ATRIBUIÇÃO"
+                                actionLabel="CANDIDATAR-SE AO FRETE"
                                 onAction={() => {
                                     console.log("Solicitação:", freight.id);
                                 }}
