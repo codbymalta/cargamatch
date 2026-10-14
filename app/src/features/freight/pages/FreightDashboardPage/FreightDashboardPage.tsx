@@ -1,29 +1,32 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import AppHeader from "@/src/components/AppHeader";
+import { EmptyState } from "@/src/components/EmptyState/EmptyState";
+import { FormField } from "@/src/components/FormField/FormField";
 import { FreightCard } from "@/src/components/FreightCard/FreightCard";
-import { availableFreights } from "./FreightDashboardPage.data";
+import type { FreightCardData } from "@/src/components/FreightCard/FreightCard.types";
+import { Input } from "@/src/components/Input/Input";
+import { LoadingState } from "@/src/components/LoadingState/LoadingState";
+import { TerminalPanel } from "@/src/components/TerminalPanel/TerminalPanel";
+import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { listOpenFreights, registerInterest } from "@/src/features/freight/services/freightApi";
+import { toFreightCardData } from "@/src/features/freight/services/freightMapper";
+import type { FreightFilters } from "./FreightDashboardPage.types";
 import {
+    FilterGrid,
+    FiltersSection,
     PageContainer,
     PageContent,
     PageHeader,
     PageSubtitle,
     PageTitle,
     RefreshButton,
+    ResultsSection,
     TitleIcon,
     TitleRow,
-    FilterGrid,
-    FiltersSection,
-    ResultsSection,
 } from "./FreightDashboardPage.styles";
-import { TerminalPanel } from "@/src/components/TerminalPanel/TerminalPanel";
-import { FormField } from "@/src/components/FormField/FormField";
-import { Input } from "@/src/components/Input/Input";
-import { useState } from "react";
-import type { FreightFilters } from "./FreightDashboardPage.types";
-import { EmptyState } from "@/src/components/EmptyState/EmptyState";
-import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
-import { useRouter } from "next/navigation";
-import AppHeader from "@/src/components/AppHeader";
 
 function normalizeText(value: string) {
     return value
@@ -37,6 +40,38 @@ export default function FreightDashboardPage() {
     useRequireAuth("motorista");
 
     const router = useRouter();
+    const [filters, setFilters] = useState<FreightFilters>({
+        origin: "",
+        destination: "",
+    });
+    const [freights, setFreights] = useState<FreightCardData[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState("");
+    const [requestedFreightIds, setRequestedFreightIds] = useState<number[]>([]);
+
+    async function loadFreights() {
+        try {
+            const apiFreights = await listOpenFreights();
+
+            setFreights(apiFreights.map(toFreightCardData));
+        } catch (error) {
+            setErrorMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível carregar os fretes.",
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    }
+
+    useEffect(() => {
+        const timeoutId = window.setTimeout(() => {
+            void loadFreights();
+        }, 0);
+
+        return () => window.clearTimeout(timeoutId);
+    }, []);
 
     function handleLogout() {
         sessionStorage.removeItem("cargamatch_token");
@@ -44,25 +79,30 @@ export default function FreightDashboardPage() {
         router.replace("/login");
     }
 
-    const [filters, setFilters] = useState<FreightFilters>({
-        origin: "",
-        destination: "",
-    });
+    async function handleInterest(freightId: number) {
+        try {
+            await registerInterest(freightId);
+            setRequestedFreightIds((currentIds) => [...currentIds, freightId]);
+        } catch (error) {
+            alert(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível solicitar a atribuição.",
+            );
+        }
+    }
 
-    const filteredFreights = availableFreights.filter((freight) => {
+    const filteredFreights = freights.filter((freight) => {
         const originFilter = normalizeText(filters.origin);
         const destinationFilter = normalizeText(filters.destination);
 
-        const matchesOrigin = normalizeText(freight.origin).includes(originFilter);
-        const matchesDestination = normalizeText(freight.destination).includes(destinationFilter);
-
-        return matchesOrigin && matchesDestination;
+        return (
+            normalizeText(freight.origin).includes(originFilter) &&
+            normalizeText(freight.destination).includes(destinationFilter)
+        );
     });
 
-    function updateFilter(
-        field: keyof FreightFilters,
-        value: string,
-    ) {
+    function updateFilter(field: keyof FreightFilters, value: string) {
         setFilters((currentFilters) => ({
             ...currentFilters,
             [field]: value,
@@ -70,10 +110,11 @@ export default function FreightDashboardPage() {
     }
 
     function handleRefreshRadar() {
-        setFilters({
-            origin: "",
-            destination: "",
-        });
+        setFilters({ origin: "", destination: "" });
+        setIsLoading(true);
+        setErrorMessage("");
+
+        void loadFreights();
     }
 
     return (
@@ -91,14 +132,12 @@ export default function FreightDashboardPage() {
                         id: "jobs",
                         label: "TRABALHOS ATIVOS",
                         onClick: () => router.push("/motorista/trabalhos"),
-                    }
+                    },
                 ]}
-                account={{
-                    label: "ACESSO COMO",
-                    value: "MOTORISTA",
-                }}
+                account={{ label: "FUNÇÃO ATIVA", value: "MOTORISTA" }}
                 onLogout={handleLogout}
             />
+
             <PageContent>
                 <PageHeader>
                     <div>
@@ -106,10 +145,8 @@ export default function FreightDashboardPage() {
                             <TitleIcon className="material-icons" aria-hidden="true">
                                 send
                             </TitleIcon>
-
                             <PageTitle>PAINEL DE FRETES</PageTitle>
                         </TitleRow>
-
                         <PageSubtitle>
                             &gt; ESCANEANDO ROTAS DISPONÍVEIS...
                         </PageSubtitle>
@@ -119,18 +156,14 @@ export default function FreightDashboardPage() {
                         <span className="material-icons" aria-hidden="true">
                             filter_alt_off
                         </span>
-
-                        LIMPAR FILTROS
+                        ATUALIZAR RADAR
                     </RefreshButton>
                 </PageHeader>
 
                 <FiltersSection>
                     <TerminalPanel title="FILTROS DE ROTA">
                         <FilterGrid>
-                            <FormField
-                                label="PONTO DE ORIGEM"
-                                htmlFor="origin-filter"
-                            >
+                            <FormField label="PONTO DE ORIGEM" htmlFor="origin-filter">
                                 <Input
                                     id="origin-filter"
                                     type="search"
@@ -142,10 +175,7 @@ export default function FreightDashboardPage() {
                                 />
                             </FormField>
 
-                            <FormField
-                                label="PONTO DE DESTINO"
-                                htmlFor="destination-filter"
-                            >
+                            <FormField label="PONTO DE DESTINO" htmlFor="destination-filter">
                                 <Input
                                     id="destination-filter"
                                     type="search"
@@ -161,24 +191,40 @@ export default function FreightDashboardPage() {
                 </FiltersSection>
 
                 <ResultsSection aria-live="polite">
-                    {filteredFreights.length > 0 ? (
-                        filteredFreights.map((freight) => (
-                            <FreightCard
-                                key={freight.id}
-                                freight={freight}
-                                actionLabel="CANDIDATAR-SE AO FRETE"
-                                onAction={() => {
-                                    console.log("Solicitação:", freight.id);
-                                }}
-                            />
-                        ))
+                    {isLoading ? (
+                        <LoadingState message="CARREGANDO FRETES..." />
+                    ) : errorMessage ? (
+                        <EmptyState
+                            icon={<span className="material-icons">error_outline</span>}
+                            title="FALHA AO CARREGAR FRETES"
+                            description={errorMessage}
+                        />
+                    ) : filteredFreights.length > 0 ? (
+                        filteredFreights.map((freight) => {
+                            const hasRequestedInterest = requestedFreightIds.includes(
+                                freight.id,
+                            );
+
+                            return (
+                                <FreightCard
+                                    key={freight.id}
+                                    freight={freight}
+                                    actionLabel={
+                                        hasRequestedInterest
+                                            ? undefined
+                                            : "SOLICITAR ATRIBUIÇÃO"
+                                    }
+                                    onAction={
+                                        hasRequestedInterest
+                                            ? undefined
+                                            : () => void handleInterest(freight.id)
+                                    }
+                                />
+                            );
+                        })
                     ) : (
                         <EmptyState
-                            icon={
-                                <span className="material-icons">
-                                    route
-                                </span>
-                            }
+                            icon={<span className="material-icons">route</span>}
                             title="NENHUMA ROTA ENCONTRADA"
                             description="Ajuste os filtros para localizar outros fretes."
                         />
