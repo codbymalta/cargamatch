@@ -122,14 +122,15 @@ export const AccountText = styled.div`
   span {
     color: ${({ theme }) => theme.colors.text.secondary};
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
-    font-size: ${({ theme }) => theme.typography.fontSize.xxs};
+    font-size: ${({ theme }) => theme.typography.fontSize.s};
     font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
   }
 
   strong {
     color: ${({ theme }) => theme.colors.brand.primary};
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
-    font-size: ${({ theme }) => theme.typography.fontSize.xs};
+    font-size: ${({ theme }) => theme.typography.fontSize.m};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
   }
 `;
 

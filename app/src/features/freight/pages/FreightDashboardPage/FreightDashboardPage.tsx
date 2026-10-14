@@ -154,7 +154,7 @@ export default function FreightDashboardPage() {
 
                     <RefreshButton type="button" onClick={handleRefreshRadar}>
                         <span className="material-icons" aria-hidden="true">
-                            refresh
+                            filter_alt_off
                         </span>
                         ATUALIZAR RADAR
                     </RefreshButton>
