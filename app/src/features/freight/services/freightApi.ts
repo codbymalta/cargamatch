@@ -4,7 +4,15 @@ import type {
     ApiFreight,
     ApiMessageResponse,
     ApiInterest,
+    CreateFreightPayload,
 } from "./freightApi.types";
+
+export function createFreight(payload: CreateFreightPayload) {
+    return apiClient<ApiMessageResponse>("/freights", {
+        method: "POST",
+        body: JSON.stringify(payload),
+    });
+}
 
 export function listOpenFreights() {
     return apiClient<ApiFreight[]>("/freights");

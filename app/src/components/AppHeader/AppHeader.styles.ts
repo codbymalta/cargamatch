@@ -7,7 +7,7 @@ export const Header = styled.header`
   gap: ${({ theme }) => theme.spacing.l};
   padding-bottom: ${({ theme }) => theme.spacing.l};
 
-  border-bottom: 3px solid ${({ theme }) => theme.colors.brand.primary};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
 
   @media (max-width: 800px) {
     grid-template-columns: 1fr;

@@ -15,6 +15,12 @@ export const Content = styled.div`
   width: min(calc(100% - ${({ theme }) => theme.spacing.xl}), 740px);
   margin: 0 auto;
   padding: 64px 0 80px;
+
+  @media (max-width: 700px) {
+    width: calc(100% - ${({ theme }) => theme.spacing.m});
+    padding: ${({ theme }) =>
+      `${theme.spacing.xl} 0 ${theme.spacing.xxl}`};
+  }
 `;
 
 export const PageIntro = styled.section`
@@ -40,6 +46,21 @@ export const PageIntro = styled.section`
     font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
     letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
   }
+
+  @media (max-width: 700px) {
+    align-items: flex-start;
+    gap: ${({ theme }) => theme.spacing.m};
+
+    h1 {
+      font-size: ${({ theme }) => theme.typography.fontSize.xl};
+      line-height: ${({ theme }) => theme.typography.lineHeight.medium};
+    }
+
+    p {
+      font-size: ${({ theme }) => theme.typography.fontSize.s};
+      line-height: ${({ theme }) => theme.typography.lineHeight.medium};
+    }
+  }
 `;
 
 export const IntroIcon = styled.div`
@@ -48,10 +69,25 @@ export const IntroIcon = styled.div`
   justify-content: center;
   flex: 0 0 auto;
 
-  img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
+  .material-symbols-outlined {
+    color: ${({ theme }) => theme.colors.brand.primary};
+    font-size: 48px;
+    font-variation-settings:
+      "FILL" 0,
+      "wght" 400,
+      "GRAD" 0,
+      "opsz" 48;
+  }
+
+  @media (max-width: 700px) {
+    .material-symbols-outlined {
+      font-size: 36px;
+      font-variation-settings:
+        "FILL" 0,
+        "wght" 400,
+        "GRAD" 0,
+        "opsz" 36;
+    }
   }
 `;
 
@@ -60,6 +96,10 @@ export const Divider = styled.div`
   height: 1px;
   margin: ${({ theme }) => `${theme.spacing.xxl} 0`};
   background-color: ${({ theme }) => theme.colors.border.subtle};
+
+  @media (max-width: 700px) {
+    margin: ${({ theme }) => `${theme.spacing.xl} 0`};
+  }
 `;
 
 export const FormPanel = styled.form`
@@ -69,6 +109,10 @@ export const FormPanel = styled.form`
   border: 1px solid ${({ theme }) => theme.colors.border.subtle};
   border-left: 4px solid ${({ theme }) => theme.colors.brand.primary};
   background-color: ${({ theme }) => theme.colors.background.card};
+
+  @media (max-width: 700px) {
+    padding: ${({ theme }) => theme.spacing.m};
+  }
 `;
 
 export const IntegrityHeader = styled.div`
@@ -90,6 +134,12 @@ export const IntegrityHeader = styled.div`
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
     font-size: ${({ theme }) => theme.typography.fontSize.xl};
     font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  }
+
+  @media (max-width: 700px) {
+    span {
+      font-size: ${({ theme }) => theme.typography.fontSize.s};
+    }
   }
 `;
 
@@ -116,6 +166,16 @@ export const FormSection = styled.section`
   select {
     box-sizing: border-box;
     min-height: 60px;
+
+    &:focus-visible {
+      outline: 2px solid ${({ theme }) => theme.colors.brand.primary};
+      outline-offset: 2px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    margin-top: ${({ theme }) => theme.spacing.m};
+    padding: ${({ theme }) => theme.spacing.m};
   }
 `;
 
@@ -132,6 +192,7 @@ export const FieldGrid = styled.div`
 
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
+    gap: ${({ theme }) => theme.spacing.m};
   }
 `;
 
@@ -148,16 +209,38 @@ export const FormActions = styled.div`
     min-height: 70px;
     gap: ${({ theme }) => theme.spacing.s};
 
-    img {
-      width: 20px;
-      height: 20px;
-      object-fit: contain;
+    .material-icons {
+      font-size: ${({ theme }) => theme.typography.fontSize.xl};
+    }
+
+    &:focus-visible {
+      outline: 2px solid ${({ theme }) => theme.colors.brand.primary};
+      outline-offset: 2px;
     }
   }
 
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
   }
+`;
+
+export const FormFeedback = styled.p<{
+  $variant: "success" | "error";
+}>`
+  margin: ${({ theme }) => `${theme.spacing.l} 0 0`};
+  padding: ${({ theme }) => theme.spacing.m};
+  border: 1px solid
+    ${({ $variant, theme }) =>
+      $variant === "success"
+        ? theme.colors.status.online
+        : theme.colors.status.error};
+  color: ${({ $variant, theme }) =>
+    $variant === "success"
+      ? theme.colors.status.online
+      : theme.colors.status.error};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
 `;
 
 export const AbortButton = styled.button`
@@ -174,5 +257,10 @@ export const AbortButton = styled.button`
   &:hover {
     border-color: ${({ theme }) => theme.colors.text.secondary};
     background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.65;
   }
 `;

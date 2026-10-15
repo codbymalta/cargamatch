@@ -1,12 +1,10 @@
 export interface DispatchFormData {
-    origin: string;
-    destination: string;
-    cargoType: string;
-    payment: string;
-    deliveryDeadline: string;
-}
-
-export interface DispatchTerminalProps {
-    onFleetStatusClick?: () => void;
-    onLogout?: () => void;
+  origin: string;
+  destination: string;
+  cargoType: string;
+  containerType: string;
+  containerQuantity: string;
+  weight: string;
+  value: string;
+  deadline: string;
 }

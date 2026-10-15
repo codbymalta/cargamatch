@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import AppHeader from "@/src/components/AppHeader";
 import { Button } from "@/src/components/Button/Button";
@@ -8,26 +7,36 @@ import { FormField } from "@/src/components/FormField/FormField";
 import { Input } from "@/src/components/Input/Input";
 import { ProgressBar } from "@/src/components/ProgressBar/ProgressBar";
 import { Select } from "@/src/components/Select/Select";
-import type {
-  DispatchFormData,
-  DispatchTerminalProps,
-} from "./DispatchTerminal.types";
+import { useRouter } from "next/navigation";
+import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { createFreight } from "@/src/features/freight/services/freightApi";
+import type { DispatchFormData } from "./DispatchTerminal.types";
 import * as S from "./DispatchTerminal.styles";
+
+type SubmissionFeedback = {
+  type: "success" | "error";
+  message: string;
+};
 
 const initialFormData: DispatchFormData = {
   origin: "",
   destination: "",
   cargoType: "",
-  payment: "",
-  deliveryDeadline: "",
+  containerType: "",
+  containerQuantity: "",
+  weight: "",
+  value: "",
+  deadline: "",
 };
 
-export default function DispatchTerminal({
-  onFleetStatusClick,
-  onLogout,
-}: DispatchTerminalProps) {
+export default function DispatchTerminal() {
+  useRequireAuth("despachante");
+
+  const router = useRouter();
   const [formData, setFormData] =
     useState<DispatchFormData>(initialFormData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<SubmissionFeedback | null>(null);
 
   function updateField<K extends keyof DispatchFormData>(
     field: K,
@@ -47,54 +56,79 @@ export default function DispatchTerminal({
 
   const progress = Math.round((filledFields / values.length) * 100);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    console.log("Carga pronta para transmissão:", formData);
+    try {
+      setIsSubmitting(true);
+      setFeedback(null);
+
+      const response = await createFreight({
+        origin: formData.origin,
+        destination: formData.destination,
+        cargoType: formData.cargoType,
+        containerType: formData.containerType,
+        containerQuantity: Number(formData.containerQuantity),
+        weight: Number(formData.weight),
+        value: Number(formData.value),
+        deadline: formData.deadline,
+      });
+
+      setFormData(initialFormData);
+      setFeedback({ type: "success", message: response.message });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Não foi possível cadastrar o frete.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   function handleAbort() {
     setFormData(initialFormData);
+    setFeedback(null);
+  }
+
+  function handleLogout() {
+    sessionStorage.removeItem("cargamatch_token");
+    sessionStorage.removeItem("cargamatch_role");
+    router.replace("/login");
   }
 
   return (
     <S.Page>
       <AppHeader
-        brandImageSrc="/icon-driver.png"
-        logoutImageSrc="/login.png"
+        brandIcon="local_shipping"
         navigation={[
           {
             id: "dispatch",
             label: "DESPACHAR CARGA",
             active: true,
           },
-          {
-            id: "fleet",
-            label: "STATUS DE FROTA",
-            onClick: onFleetStatusClick,
-          },
         ]}
         account={{
-          label: "FUNÇÃO ATIVA",
-          value: "EMPRESA",
+          label: "ACESSO COMO",
+          value: "DESPACHANTE",
         }}
-        onLogout={onLogout}
+        onLogout={handleLogout}
       />
 
       <S.Content>
         <S.PageIntro>
           <S.IntroIcon>
-            <Image
-              src="/icon-dispatcher.png"
-              alt=""
-              width={48}
-              height={48}
-            />
+            <span className="material-symbols-outlined" aria-hidden="true">
+              database
+            </span>
           </S.IntroIcon>
 
           <div>
             <h1>TERMINAL DE DESPACHO</h1>
-            <p>&gt; INSIRA PARÂMETROS DE CARGA PARA TRANSMISSÃO</p>
+            <p>&gt; PREENCHA OS DADOS PARA PUBLICAR O FRETE</p>
           </div>
         </S.PageIntro>
 
@@ -102,7 +136,7 @@ export default function DispatchTerminal({
 
         <S.FormPanel onSubmit={handleSubmit}>
           <S.IntegrityHeader>
-            <span>INTEGRIDADE DE DADOS</span>
+            <span>PREENCHIMENTO DO FORMULÁRIO</span>
             <strong>{progress}%</strong>
           </S.IntegrityHeader>
 
@@ -141,57 +175,81 @@ export default function DispatchTerminal({
           </S.FormSection>
 
           <S.FormSection>
-            <FormField
-              label="CLASSIFICAÇÃO DE CARGA"
-              htmlFor="cargoType"
-            >
-              <Select
-                id="cargoType"
-                name="cargoType"
-                value={formData.cargoType}
-                onChange={(event) =>
-                  updateField("cargoType", event.target.value)
-                }
-                required
+            <S.FieldGrid>
+              <FormField
+                label="TIPO DE CARGA"
+                htmlFor="cargoType"
               >
-                <option value="" disabled>
-                  SELECIONE TIPO DE CARGA
-                </option>
-                <option value="carga-geral">CARGA GERAL</option>
-                <option value="refrigerada">CARGA REFRIGERADA</option>
-                <option value="container">CONTAINER</option>
-                <option value="perigosa">CARGA PERIGOSA</option>
-              </Select>
-            </FormField>
+                <Select
+                  id="cargoType"
+                  name="cargoType"
+                  value={formData.cargoType}
+                  onChange={(event) =>
+                    updateField("cargoType", event.target.value)
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    SELECIONE TIPO DE CARGA
+                  </option>
+                  <option value="Carga geral">CARGA GERAL</option>
+                  <option value="Carga refrigerada">CARGA REFRIGERADA</option>
+                  <option value="Contêiner">CONTÊINER</option>
+                  <option value="Carga perigosa">CARGA PERIGOSA</option>
+                </Select>
+              </FormField>
+
+              <FormField label="TIPO DE CONTÊINER" htmlFor="containerType">
+                <Select
+                  id="containerType"
+                  name="containerType"
+                  value={formData.containerType}
+                  onChange={(event) =>
+                    updateField("containerType", event.target.value)
+                  }
+                  required
+                >
+                  <option value="" disabled>
+                    SELECIONE O TIPO DE CONTÊINER
+                  </option>
+                  <option value="20 pés">20 PÉS</option>
+                  <option value="40 pés">40 PÉS</option>
+                  <option value="Refrigerado">REFRIGERADO</option>
+                </Select>
+              </FormField>
+            </S.FieldGrid>
           </S.FormSection>
 
           <S.FormSection>
             <S.FieldGrid>
-              <FormField label="REMUNERAÇÃO (R$)" htmlFor="payment">
+              <FormField
+                label="QUANTIDADE DE CONTÊINERES"
+                htmlFor="containerQuantity"
+              >
                 <Input
-                  id="payment"
-                  name="payment"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  value={formData.payment}
+                  id="containerQuantity"
+                  name="containerQuantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={formData.containerQuantity}
                   onChange={(event) =>
-                    updateField("payment", event.target.value)
+                    updateField("containerQuantity", event.target.value)
                   }
                   required
                 />
               </FormField>
 
-              <FormField
-                label="PRAZO DE ENTREGA"
-                htmlFor="deliveryDeadline"
-              >
+              <FormField label="PESO TOTAL (KG)" htmlFor="weight">
                 <Input
-                  id="deliveryDeadline"
-                  name="deliveryDeadline"
-                  type="date"
-                  value={formData.deliveryDeadline}
+                  id="weight"
+                  name="weight"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={formData.weight}
                   onChange={(event) =>
-                    updateField("deliveryDeadline", event.target.value)
+                    updateField("weight", event.target.value)
                   }
                   required
                 />
@@ -199,25 +257,68 @@ export default function DispatchTerminal({
             </S.FieldGrid>
           </S.FormSection>
 
+          <S.FormSection>
+            <S.FieldGrid>
+              <FormField label="REMUNERAÇÃO (R$)" htmlFor="value">
+                <Input
+                  id="value"
+                  name="value"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0,00"
+                  value={formData.value}
+                  onChange={(event) =>
+                    updateField("value", event.target.value)
+                  }
+                  required
+                />
+              </FormField>
+
+              <FormField
+                label="PRAZO DE ENTREGA"
+                htmlFor="deadline"
+              >
+                <Input
+                  id="deadline"
+                  name="deadline"
+                  type="date"
+                  value={formData.deadline}
+                  onChange={(event) =>
+                    updateField("deadline", event.target.value)
+                  }
+                  required
+                />
+              </FormField>
+            </S.FieldGrid>
+          </S.FormSection>
+
+          {feedback && (
+            <S.FormFeedback
+              $variant={feedback.type}
+              role={feedback.type === "error" ? "alert" : "status"}
+            >
+              {feedback.message}
+            </S.FormFeedback>
+          )}
+
           <S.FormActions>
-            <Button type="submit">
-              <Image
-                src="/icon-arrow.png"
-                alt=""
-                width={20}
-                height={20}
-              />
-              TRANSMITIR PARA REDE
+            <Button type="submit" disabled={isSubmitting}>
+              <span className="material-icons" aria-hidden="true">
+                send
+              </span>
+              {isSubmitting ? "PUBLICANDO..." : "PUBLICAR FRETE"}
             </Button>
 
-            <S.AbortButton type="button" onClick={handleAbort}>
-              <Image
-                src="/icon-abort.png"
-                alt=""
-                width={20}
-                height={20}
-              />
-              ABORTAR
+            <S.AbortButton
+              type="button"
+              disabled={isSubmitting}
+              onClick={handleAbort}
+            >
+              <span className="material-icons" aria-hidden="true">
+                cancel
+              </span>
+              LIMPAR FORMULÁRIO
             </S.AbortButton>
           </S.FormActions>
         </S.FormPanel>
