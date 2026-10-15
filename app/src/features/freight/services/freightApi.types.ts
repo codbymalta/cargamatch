@@ -1,3 +1,8 @@
+export type ApiFreightStatus =
+    | "ABERTO"
+    | "SELECIONADO"
+    | "FECHADO";
+
 export type ApiAssignedFreight = Omit<ApiFreight, "status"> & {
     status: "SELECIONADO" | "FECHADO";
 };
@@ -17,7 +22,7 @@ export interface ApiFreight {
     weight: number;
     value: number;
     deadline: string;
-    status: ApiAssignedFreight;
+    status: ApiFreightStatus;
     dispatcher: ApiDispatcher;
 }
 
