@@ -19,7 +19,7 @@ import {
   Title,
 } from "./LoginPage.styles";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
 
 export default function LoginPage() {
   const router = useRouter();
@@ -32,7 +32,9 @@ export default function LoginPage() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!API_URL) {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
+    if (!apiUrl) {
       alert("A URL da API não está configurada.");
       return;
     }
@@ -40,7 +42,7 @@ export default function LoginPage() {
     try {
       setIsSubmitting(true);
 
-      const response = await fetch(`${API_URL}/auth/login`, {
+      const response = await fetch(`${apiUrl}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
