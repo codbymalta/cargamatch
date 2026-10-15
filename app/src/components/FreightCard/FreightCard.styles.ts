@@ -21,14 +21,6 @@ export const CardHeader = styled.header`
     border-bottom: 1px solid ${({ theme }) => theme.colors.brand.secondary};
 `;
 
-export const FreightId = styled.span`
-    color: ${({ theme }) => theme.colors.brand.primary};
-    font-size: 0.7rem;
-    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-`;
-
 export const FreightSummary = styled.section`
     padding: 18px 20px;
     display: flex;
