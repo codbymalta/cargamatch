@@ -8,6 +8,7 @@ export const StyledInput = styled.input`
   color: #ffffff;
   font-size: 0.95rem;
   outline: none;
+  box-sizing: border-box;
 
   &:focus {
     border-color: var(--auth-accent, #f57c00);
