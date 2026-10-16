@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import AppThemeProvider from "@/src/integrations/theme.integration";
 import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
   title: "CargaMatch",
@@ -25,10 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="pt-BR">
       <head>
         <link
           rel="stylesheet"
@@ -41,7 +27,7 @@ export default function RootLayout({
         />
       </head>
 
-      <body className="min-h-full flex flex-col">
+      <body>
         <StyledComponentsRegistry>
           <AppThemeProvider>
             {children}
