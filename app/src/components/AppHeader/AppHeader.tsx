@@ -38,22 +38,15 @@ export function AppHeader({
   return (
     <S.Header>
       <S.Brand>
-        {brandImageSrc && (
-          <S.BrandIcon>
-            <Image
-              src={brandImageSrc}
-              alt="Logo CargaMatch"
-              width={28}
-              height={28}
-            />
-          </S.BrandIcon>
-        )}
+  <S.BrandIcon>
+    <span className="material-icons">local_shipping</span>
+  </S.BrandIcon>
 
-        <div>
-          <S.BrandTitle>CARGAMATCH</S.BrandTitle>
-          <S.BrandSub>REDE DE LOGÍSTICA</S.BrandSub>
-        </div>
-      </S.Brand>
+  <div>
+    <S.BrandTitle>CARGAMATCH</S.BrandTitle>
+    <S.BrandSub>REDE DE LOGÍSTICA</S.BrandSub>
+  </div>
+</S.Brand>
 
       <S.Nav aria-label="Navegação principal">
         {navigation.map((item) => (

@@ -1,18 +1,14 @@
 import styled from "styled-components";
 
 export const Header = styled.header`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.spacing.l};
-  padding-bottom: ${({ theme }) => theme.spacing.l};
-
+  justify-content: space-between;
+  height: 104px;
+  padding: 0 62px;
   border-bottom: 3px solid ${({ theme }) => theme.colors.brand.primary};
-
-  @media (max-width: 800px) {
-    grid-template-columns: 1fr;
-    gap: ${({ theme }) => theme.spacing.m};
-  }
+  background-color: ${({ theme }) => theme.colors.background.primary};
+  box-sizing: border-box;
 `;
 
 export const Brand = styled.div`
@@ -22,16 +18,16 @@ export const Brand = styled.div`
 `;
 
 export const BrandIcon = styled.div`
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
   border: 2px solid ${({ theme }) => theme.colors.brand.primary};
   color: ${({ theme }) => theme.colors.brand.primary};
 
   .material-icons {
-    font-size: 28px;
+    font-size: 32px;
   }
 `;
 
