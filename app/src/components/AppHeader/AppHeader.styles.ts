@@ -10,7 +10,11 @@ export const Header = styled.header`
   border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
 
   @media (max-width: 800px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand logout"
+      "nav nav"
+      "account account";
     gap: ${({ theme }) => theme.spacing.m};
   }
 `;
@@ -19,6 +23,10 @@ export const Brand = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.m};
+
+  @media (max-width: 800px) {
+    grid-area: brand;
+  }
 `;
 
 export const BrandIcon = styled.div`
@@ -56,6 +64,7 @@ export const Nav = styled.nav`
   gap: ${({ theme }) => theme.spacing.l};
 
   @media (max-width: 800px) {
+    grid-area: nav;
     flex-wrap: wrap;
   }
 `;
@@ -95,7 +104,7 @@ export const HeaderActions = styled.div`
   gap: ${({ theme }) => theme.spacing.m};
 
   @media (max-width: 800px) {
-    justify-content: flex-start;
+    display: contents;
   }
 `;
 
@@ -111,6 +120,11 @@ export const AccountBadge = styled.div`
 
   .material-icons {
     font-size: ${({ theme }) => theme.typography.fontSize.xl};
+  }
+
+  @media (max-width: 800px) {
+    grid-area: account;
+    justify-self: end;
   }
 `;
 
@@ -147,5 +161,10 @@ export const LogoutButton = styled.button`
 
   .material-icons {
     font-size: 26px;
+  }
+
+  @media (max-width: 800px) {
+    grid-area: logout;
+    justify-self: end;
   }
 `;

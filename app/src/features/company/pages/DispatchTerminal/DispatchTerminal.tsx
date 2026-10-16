@@ -112,7 +112,7 @@ export default function DispatchTerminal() {
           },
         ]}
         account={{
-          label: "ACESSO COMO",
+          label: "FUNÇÃO ATIVA",
           value: "DESPACHANTE",
         }}
         onLogout={handleLogout}
@@ -145,6 +145,7 @@ export default function DispatchTerminal() {
           </S.ProgressFrame>
 
           <S.FormSection>
+            <S.SectionTitle>ROTA DO FRETE</S.SectionTitle>
             <S.FieldGrid>
               <FormField label="PONTO DE ORIGEM" htmlFor="origin">
                 <Input
@@ -175,6 +176,7 @@ export default function DispatchTerminal() {
           </S.FormSection>
 
           <S.FormSection>
+            <S.SectionTitle>CLASSIFICAÇÃO DA CARGA</S.SectionTitle>
             <S.FieldGrid>
               <FormField
                 label="TIPO DE CARGA"
@@ -221,6 +223,7 @@ export default function DispatchTerminal() {
           </S.FormSection>
 
           <S.FormSection>
+            <S.SectionTitle>VOLUME E PESO</S.SectionTitle>
             <S.FieldGrid>
               <FormField
                 label="QUANTIDADE DE CONTÊINERES"
@@ -258,6 +261,7 @@ export default function DispatchTerminal() {
           </S.FormSection>
 
           <S.FormSection>
+            <S.SectionTitle>CONDIÇÕES DA OFERTA</S.SectionTitle>
             <S.FieldGrid>
               <FormField label="REMUNERAÇÃO (R$)" htmlFor="value">
                 <Input
