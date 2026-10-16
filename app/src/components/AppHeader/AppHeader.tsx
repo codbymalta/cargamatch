@@ -1,46 +1,22 @@
-import Image from "next/image";
+import React from "react";
 import * as S from "./AppHeader.styles";
+import type { AppHeaderProps } from "./AppHeader.types";
 
-interface AppHeaderNavItem {
-  id: string;
-  label: string;
-  onClick?: () => void;
-  active?: boolean;
-}
-
-interface AppHeaderPrimaryAction {
-  label: string;
-  onClick?: () => void;
-}
-
-interface AppHeaderAccount {
-  label: string;
-  value: string;
-}
-
-interface AppHeaderProps {
-  brandImageSrc?: string;
-  logoutImageSrc?: string;
-  navigation?: AppHeaderNavItem[];
-  primaryAction?: AppHeaderPrimaryAction;
-  account?: AppHeaderAccount;
-  onLogout?: () => void;
-}
-
-export function AppHeader({
-  brandImageSrc,
-  logoutImageSrc,
+export const AppHeader: React.FC<AppHeaderProps> = ({
+  brandIcon,
   navigation = [],
   primaryAction,
   account,
   onLogout,
-}: AppHeaderProps) {
+}) => {
   return (
     <S.Header>
       <S.Brand>
-  <S.BrandIcon>
-    <span className="material-icons">local_shipping</span>
-  </S.BrandIcon>
+        {brandIcon && (
+          <S.BrandIcon aria-hidden="true">
+            <span className="material-icons">{brandIcon}</span>
+          </S.BrandIcon>
+        )}
 
   <div>
     <S.BrandTitle>CARGAMATCH</S.BrandTitle>
@@ -90,21 +66,12 @@ export function AppHeader({
             onClick={onLogout}
             aria-label="Sair do sistema"
           >
-            {logoutImageSrc ? (
-              <Image
-                src={logoutImageSrc}
-                alt=""
-                width={24}
-                height={24}
-              />
-            ) : (
-              <span className="material-icons" aria-hidden="true">
-                power_settings_new
-              </span>
-            )}
+            <span className="material-icons" aria-hidden="true">
+              power_settings_new
+            </span>
           </S.LogoutButton>
         )}
       </S.HeaderActions>
     </S.Header>
   );
-}
+};

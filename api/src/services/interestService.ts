@@ -47,3 +47,26 @@ export async function listInterestsByFreight(freightId: number, dispatcherId: nu
   const interests = await prisma.interest.findMany({ where: { freightId: id }, include: { driver: { select: driverPublicSelect, } } });
   return { freight, interests };
 }
+
+export function listInterestsByDriver(driverId: number) {
+  return prisma.interest.findMany({
+    where: {
+      driverId,
+    },
+    include: {
+      freight: {
+        include: {
+          dispatcher: {
+            select: {
+              id: true,
+              companyName: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+}

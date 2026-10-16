@@ -1,0 +1,52 @@
+export type ApiFreightStatus = "ABERTO" | "SELECIONADO" | "FECHADO";
+
+export type ApiAssignedFreight = Omit<ApiFreight, "status"> & {
+    status: Extract<ApiFreightStatus, "SELECIONADO" | "FECHADO">;
+};
+
+export interface ApiDispatcher {
+    id: number;
+    companyName: string;
+}
+
+export interface ApiFreight {
+    id: number;
+    origin: string;
+    destination: string;
+    cargoType: string;
+    containerType: string;
+    containerQuantity: number;
+    weight: number;
+    value: number;
+    deadline: string;
+    status: ApiFreightStatus;
+    dispatcher: ApiDispatcher;
+}
+
+export interface CreateFreightPayload {
+    origin: string;
+    destination: string;
+    cargoType: string;
+    containerType: string;
+    containerQuantity: number;
+    weight: number;
+    value: number;
+    deadline: string;
+}
+
+export interface ApiMessageResponse {
+    message: string;
+}
+
+export type ApiInterestStatus =
+    | "PENDENTE"
+    | "ACEITO"
+    | "RECUSADO";
+
+export interface ApiInterest {
+    id: number;
+    freightId: number;
+    status: ApiInterestStatus;
+    createdAt: string;
+    freight: ApiFreight;
+}

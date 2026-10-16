@@ -13,10 +13,14 @@ import {
   DetailValue,
   FreightCardContainer,
   FreightDetails,
-  FreightId,
   FreightSummary,
   PriceValue,
 } from "./FreightCard.styles";
+
+const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+});
 
 export function FreightCard({
     freight,
@@ -24,7 +28,6 @@ export function FreightCard({
     onAction,
 }: FreightCardProps) {
     const {
-        id,
         cargoType,
         status,
         companyName,
@@ -37,8 +40,6 @@ export function FreightCard({
     return (
     <FreightCardContainer>
         <CardHeader>
-        <FreightId>ID: {id}</FreightId>
-
         <StatusBadge variant="warning">
             {status}
         </StatusBadge>
@@ -67,7 +68,7 @@ export function FreightCard({
 
         <DetailGroup>
             <DetailLabel>REMUNERAÇÃO</DetailLabel>
-            <PriceValue>{value}</PriceValue>
+            <PriceValue>{currencyFormatter.format(value)}</PriceValue>
         </DetailGroup>
         </FreightDetails>
 

@@ -36,6 +36,9 @@ export async function listInterestsByFreight(req: Request<{ id: string }>, res: 
 
 
   }
+
+
+
   const paramsValidation = routeIdSchema.safeParse(req.params);
 
   if (!paramsValidation.success) {
@@ -52,5 +55,29 @@ export async function listInterestsByFreight(req: Request<{ id: string }>, res: 
   } catch (error) {
     const message = error instanceof Error ? error.message : "Erro ao listar interesses";
     res.status(404).json({ message });
+  }
+}
+
+export async function listMyInterests(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({
+      message: "Usuário não autenticado",
+    });
+    return;
+  }
+
+  try {
+    const interests = await interestService.listInterestsByDriver(
+      req.user.id,
+    );
+
+    res.json(interests);
+  } catch {
+    res.status(500).json({
+      message: "Erro ao listar candidaturas do motorista",
+    });
   }
 }

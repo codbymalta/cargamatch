@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import AppThemeProvider from "@/src/integrations/theme.integration";
+import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,14 +32,21 @@ export default function RootLayout({
       <head>
         <link
           rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
+        />
+
+        <link
+          rel="stylesheet"
           href="https://fonts.googleapis.com/icon?family=Material+Icons"
         />
       </head>
 
       <body className="min-h-full flex flex-col">
-        <AppThemeProvider>
-          {children}
-        </AppThemeProvider>
+        <StyledComponentsRegistry>
+          <AppThemeProvider>
+            {children}
+          </AppThemeProvider>
+        </StyledComponentsRegistry>
       </body>
     </html>
   );

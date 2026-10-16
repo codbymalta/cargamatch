@@ -13,8 +13,17 @@ export default function Home() {
   return (
     <Container>
       <AppHeader
-        onTerminalClick={() => router.push("/login")}
-        onRegisterClick={() => router.push("/register")}
+        navigation={[
+          {
+            id: "terminal",
+            label: "TERMINAL",
+            onClick: () => router.push("/login"),
+          },
+        ]}
+        primaryAction={{
+          label: "REGISTRAR",
+          onClick: () => router.push("/register"),
+        }}
       />
 
       <HeroSection onLoginClick={() => router.push("/login")} />
