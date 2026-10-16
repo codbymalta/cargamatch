@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import { Button } from '@/src/components/Button/Button';
 import SectionHeader from '@/src/components/SectionHeader';
 import * as S from './HeroSection.styles';
@@ -19,7 +20,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onLoginClick}) => {
 
             <S.Actions>
                 <Button onClick={onLoginClick}>
-                    <img src="/login.png" alt="Ícone de Login" />
+                    <Image
+                        src="/login.png"
+                        alt="Ícone de Login"
+                        width={20}
+                        height={20}
+                    />
                     LOGIN
                 </Button>
             </S.Actions>

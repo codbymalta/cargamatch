@@ -10,6 +10,7 @@ export const FieldContainer = styled.div`
         display: flex;
         align-items: center;
         color: ${({ theme }) => theme.colors.text.secondary};
+        font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
         font-size: 0.8rem;
         font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
         letter-spacing: 0.5px;

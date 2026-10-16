@@ -1,4 +1,13 @@
 import type { Metadata } from "next";
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/700.css";
+import "@fontsource/manrope/800.css";
+import "@fontsource/roboto-mono/400.css";
+import "@fontsource/roboto-mono/600.css";
+import "@fontsource/roboto-mono/700.css";
+import "@fontsource/material-icons";
+import "@fontsource/material-symbols-outlined";
 import AppThemeProvider from "@/src/integrations/theme.integration";
 import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
@@ -15,18 +24,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR">
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap"
-        />
-
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/icon?family=Material+Icons"
-        />
-      </head>
-
       <body>
         <StyledComponentsRegistry>
           <AppThemeProvider>
