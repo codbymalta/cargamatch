@@ -8,6 +8,7 @@ import "@fontsource/roboto-mono/600.css";
 import "@fontsource/roboto-mono/700.css";
 import "@fontsource/material-icons";
 import "@fontsource/material-symbols-outlined";
+import { ToastProvider } from "@/src/components/ToastProvider/ToastProvider";
 import AppThemeProvider from "@/src/integrations/theme.integration";
 import StyledComponentsRegistry from "@/src/integrations/styled-components.registry";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default function RootLayout({
         <StyledComponentsRegistry>
           <AppThemeProvider>
             {children}
+            <ToastProvider />
           </AppThemeProvider>
         </StyledComponentsRegistry>
       </body>

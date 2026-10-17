@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Button } from "@/src/components/Button/Button";
 import { Input } from "@/src/components/Input/Input";
@@ -35,7 +36,7 @@ export default function LoginPage() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
     if (!apiUrl) {
-      alert("A URL da API não está configurada.");
+      toast.error("A URL da API não está configurada.");
       return;
     }
 
@@ -63,7 +64,7 @@ export default function LoginPage() {
       sessionStorage.setItem("cargamatch_token", data.token);
       sessionStorage.setItem("cargamatch_role", data.role);
 
-      alert("Login realizado com sucesso.");
+      toast.success(data.message || "Login realizado com sucesso.");
 
       router.replace(
         data.role === "motorista"
@@ -71,7 +72,7 @@ export default function LoginPage() {
           : "/despachante/fretes",
       );
     } catch (error) {
-      alert(
+      toast.error(
         error instanceof Error
           ? error.message
           : "Erro ao realizar o login.",

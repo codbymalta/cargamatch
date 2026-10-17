@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-hot-toast";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
 import type { UserRole } from "../../types/auth.types";
 import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPage.types";
@@ -93,12 +94,18 @@ export default function RegisterPage() {
                 throw new Error(data.message || `Erro ao cadastrar em /${endpoint}`);
             }
 
-            alert(`Cadastrado com sucesso: ${data[resultKey][successField]}`);
+            toast.success(
+                `Cadastrado com sucesso: ${data[resultKey][successField]}`,
+            );
 
             resetForm();
         } catch (error) {
             console.error(error);
-            alert(error instanceof Error ? error.message : "Erro ao realizar o cadastro.");
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Erro ao realizar o cadastro.",
+            );
         } finally {
             setIsSubmitting(false);
         }
@@ -109,7 +116,7 @@ export default function RegisterPage() {
 
         if (role === "motorista") {
             if (driverData.password !== driverData.confirmPassword) {
-                alert("As senhas não coincidem");
+                toast.error("As senhas não coincidem");
                 return;
             }
 
@@ -134,7 +141,7 @@ export default function RegisterPage() {
             );
         } else {
             if (dispatcherData.password !== dispatcherData.confirmPassword) {
-                alert("As senhas não coincidem");
+                toast.error("As senhas não coincidem");
                 return;
             }
 

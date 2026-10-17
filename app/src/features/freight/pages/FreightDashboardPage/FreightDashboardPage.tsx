@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import AppHeader from "@/src/components/AppHeader";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { FormField } from "@/src/components/FormField/FormField";
@@ -83,8 +84,9 @@ export default function FreightDashboardPage() {
         try {
             await registerInterest(freightId);
             setRequestedFreightIds((currentIds) => [...currentIds, freightId]);
+            toast.success("Solicitação enviada com sucesso.");
         } catch (error) {
-            alert(
+            toast.error(
                 error instanceof Error
                     ? error.message
                     : "Não foi possível solicitar a atribuição.",
