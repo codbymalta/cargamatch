@@ -1,7 +1,9 @@
 import styled from "styled-components";
 
 export const Page = styled.main`
+  box-sizing: border-box;
   min-height: 100vh;
+  padding: ${({ theme }) => theme.spacing.l};
   background:
     radial-gradient(
       circle at 50% 35%,
@@ -9,15 +11,18 @@ export const Page = styled.main`
       transparent 52%
     ),
     ${({ theme }) => theme.colors.background.primary};
+
+  @media (max-width: 700px) {
+    padding: ${({ theme }) => theme.spacing.m};
+  }
 `;
 
 export const Content = styled.div`
-  width: min(calc(100% - ${({ theme }) => theme.spacing.xl}), 740px);
+  width: min(100%, 740px);
   margin: 0 auto;
   padding: 64px 0 80px;
 
   @media (max-width: 700px) {
-    width: calc(100% - ${({ theme }) => theme.spacing.m});
     padding: ${({ theme }) =>
       `${theme.spacing.xl} 0 ${theme.spacing.xxl}`};
   }
@@ -177,6 +182,15 @@ export const FormSection = styled.section`
     margin-top: ${({ theme }) => theme.spacing.m};
     padding: ${({ theme }) => theme.spacing.m};
   }
+`;
+
+export const SectionTitle = styled.h2`
+  margin: 0 0 ${({ theme }) => theme.spacing.m};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
 `;
 
 export const FieldGrid = styled.div`

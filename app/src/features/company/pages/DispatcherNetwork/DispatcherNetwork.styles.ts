@@ -99,7 +99,7 @@ export const MainTitle = styled.h1`
 `;
 
 export const StatusLog = styled.div`
-  font-family: monospace;
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
   color: #a0aec0;
   font-size: 1.1rem;
   line-height: 1.8;

@@ -14,7 +14,7 @@ export const PageContainer = styled.main`
     min-height: 100vh;
     padding: ${({ theme }) => theme.spacing.l};
     background-color: ${({ theme }) => theme.colors.background.primary};
-    
+
     @media (max-width: 650px) {
         padding: ${({ theme }) => theme.spacing.m};
     }

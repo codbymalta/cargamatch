@@ -18,11 +18,11 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </S.BrandIcon>
         )}
 
-        <div>
-          <S.BrandTitle>CARGAMATCH</S.BrandTitle>
-          <S.BrandSub>REDE DE LOGÍSTICA</S.BrandSub>
-        </div>
-      </S.Brand>
+  <div>
+    <S.BrandTitle>CARGAMATCH</S.BrandTitle>
+    <S.BrandSub>REDE DE LOGÍSTICA</S.BrandSub>
+  </div>
+</S.Brand>
 
       <S.Nav aria-label="Navegação principal">
         {navigation.map((item) => (
