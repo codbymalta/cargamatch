@@ -48,6 +48,11 @@ router.get(
     listAssignedFreights,
 );
 
-router.get("/", listFreights);
+router.get(
+    "/",
+    authMiddleware,
+    roleMiddleware("motorista"),
+    listFreights,
+);
 
 export default router;

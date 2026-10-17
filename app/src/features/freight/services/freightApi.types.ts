@@ -1,4 +1,7 @@
-export type ApiFreightStatus = "ABERTO" | "SELECIONADO" | "FECHADO";
+export type ApiFreightStatus =
+    | "ABERTO"
+    | "SELECIONADO"
+    | "FECHADO";
 
 export type ApiAssignedFreight = Omit<ApiFreight, "status"> & {
     status: Extract<ApiFreightStatus, "SELECIONADO" | "FECHADO">;

@@ -56,7 +56,7 @@ export const theme = {
       regular: 400,
       semibold: 600,
       bold: 700,
-      extrabold: 900,
+      extrabold: 800,
     },
     letterSpacing: {
       tight: "-0.02em",

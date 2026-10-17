@@ -1,33 +1,45 @@
 import styled from "styled-components";
 
 export const Header = styled.header`
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  height: 104px;
-  padding: 0 62px;
-  border-bottom: 3px solid ${({ theme }) => theme.colors.brand.primary};
-  background-color: ${({ theme }) => theme.colors.background.primary};
-  box-sizing: border-box;
+  gap: ${({ theme }) => theme.spacing.l};
+  padding-bottom: ${({ theme }) => theme.spacing.l};
+
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
+
+  @media (max-width: 800px) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand logout"
+      "nav nav"
+      "account account";
+    gap: ${({ theme }) => theme.spacing.m};
+  }
 `;
 
 export const Brand = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme }) => theme.spacing.m};
+
+  @media (max-width: 800px) {
+    grid-area: brand;
+  }
 `;
 
 export const BrandIcon = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+
   border: 2px solid ${({ theme }) => theme.colors.brand.primary};
   color: ${({ theme }) => theme.colors.brand.primary};
 
   .material-icons {
-    font-size: 32px;
+    font-size: 28px;
   }
 `;
 
@@ -52,6 +64,7 @@ export const Nav = styled.nav`
   gap: ${({ theme }) => theme.spacing.l};
 
   @media (max-width: 800px) {
+    grid-area: nav;
     flex-wrap: wrap;
   }
 `;
@@ -91,7 +104,7 @@ export const HeaderActions = styled.div`
   gap: ${({ theme }) => theme.spacing.m};
 
   @media (max-width: 800px) {
-    justify-content: flex-start;
+    display: contents;
   }
 `;
 
@@ -107,6 +120,11 @@ export const AccountBadge = styled.div`
 
   .material-icons {
     font-size: ${({ theme }) => theme.typography.fontSize.xl};
+  }
+
+  @media (max-width: 800px) {
+    grid-area: account;
+    justify-self: end;
   }
 `;
 
@@ -143,5 +161,10 @@ export const LogoutButton = styled.button`
 
   .material-icons {
     font-size: 26px;
+  }
+
+  @media (max-width: 800px) {
+    grid-area: logout;
+    justify-self: end;
   }
 `;
