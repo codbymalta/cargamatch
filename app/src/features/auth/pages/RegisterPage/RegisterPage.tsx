@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "react-hot-toast";
+import { useRouter } from "next/navigation";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
 import type { UserRole } from "../../types/auth.types";
 import { DriverRegisterFormData, DispatcherRegisterFormData } from "./RegisterPage.types";
@@ -44,7 +45,44 @@ const initialDispatcherData: DispatcherRegisterFormData = {
     confirmPassword: "",
 };
 
+function onlyDigits(value: string) {
+    return value.replace(/\D/g, "");
+}
+
+function formatCnpj(value: string) {
+    const digits = onlyDigits(value).slice(0, 14);
+
+    return digits
+        .replace(/^(\d{2})(\d)/, "$1.$2")
+        .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+        .replace(/\.(\d{3})(\d)/, ".$1/$2")
+        .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+function formatPhone(value: string) {
+    const digits = onlyDigits(value).slice(0, 11);
+
+    if (digits.length <= 2) {
+        return digits.replace(/^(\d{0,2})$/, "($1");
+    }
+
+    if (digits.length <= 6) {
+        return digits.replace(/^(\d{2})(\d{0,4})$/, "($1) $2");
+    }
+
+    return digits.replace(/^(\d{2})(\d{4,5})(\d{0,4})$/, "($1) $2-$3");
+}
+
+function formatPlate(value: string) {
+    const characters = value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 7);
+
+    return characters.length > 3
+        ? `${characters.slice(0, 3)}-${characters.slice(3)}`
+        : characters;
+}
+
 export default function RegisterPage() {
+    const router = useRouter();
     const [role, setRole] = useState<UserRole>("motorista");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -99,6 +137,7 @@ export default function RegisterPage() {
             );
 
             resetForm();
+            router.replace("/login");
         } catch (error) {
             console.error(error);
             toast.error(
@@ -123,11 +162,11 @@ export default function RegisterPage() {
             const payload = {
                 name: driverData.name,
                 email: driverData.email,
-                cnh: driverData.cnh,
+                cnh: onlyDigits(driverData.cnh),
                 city: driverData.city,
                 truckType: driverData.truckType,
                 plate: driverData.plate,
-                renavam: driverData.renavam,
+                renavam: onlyDigits(driverData.renavam),
                 capacity: Number(driverData.capacity),
                 password: driverData.password,
             };
@@ -147,9 +186,9 @@ export default function RegisterPage() {
 
             const payload = {
                 companyName: dispatcherData.companyName,
-                cnpj: dispatcherData.cnpj,
+                cnpj: onlyDigits(dispatcherData.cnpj),
                 email: dispatcherData.email,
-                phone: dispatcherData.phone,
+                phone: onlyDigits(dispatcherData.phone),
                 password: dispatcherData.password,
             };
 
@@ -213,16 +252,19 @@ export default function RegisterPage() {
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="CNH" htmlFor="cnh">
+                            <FormField label="CNH (11 DÍGITOS)" htmlFor="cnh">
                                 <Input
                                     id="cnh"
                                     inputMode="numeric"
                                     pattern="[0-9]{11}"
                                     maxLength={11}
-                                    placeholder="Digite seu número de registro"
+                                    placeholder="00000000000"
                                     value={driverData.cnh}
                                     onChange={(e) =>
-                                        handleDriverFieldChange("cnh", e.target.value)
+                                        handleDriverFieldChange(
+                                            "cnh",
+                                            onlyDigits(e.target.value).slice(0, 11),
+                                        )
                                     }
                                     required
                                 />
@@ -272,35 +314,41 @@ export default function RegisterPage() {
                                     <option value="13500">Até 13,5 toneladas</option>
                                     <option value="20000">Até 20 toneladas</option>
                                     <option value="30000">Até 30 toneladas</option>
+                                    <option value="40000">Até 40 toneladas</option>
+                                    <option value="50000">Até 50 toneladas</option>
+                                    <option value="60000">Até 60 toneladas</option>
                                 </Select>
                             </FormField>
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="RENAVAM" htmlFor="renavam">
+                            <FormField label="RENAVAM (11 DÍGITOS)" htmlFor="renavam">
                                 <Input
                                     id="renavam"
                                     inputMode="numeric"
                                     pattern="[0-9]{11}"
                                     maxLength={11}
-                                    placeholder="Digite seu código RENAVAM"
+                                    placeholder="00000000000"
                                     value={driverData.renavam}
                                     onChange={(e) =>
-                                        handleDriverFieldChange("renavam", e.target.value)
+                                        handleDriverFieldChange(
+                                            "renavam",
+                                            onlyDigits(e.target.value).slice(0, 11),
+                                        )
                                     }
                                     required
                                 />
                             </FormField>
 
-                            <FormField label="Placa" htmlFor="plate">
+                            <FormField label="PLACA (AAA-0A00)" htmlFor="plate">
                                 <Input
                                     id="plate"
-                                    placeholder="Digite o número da placa"
+                                    placeholder="ABC-1D23"
                                     maxLength={8}
                                     pattern="^[A-Za-z]{3}-?[0-9][A-Za-z0-9][0-9]{2}$"
                                     value={driverData.plate}
                                     onChange={(e) =>
-                                        handleDriverFieldChange("plate", e.target.value)
+                                        handleDriverFieldChange("plate", formatPlate(e.target.value))
                                     }
                                     required
                                 />
@@ -356,16 +404,16 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="CNPJ" htmlFor="cnpj">
+                            <FormField label="CNPJ (00.000.000/0000-00)" htmlFor="cnpj">
                                 <Input
                                     id="cnpj"
-                                    placeholder="00000000000000"
+                                    placeholder="00.000.000/0000-00"
                                     inputMode="numeric"
-                                    pattern="[0-9]{14}"
-                                    maxLength={14}
+                                    pattern="[0-9]{2}\.[0-9]{3}\.[0-9]{3}/[0-9]{4}-[0-9]{2}"
+                                    maxLength={18}
                                     value={dispatcherData.cnpj}
                                     onChange={(e) =>
-                                        handleDispatcherFieldChange("cnpj", e.target.value)
+                                        handleDispatcherFieldChange("cnpj", formatCnpj(e.target.value))
                                     }
                                     required
                                 />
@@ -386,15 +434,19 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="Telefone/celular" htmlFor="phone">
+                            <FormField label="TELEFONE ((00) 00000-0000)" htmlFor="phone">
                                 <Input
                                     id="phone"
                                     type="tel"
                                     placeholder="(00) 00000-0000"
+                                    inputMode="numeric"
+                                    pattern="\([0-9]{2}\) [0-9]{4,5}-[0-9]{4}"
+                                    maxLength={15}
                                     value={dispatcherData.phone}
                                     onChange={(e) =>
-                                        handleDispatcherFieldChange("phone", e.target.value)
+                                        handleDispatcherFieldChange("phone", formatPhone(e.target.value))
                                     }
+                                    required
                                 />
                             </FormField>
                         </FormRow>

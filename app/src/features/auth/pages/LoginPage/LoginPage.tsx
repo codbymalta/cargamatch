@@ -5,6 +5,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { Button } from "@/src/components/Button/Button";
 import { Input } from "@/src/components/Input/Input";
+import { Footer } from "../../components/Footer/Footer";
 import { RoleSelector } from "../../components/RoleSelector/RoleSelector";
 import type {
   LoginResponse,
@@ -132,6 +133,13 @@ export default function LoginPage() {
             {isSubmitting ? "CONECTANDO..." : "INICIALIZAR CONEXÃO"}
           </Button>
         </Form>
+
+        <Footer
+          variant="login"
+          message="AINDA NÃO POSSUI CONTA?"
+          linkLabel="CRIAR CONTA"
+          href="/register"
+        />
       </TerminalCard>
     </LoginContainer>
   );
