@@ -66,6 +66,10 @@ describe("LoginPage", () => {
                 name: /motorista/i,
             }),
         ).toHaveAttribute("aria-pressed", "true");
+
+        expect(
+            screen.getByRole("link", { name: /criar conta/i }),
+        ).toHaveAttribute("href", "/register");
     });
 
     // Testa se a página atualiza o conteúdo ao selecionar despachante.
