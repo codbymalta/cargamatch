@@ -4,6 +4,7 @@ import {
     screen,
     waitFor,
 } from "@/src/test-utils";
+import { toast } from "react-hot-toast";
 import LoginPage from "./LoginPage";
 
 const mockReplace = jest.fn();
@@ -14,10 +15,22 @@ jest.mock("next/navigation", () => ({
     }),
 }));
 
+jest.mock("react-hot-toast", () => ({
+    toast: {
+        success: jest.fn(),
+        error: jest.fn(),
+    },
+}));
+
+const mockToastSuccess = toast.success as jest.Mock;
+const mockToastError = toast.error as jest.Mock;
+
 describe("LoginPage", () => {
     beforeEach(() => {
         sessionStorage.clear();
         mockReplace.mockClear();
+        mockToastSuccess.mockClear();
+        mockToastError.mockClear();
         process.env.NEXT_PUBLIC_API_URL = "http://localhost:3333";
     });
     afterEach(() => {
@@ -105,8 +118,6 @@ describe("LoginPage", () => {
             value: fetchMock,
         });
 
-        jest.spyOn(window, "alert").mockImplementation(() => undefined);
-
         render(<LoginPage />);
 
         fireEvent.change(
@@ -150,6 +161,9 @@ describe("LoginPage", () => {
         ).toBe("motorista");
 
         expect(mockReplace).toHaveBeenCalledWith("/motorista/fretes");
+        expect(mockToastSuccess).toHaveBeenCalledWith(
+            "Login realizado com sucesso.",
+        );
     });
 
     // Testa se a página exibe o erro da API sem criar sessão ou redirecionar.
@@ -167,10 +181,6 @@ describe("LoginPage", () => {
             writable: true,
             value: fetchMock,
         });
-
-        const alertMock = jest
-            .spyOn(window, "alert")
-            .mockImplementation(() => undefined);
 
         render(<LoginPage />);
 
@@ -193,7 +203,7 @@ describe("LoginPage", () => {
 
         // Assert
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith(
+            expect(mockToastError).toHaveBeenCalledWith(
                 "Email, senha ou perfil inválidos.",
             );
         });
@@ -218,10 +228,6 @@ describe("LoginPage", () => {
             value: fetchMock,
         });
 
-        const alertMock = jest
-            .spyOn(window, "alert")
-            .mockImplementation(() => undefined);
-
         render(<LoginPage />);
 
         fireEvent.change(
@@ -243,7 +249,7 @@ describe("LoginPage", () => {
 
         // Assert
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith("Falha de conexão.");
+            expect(mockToastError).toHaveBeenCalledWith("Falha de conexão.");
         });
 
         expect(
@@ -266,10 +272,6 @@ describe("LoginPage", () => {
             value: fetchMock,
         });
 
-        const alertMock = jest
-            .spyOn(window, "alert")
-            .mockImplementation(() => undefined);
-
         render(<LoginPage />);
 
         fireEvent.change(
@@ -290,7 +292,7 @@ describe("LoginPage", () => {
         );
 
         // Assert
-        expect(alertMock).toHaveBeenCalledWith(
+        expect(mockToastError).toHaveBeenCalledWith(
             expect.stringMatching(/url da api/i),
         );
 
@@ -315,8 +317,6 @@ describe("LoginPage", () => {
             writable: true,
             value: fetchMock,
         });
-
-        jest.spyOn(window, "alert").mockImplementation(() => undefined);
 
         render(<LoginPage />);
 
@@ -382,10 +382,6 @@ describe("LoginPage", () => {
             value: fetchMock,
         });
 
-        const alertMock = jest
-            .spyOn(window, "alert")
-            .mockImplementation(() => undefined);
-
         render(<LoginPage />);
 
         fireEvent.change(
@@ -407,7 +403,7 @@ describe("LoginPage", () => {
 
         // Assert
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith(
+            expect(mockToastError).toHaveBeenCalledWith(
                 expect.stringMatching(/realizar o login/i),
             );
         });
@@ -426,10 +422,6 @@ describe("LoginPage", () => {
             value: fetchMock,
         });
 
-        const alertMock = jest
-            .spyOn(window, "alert")
-            .mockImplementation(() => undefined);
-
         render(<LoginPage />);
 
         fireEvent.change(
@@ -451,7 +443,7 @@ describe("LoginPage", () => {
 
         // Assert
         await waitFor(() => {
-            expect(alertMock).toHaveBeenCalledWith(
+            expect(mockToastError).toHaveBeenCalledWith(
                 expect.stringMatching(/erro ao realizar o login/i),
             );
         });
