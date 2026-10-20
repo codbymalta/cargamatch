@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@/src/test-utils";
+import { fireEvent, render, screen, waitFor } from "@/src/test-utils";
 import { LogoutButton } from "./LogoutButton";
 
 const mockReplace = jest.fn();
@@ -11,15 +11,24 @@ jest.mock("next/navigation", () => ({
 
 describe("LogoutButton", () => {
     beforeEach(() => {
-        sessionStorage.clear();
         mockReplace.mockClear();
     });
 
-    // Testa se o logout remove os dados de sessão e redireciona para o login.
-    it("clears the session and redirects to login", () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+        Reflect.deleteProperty(global, "fetch");
+    });
+
+    // Testa se o logout encerra a sessão no servidor e redireciona para o login.
+    it("ends the server session and redirects to login", async () => {
         // Arrange
-        sessionStorage.setItem("cargamatch_token", "token-de-teste");
-        sessionStorage.setItem("cargamatch_role", "motorista");
+        const fetchMock = jest.fn().mockResolvedValue({ ok: true } as Response);
+
+        Object.defineProperty(global, "fetch", {
+            configurable: true,
+            writable: true,
+            value: fetchMock,
+        });
 
         render(<LogoutButton />);
 
@@ -29,13 +38,15 @@ describe("LogoutButton", () => {
         );
 
         // Assert
-        expect(
-            sessionStorage.getItem("cargamatch_token"),
-        ).toBeNull();
-
-        expect(
-            sessionStorage.getItem("cargamatch_role"),
-        ).toBeNull();
+        await waitFor(() => {
+            expect(fetchMock).toHaveBeenCalledWith(
+                "http://localhost:3333/auth/logout",
+                {
+                    method: "POST",
+                    credentials: "include",
+                },
+            );
+        });
 
         expect(mockReplace).toHaveBeenCalledWith("/login");
     });

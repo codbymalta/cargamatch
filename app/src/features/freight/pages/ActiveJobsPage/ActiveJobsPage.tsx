@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import AppHeader from "@/src/components/AppHeader";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { logoutSession } from "@/src/features/auth/services/authApi";
 import {
     confirmFreight,
     listAssignedFreights,
@@ -91,10 +92,12 @@ export default function ActiveJobsPage() {
 
         return () => window.clearTimeout(timeoutId);
     }, []);
-    function handleLogout() {
-        sessionStorage.removeItem("cargamatch_token");
-        sessionStorage.removeItem("cargamatch_role");
-        router.replace("/login");
+    async function handleLogout() {
+        try {
+            await logoutSession();
+        } finally {
+            router.replace("/login");
+        }
     }
 
     async function handleAcceptAssignment(assignmentId: number) {

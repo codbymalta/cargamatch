@@ -1,5 +1,5 @@
-import DispatchTerminal from "@/src/features/company/pages/DispatchTerminal/DispatchTerminal";
+import { redirect } from "next/navigation";
 
 export default function TerminalPage() {
-  return <DispatchTerminal />;
+  redirect("/despachante/fretes");
 }

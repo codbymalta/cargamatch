@@ -1,5 +1,6 @@
 import "dotenv/config";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import express from "express";
 import authRoutes from "./routes/authRoutes";
 import dispatcherRoutes from "./routes/dispatcherRoutes";
@@ -38,8 +39,9 @@ const sensitiveRequestLimiter = rateLimit({
 })
 
 app.use(helmet());
-app.use(cors({ origin: frontendUrl }));
+app.use(cors({ origin: frontendUrl, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/health", (_req, res) => {
   res.json({ message: "Servidor CargaMatch rodando", status: "OK" });

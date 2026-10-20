@@ -12,6 +12,7 @@ import { Input } from "@/src/components/Input/Input";
 import { LoadingState } from "@/src/components/LoadingState/LoadingState";
 import { TerminalPanel } from "@/src/components/TerminalPanel/TerminalPanel";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { logoutSession } from "@/src/features/auth/services/authApi";
 import { listOpenFreights, registerInterest } from "@/src/features/freight/services/freightApi";
 import { toFreightCardData } from "@/src/features/freight/services/freightMapper";
 import type { FreightFilters } from "./FreightDashboardPage.types";
@@ -74,10 +75,12 @@ export default function FreightDashboardPage() {
         return () => window.clearTimeout(timeoutId);
     }, []);
 
-    function handleLogout() {
-        sessionStorage.removeItem("cargamatch_token");
-        sessionStorage.removeItem("cargamatch_role");
-        router.replace("/login");
+    async function handleLogout() {
+        try {
+            await logoutSession();
+        } finally {
+            router.replace("/login");
+        }
     }
 
     async function handleInterest(freightId: number) {

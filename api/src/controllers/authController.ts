@@ -2,6 +2,11 @@ import type { Request, Response } from "express";
 import * as authService from "../services/authService";
 import type { LoginInput } from "../types/domain";
 import { loginSchema } from "../validators/registrationSchemas";
+import {
+  clearSessionCookieOptions,
+  sessionCookieName,
+  sessionCookieOptions,
+} from "../utils/sessionCookie";
 
 export async function login(
   req: Request<unknown, unknown, LoginInput>,
@@ -19,9 +24,12 @@ export async function login(
   try {
     const result = await authService.login(validation.data);
 
+    res.cookie(sessionCookieName, result.token, sessionCookieOptions);
+
     res.json({
       message: "Login realizado com sucesso",
-      ...result,
+      user: result.user,
+      role: result.role,
     });
   } catch (error) {
     const message =
@@ -31,4 +39,16 @@ export async function login(
 
     res.status(401).json({ message });
   }
+}
+
+export function logout(_req: Request, res: Response): void {
+  res.clearCookie(sessionCookieName, clearSessionCookieOptions);
+  res.status(204).send();
+}
+
+export function getSession(req: Request, res: Response): void {
+  res.json({
+    user: req.user,
+    role: req.user?.role,
+  });
 }

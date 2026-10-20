@@ -1,7 +1,9 @@
 import styled from "styled-components";
 
 export const Page = styled.main`
+  box-sizing: border-box;
   min-height: 100vh;
+  padding: ${({ theme }) => theme.spacing.l};
   background:
     radial-gradient(
       circle at 50% 30%,
@@ -9,10 +11,14 @@ export const Page = styled.main`
       transparent 48%
     ),
     ${({ theme }) => theme.colors.background.primary};
+
+  @media (max-width: 600px) {
+    padding: ${({ theme }) => theme.spacing.m};
+  }
 `;
 
 export const Content = styled.div`
-  width: min(calc(100% - 48px), 1360px);
+  width: min(100%, 1360px);
   margin: 0 auto;
   padding: 40px 0 64px;
 `;
@@ -28,10 +34,6 @@ export const TopRow = styled.section`
     flex-direction: column;
   }
 
-    @media (max-width: 600px) {
-    width: min(calc(100% - ${({ theme }) => theme.spacing.l}), 1360px);
-    padding-top: ${({ theme }) => theme.spacing.l};
-  }
 `;
 
 export const PageIntro = styled.div`
@@ -63,7 +65,7 @@ export const PageIntro = styled.div`
     letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
   }
 
-    @media (max-width: 600px) {
+  @media (max-width: 600px) {
     align-items: flex-start;
 
     h1 {
@@ -122,14 +124,9 @@ export const DispatchCardHeader = styled.header`
   min-height: 114px;
   padding: ${({ theme }) => `${theme.spacing.l} ${theme.spacing.xl}`};
 
-    @media (max-width: 600px) {
+  @media (max-width: 600px) {
     align-items: flex-start;
     flex-direction: column;
-    padding: ${({ theme }) => theme.spacing.l};
-
-  }
-
-    @media (max-width: 600px) {
     padding: ${({ theme }) => theme.spacing.l};
   }
 `;

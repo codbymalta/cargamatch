@@ -9,6 +9,7 @@ import { ProgressBar } from "@/src/components/ProgressBar/ProgressBar";
 import { Select } from "@/src/components/Select/Select";
 import { useRouter } from "next/navigation";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { logoutSession } from "@/src/features/auth/services/authApi";
 import { createFreight } from "@/src/features/freight/services/freightApi";
 import type { DispatchFormData } from "./DispatchTerminal.types";
 import * as S from "./DispatchTerminal.styles";
@@ -94,10 +95,12 @@ export default function DispatchTerminal() {
     setFeedback(null);
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem("cargamatch_token");
-    sessionStorage.removeItem("cargamatch_role");
-    router.replace("/login");
+  async function handleLogout() {
+    try {
+      await logoutSession();
+    } finally {
+      router.replace("/login");
+    }
   }
 
   return (
@@ -109,6 +112,12 @@ export default function DispatchTerminal() {
             id: "dispatch",
             label: "DESPACHAR CARGA",
             active: true,
+            onClick: () => router.push("/despachante/fretes"),
+          },
+          {
+            id: "fleet",
+            label: "STATUS DE FROTA",
+            onClick: () => router.push("/despachante/frota"),
           },
         ]}
         account={{

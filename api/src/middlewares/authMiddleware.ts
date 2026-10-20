@@ -1,18 +1,13 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import type { AuthenticatedUser, UserRole } from "../types/domain";
+import { sessionCookieName } from "../utils/sessionCookie";
 
 function authMiddleware(req: Request, res: Response, next: NextFunction): void {
-  const authHeader = req.headers.authorization;
+  const token = req.cookies[sessionCookieName] as string | undefined;
 
-  if (!authHeader) {
-    res.status(401).json({ message: "Token não informado" });
-    return;
-  }
-
-  const [scheme, token] = authHeader.split(" ");
-  if (scheme !== "Bearer" || !token) {
-    res.status(401).json({ message: "Formato do token inválido" });
+  if (!token) {
+    res.status(401).json({ message: "Sessão não informada" });
     return;
   }
 
@@ -27,7 +22,7 @@ function authMiddleware(req: Request, res: Response, next: NextFunction): void {
     req.user = { id: decoded.id, email: decoded.email, role: decoded.role as UserRole };
     next();
   } catch {
-    res.status(401).json({ message: "Token inválido ou expirado" });
+    res.status(401).json({ message: "Sessão inválida ou expirada" });
   }
 }
 

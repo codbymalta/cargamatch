@@ -4,6 +4,8 @@ import type {
     ApiFreight,
     ApiMessageResponse,
     ApiInterest,
+    ApiDispatcherFreight,
+    ApiFreightInterestsResponse,
     CreateFreightPayload,
 } from "./freightApi.types";
 
@@ -48,4 +50,24 @@ export function rejectFreight(freightId: number) {
 
 export function listMyInterests() {
     return apiClient<ApiInterest[]>("/interests/my");
+}
+
+export function listDispatcherFreights() {
+    return apiClient<ApiDispatcherFreight[]>("/freights/my");
+}
+
+export function listFreightInterests(freightId: number) {
+    return apiClient<ApiFreightInterestsResponse>(
+        `/interests/freight/${freightId}`,
+    );
+}
+
+export function selectFreightDriver(freightId: number, driverId: number) {
+    return apiClient<ApiMessageResponse>(
+        `/freights/${freightId}/select-driver`,
+        {
+            method: "PATCH",
+            body: JSON.stringify({ driverId }),
+        },
+    );
 }

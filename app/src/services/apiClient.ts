@@ -1,13 +1,5 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-function getToken() {
-    if (typeof window === "undefined") {
-        return null;
-    }
-
-    return sessionStorage.getItem("cargamatch_token");
-}
-
 export async function apiClient<T>(
     path: string,
     options: RequestInit = {},
@@ -17,11 +9,6 @@ export async function apiClient<T>(
     }
 
     const headers = new Headers(options.headers);
-    const token = getToken();
-
-    if (token) {
-        headers.set("Authorization", `Bearer ${token}`);
-    }
 
     if (options.body && !headers.has("Content-Type")) {
         headers.set("Content-Type", "application/json");
@@ -30,6 +17,7 @@ export async function apiClient<T>(
     const response = await fetch(`${API_URL}${path}`, {
         ...options,
         headers,
+        credentials: "include",
     });
 
     const data = await response.json();
