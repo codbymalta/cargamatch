@@ -109,6 +109,12 @@ export default function DispatchTerminal() {
             id: "dispatch",
             label: "DESPACHAR CARGA",
             active: true,
+            onClick: () => router.push("/despachante/fretes"),
+          },
+          {
+            id: "fleet",
+            label: "STATUS DE FROTA",
+            onClick: () => router.push("/despachante/frota"),
           },
         ]}
         account={{
