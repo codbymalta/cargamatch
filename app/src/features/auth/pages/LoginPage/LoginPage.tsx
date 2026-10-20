@@ -45,6 +45,7 @@ export default function LoginPage() {
 
       const response = await fetch(`${apiUrl}/auth/login`, {
         method: "POST",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
@@ -60,9 +61,6 @@ export default function LoginPage() {
       if (!response.ok) {
         throw new Error(data.message || "Não foi possível realizar o login.");
       }
-
-      sessionStorage.setItem("cargamatch_token", data.token);
-      sessionStorage.setItem("cargamatch_role", data.role);
 
       toast.success(data.message || "Login realizado com sucesso.");
 

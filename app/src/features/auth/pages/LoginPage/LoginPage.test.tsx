@@ -100,14 +100,13 @@ describe("LoginPage", () => {
         ).toHaveAttribute("aria-pressed", "false");
     });
 
-    // Testa se o login bem-sucedido salva a sessão e redireciona o motorista.
-    it("stores the session and redirects after a successful driver login", async () => {
+    // Testa se o login recebe a sessão por cookie e redireciona o motorista.
+    it("uses cookie credentials and redirects after a successful driver login", async () => {
         // Arrange
         const fetchMock = jest.fn().mockResolvedValue({
             ok: true,
             json: async () => ({
                 message: "Login realizado com sucesso.",
-                token: "token-de-teste",
                 role: "motorista",
             }),
         } as Response);
@@ -143,6 +142,7 @@ describe("LoginPage", () => {
                 "http://localhost:3333/auth/login",
                 expect.objectContaining({
                     method: "POST",
+                    credentials: "include",
                     body: JSON.stringify({
                         email: "motorista@teste.com",
                         password: "senha123",
@@ -151,14 +151,6 @@ describe("LoginPage", () => {
                 }),
             );
         });
-
-        expect(
-            sessionStorage.getItem("cargamatch_token"),
-        ).toBe("token-de-teste");
-
-        expect(
-            sessionStorage.getItem("cargamatch_role"),
-        ).toBe("motorista");
 
         expect(mockReplace).toHaveBeenCalledWith("/motorista/fretes");
         expect(mockToastSuccess).toHaveBeenCalledWith(
@@ -307,7 +299,6 @@ describe("LoginPage", () => {
             ok: true,
             json: async () => ({
                 message: "Login realizado com sucesso.",
-                token: "token-despachante",
                 role: "despachante",
             }),
         } as Response);
@@ -350,13 +341,10 @@ describe("LoginPage", () => {
             );
         });
 
-        expect(
-            sessionStorage.getItem("cargamatch_role"),
-        ).toBe("despachante");
-
         expect(fetchMock).toHaveBeenCalledWith(
             "http://localhost:3333/auth/login",
             expect.objectContaining({
+                credentials: "include",
                 body: JSON.stringify({
                     email: "despachante@teste.com",
                     password: "senha123",
