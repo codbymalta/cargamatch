@@ -1,0 +1,334 @@
+import styled from "styled-components";
+
+export const Page = styled.main`
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      ${({ theme }) => `${theme.colors.background.secondary}35`} 0%,
+      transparent 48%
+    ),
+    ${({ theme }) => theme.colors.background.primary};
+`;
+
+export const Content = styled.div`
+  width: min(calc(100% - 48px), 1360px);
+  margin: 0 auto;
+  padding: 40px 0 64px;
+`;
+
+export const TopRow = styled.section`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.l};
+
+  @media (max-width: 900px) {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+    @media (max-width: 600px) {
+    width: min(calc(100% - ${({ theme }) => theme.spacing.l}), 1360px);
+    padding-top: ${({ theme }) => theme.spacing.l};
+  }
+`;
+
+export const PageIntro = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.l};
+
+  > .material-icons {
+    color: ${({ theme }) => theme.colors.brand.primary};
+    font-size: 40px;
+  }
+
+  h1 {
+    margin: 0;
+    color: ${({ theme }) => theme.colors.text.primary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xxl};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.extrabold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+    line-height: ${({ theme }) => theme.typography.lineHeight.small};
+  }
+
+  p {
+    margin: ${({ theme }) => `${theme.spacing.s} 0 0`};
+    color: ${({ theme }) => theme.colors.text.secondary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.s};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+  }
+
+    @media (max-width: 600px) {
+    align-items: flex-start;
+
+    h1 {
+      font-size: ${({ theme }) => theme.typography.fontSize.xl};
+    }
+  }
+`;
+
+export const NewDispatchWrapper = styled.div`
+  width: 200px;
+  flex: 0 0 auto;
+
+  > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    gap: ${({ theme }) => theme.spacing.s};
+
+    .material-icons {
+      font-size: ${({ theme }) => theme.typography.fontSize.l};
+    }
+  }
+
+  @media (max-width: 900px) {
+    width: 100%;
+  }
+`;
+
+export const Divider = styled.div`
+  width: 100%;
+  height: 1px;
+  margin: ${({ theme }) => `${theme.spacing.xl} 0`};
+  background-color: ${({ theme }) => theme.colors.border.subtle};
+`;
+
+export const DispatchList = styled.section`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }) => theme.spacing.l};
+`;
+
+export const DispatchCard = styled.article`
+  overflow: hidden;
+  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  border-left: 5px solid ${({ theme }) => theme.colors.brand.primary};
+  background-color: ${({ theme }) => theme.colors.background.card};
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.18);
+`;
+
+export const DispatchCardHeader = styled.header`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.l};
+  min-height: 114px;
+  padding: ${({ theme }) => `${theme.spacing.l} ${theme.spacing.xl}`};
+
+    @media (max-width: 600px) {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: ${({ theme }) => theme.spacing.l};
+
+  }
+
+    @media (max-width: 600px) {
+    padding: ${({ theme }) => theme.spacing.l};
+  }
+`;
+
+export const DispatchId = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.brand.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+`;
+
+export const CargoType = styled.h2`
+  margin: ${({ theme }) => `${theme.spacing.m} 0 0`};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: 28px;
+  font-weight: ${({ theme }) => theme.typography.fontWeight.extrabold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.normal};
+`;
+
+export const StatusBadge = styled.span`
+  flex: 0 0 auto;
+  padding: ${({ theme }) => `${theme.spacing.s} ${theme.spacing.m}`};
+  border: 2px solid ${({ theme }) => theme.colors.brand.primary};
+  color: ${({ theme }) => theme.colors.brand.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: ${({ theme }) => theme.typography.fontSize.m};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const DispatchInfoGrid = styled.section`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: linear-gradient(
+    90deg,
+    ${({ theme }) => `${theme.colors.background.secondary}85`},
+    ${({ theme }) => `${theme.colors.background.card}20`}
+  );
+  border-top: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.border.subtle};
+
+    @media (max-width: 900px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const InfoItem = styled.div`
+  min-width: 0;
+  min-height: 118px;
+  padding: ${({ theme }) => theme.spacing.xl};
+
+  & + & {
+    border-left: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  }
+
+  @media (max-width: 900px) {
+    &:nth-child(3) {
+      border-left: 0;
+      border-top: 1px solid ${({ theme }) => theme.colors.border.subtle};
+    }
+
+    &:nth-child(4) {
+      border-top: 1px solid ${({ theme }) => theme.colors.border.subtle};
+    }
+  }
+
+  @media (max-width: 600px) {
+    min-height: auto;
+    padding: ${({ theme }) => theme.spacing.l};
+    border-left: 0;
+
+    & + & {
+      border-left: 0;
+      border-top: 1px solid ${({ theme }) => theme.colors.border.subtle};
+    }
+  }
+`;
+
+export const InfoLabel = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.s};
+  margin-bottom: ${({ theme }) => theme.spacing.m};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+
+  .material-icons {
+    font-size: ${({ theme }) => theme.typography.fontSize.l};
+  }
+`;
+
+export const RouteValue = styled.p`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.s};
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: ${({ theme }) => theme.typography.fontSize.l};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+
+  span {
+    color: ${({ theme }) => theme.colors.brand.primary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xl};
+  }
+`;
+
+export const HighlightValue = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.brand.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.xl};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const CandidateRoster = styled.section`
+  min-height: 266px;
+  padding: ${({ theme }) => theme.spacing.xl};
+`;
+
+export const RosterTitle = styled.h3`
+  margin: 0 0 ${({ theme }) => theme.spacing.l};
+  padding-left: ${({ theme }) => theme.spacing.m};
+  border-left: 3px solid ${({ theme }) => theme.colors.brand.primary};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: ${({ theme }) => theme.typography.fontSize.l};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const CandidateCard = styled.article`
+  width: min(100%, 500px);
+  min-height: 160px;
+  padding: ${({ theme }) => theme.spacing.l};
+  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  border-left: 4px solid ${({ theme }) => theme.colors.brand.primary};
+  background: linear-gradient(
+    90deg,
+    ${({ theme }) => `${theme.colors.background.secondary}70`},
+    ${({ theme }) => `${theme.colors.background.card}70`}
+  );
+
+  > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    margin-top: ${({ theme }) => theme.spacing.l};
+  }
+`;
+
+export const CandidateHeader = styled.div`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: ${({ theme }) => theme.spacing.m};
+`;
+
+export const CandidateName = styled.h4`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: ${({ theme }) => theme.typography.fontSize.l};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const CandidateLocation = styled.p`
+  margin: ${({ theme }) => `${theme.spacing.s} 0 0`};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+`;
+
+export const CandidateStatus = styled.span`
+  flex: 0 0 auto;
+  padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.s}`};
+  border: 1px solid ${({ theme }) => theme.colors.brand.primary};
+  color: ${({ theme }) => theme.colors.brand.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const EmptyMessage = styled.p`
+  margin: 0;
+  color: ${({ theme }) => theme.colors.text.secondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+`;
+
