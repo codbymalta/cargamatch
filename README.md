@@ -1,95 +1,233 @@
 # CargaMatch
 
-Plataforma digital que conecta empresas de transporte e caminhoneiros para otimizar a distribuição de fretes de containers. O sistema permite que empresas publiquem fretes detalhados e que motoristas visualizem oportunidades compatíveis com seu perfil, tornando o processo mais eficiente, organizado e transparente.
+O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** e **motoristas**. Despachantes publicam fretes, motoristas se candidatam e ambas as partes acompanham a atribuição até sua confirmação ou recusa.
 
-<br />
+> Status: MVP para desenvolvimento e homologação local. Antes de expor a aplicação publicamente, revise as dependências, as variáveis de produção e a configuração de HTTPS.
 
-## Squad
+## Funcionalidades do MVP
+
+### Motorista
+
+- Criar conta com validação de dados de motorista e veículo.
+- Fazer login e encerrar a própria sessão.
+- Consultar fretes abertos.
+- Solicitar atribuição para um frete.
+- Acompanhar trabalhos atribuídos.
+- Confirmar ou recusar uma atribuição.
+
+### Despachante
+
+- Criar conta empresarial com validação de dados cadastrais.
+- Fazer login e encerrar a própria sessão.
+- Publicar fretes com rota, carga, contêiner, peso, remuneração e prazo.
+- Consultar fretes próprios e candidatos.
+- Selecionar um motorista candidato.
+- Acompanhar a frota e os status de atribuição.
+
+## Tecnologias
+
+| Camada         | Tecnologias                                                                 |
+| -------------- | --------------------------------------------------------------------------- |
+| Frontend       | Next.js 16, React, TypeScript, styled-components, Jest e Testing Library    |
+| Backend        | Express, TypeScript, Prisma, Zod, bcrypt e jsonwebtoken                     |
+| Banco de dados | MySQL                                                                       |
+| Segurança      | Helmet, CORS com origem explícita, rate limit e cookie de sessão `HttpOnly` |
+
+## Estrutura do repositório
+
+| Diretório | Responsabilidade                                                               |
+| --------- | ------------------------------------------------------------------------------ |
+| `app/`    | Aplicação web Next.js, componentes, páginas, serviços HTTP e testes unitários. |
+| `api/`    | API REST, regras de negócio, validações, middlewares e schema Prisma.          |
+| `docs/`   | Documentação técnica e roteiro de homologação do MVP.                          |
+| `shared/` | Espaço reservado para contratos ou tipos compartilhados.                       |
+
+Consulte também [ARCHITECTURE.md](ARCHITECTURE.md) para uma visão da comunicação entre as camadas.
+
+## Pré-requisitos
+
+- Node.js em versão LTS (recomendado: versão compatível com Next.js 16);
+- npm;
+- MySQL 8 ou compatível em execução;
+- Git.
+
+Verifique as instalações:
+
+```bash
+node --version
+npm --version
+mysql --version
+```
+
+## Configuração local
+
+### 1. Clone o repositório
+
+```bash
+git clone <URL_DO_REPOSITORIO>
+cd TDS1-PI-CargaMatch
+```
+
+### 2. Crie o banco de dados
+
+Crie uma base exclusiva para desenvolvimento ou homologação. Pelo cliente MySQL:
+
+```sql
+CREATE DATABASE cargamatch
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+```
+
+Use um usuário MySQL com acesso apenas à base de desenvolvimento. Não utilize credenciais de produção localmente nem versiona arquivos `.env`.
+
+### 3. Configure e execute o backend
+
+Copie o exemplo de ambiente e ajuste os valores locais:
+
+```bash
+copy api\.env.example api\.env
+```
+
+No macOS/Linux, use `cp api/.env.example api/.env`.
+
+Exemplo de `api/.env`:
+
+```env
+DATABASE_URL="mysql://USUARIO:SENHA@localhost:3306/cargamatch"
+PORT=3333
+JWT_SECRET="gere-um-segredo-longo-e-aleatorio"
+FRONTEND_URL="http://localhost:3000"
+```
+
+Gere um segredo local, por exemplo:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Instale dependências, gere o cliente Prisma, aplique migrações e inicie a API:
+
+```bash
+cd api
+npm install
+npm run prisma:generate
+npm run prisma:migrate
+npm run dev
+```
+
+Valide a API em `http://localhost:3333/health`. A resposta esperada contém `"status":"OK"`.
+
+#### Massa de teste opcional
+
+Para inserir dados locais de demonstração:
+
+```bash
+npm run seed
+```
+
+> Atenção: o seed limpa os registros das tabelas de interesse, frete, motorista e despachante antes de inserir a massa de teste. Execute-o somente em uma base descartável de desenvolvimento/homologação.
+
+As contas criadas pelo seed são exclusivamente locais:
+
+| Perfil      | E-mail                  | Senha    |
+| ----------- | ----------------------- | -------- |
+| Motorista   | `motorista@teste.com`   | `123456` |
+| Despachante | `despachante@teste.com` | `123456` |
+
+Nunca use essas credenciais, banco ou `JWT_SECRET` de exemplo em produção.
+
+### 4. Configure e execute o frontend
+
+Crie `app/.env.local` a partir de `app/.env.example`:
+
+```bash
+copy app\.env.example app\.env.local
+```
+
+No macOS/Linux, use `cp app/.env.example app/.env.local`.
+
+O conteúdo esperado é:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:3333
+```
+
+Em outro terminal:
+
+```bash
+cd app
+npm install
+npm run dev
+```
+
+Abra `http://localhost:3000`.
+
+## Rotas principais
+
+| Perfil          | Rotas                                                                                                  |
+| --------------- | ------------------------------------------------------------------------------------------------------ |
+| Públicas        | `/`, `/login`, `/register`                                                                             |
+| Motorista       | `/motorista/fretes`, `/motorista/trabalhos`                                                            |
+| Despachante     | `/despachante/fretes`, `/despachante/frota`                                                            |
+| Compatibilidade | `/freights`, `/jobs`, `/terminal` e `/FleetStatus` redirecionam para as rotas atuais quando aplicável. |
+
+## Qualidade e validação
+
+Execute os comandos antes de abrir uma pull request:
+
+```bash
+# frontend
+cd app
+npm test
+npm run lint
+npm run build
+
+# backend
+cd ../api
+npm run build
+```
+
+O frontend possui testes unitários com Jest e Testing Library. O backend é validado pela compilação TypeScript e pelo roteiro manual de homologação.
+
+Para validar o MVP funcionalmente, siga [docs/GUIA_TESTES_MVP.md](docs/GUIA_TESTES_MVP.md). O guia inclui massa de teste, cenários por perfil, validações de autorização, responsividade e critérios de aprovação.
+
+## Segurança e boas práticas
+
+- Senhas são armazenadas com hash bcrypt.
+- A sessão é enviada em cookie `HttpOnly`; nenhum token deve ser armazenado no `localStorage`, `sessionStorage` ou devolvido pelo JSON de login.
+- Em produção, use HTTPS, `NODE_ENV=production`, origens CORS restritas e um `JWT_SECRET` exclusivo e rotacionável.
+- `NEXT_PUBLIC_*` é exposto ao navegador. Nunca coloque senhas, tokens ou URLs privadas nessas variáveis.
+- Não versione `.env`, `node_modules`, `coverage`, `.next` ou `dist`.
+- Revise dependências periodicamente com `npm audit --omit=dev`; atualizações maiores devem ser testadas em branch própria.
+
+## Solução de problemas
+
+| Sintoma                              | Verificação sugerida                                                                                              |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| API não inicia                       | Confirme `DATABASE_URL` e `JWT_SECRET` em `api/.env`, além do MySQL em execução.                                  |
+| Falha nas migrations                 | Confirme que o banco existe, que o usuário tem permissões e execute `npm run prisma:generate` antes da migration. |
+| Frontend informa API não configurada | Confirme `NEXT_PUBLIC_API_URL` em `app/.env.local` e reinicie `npm run dev`.                                      |
+| Login não mantém sessão              | Verifique se frontend e API usam as origens configuradas e se cookies não estão bloqueados pelo navegador.        |
+| Porta ocupada                        | Altere `PORT` da API e atualize `NEXT_PUBLIC_API_URL` para a mesma porta.                                         |
+| Dependências inconsistentes          | Remova apenas o `node_modules` do projeto afetado, execute `npm install` e repita a validação.                    |
+
+## Contribuição e fluxo Git
+
+1. Atualize sua `main` local antes de iniciar uma tarefa.
+2. Crie uma branch pelo tipo de trabalho: `feat/`, `fix/`, `docs/`, `test/` ou `chore/`.
+3. Faça alterações pequenas e coesas; valide os comandos aplicáveis.
+4. Use commits descritivos, por exemplo `feat(freights): permitir candidatura do motorista`.
+5. Abra PR da sua branch para `homolog`.
+6. Após revisão e homologação, integre `homolog` à `main`.
+
+Reporte defeitos incluindo passos de reprodução, resultado atual, resultado esperado, ambiente e evidência. Não inclua senhas, cookies, tokens ou dados pessoais reais em issues, logs ou capturas de tela.
+
+## Equipe
 
 - Anderson (líder)
 - Bernardo
 - Ryan
-- Leonardo
 
-<br />
+## Licença
 
-## Executando o projeto
-
-**1.** Instale a extensão [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) no **VSCode**.
-
-**2.** Acesse o arquivo `app/index.html`, depois clique com o botão direto no arquivo e selecione **Open With Live Server** ou clique no botão de **play** na área superior a direita do editor.
-
-**3.** Uma aba no navegador irá abrir com a página principal da aplicação.
-
-<br />
-
-## Gitflow
-
-**1. Baixando e abrindo o projeto:**
-
-- Acesse o repositório do projeto e clique no botão verde **Code**. Depois clique para copiar a url de clonagem.
-
-- No seu terminal, vamos criar uma pasta **Projetos** e acessar, para isso:
-
-    ```js
-        cd Documentos // Ou Documentos
-        mkdir Projetos // Se não existir a pasta em Documentos
-    ```
-
-- Agora execute o comando com a url copiada para baixar o projeto:
-
-    ```shell
-        git clone <link-do-repositório>
-    ```
-
-- Acesse o diretório do projeto:
-
-    ```shell
-        cd <nome-do-projeto>
-    ```
-
-**2. Iniciando uma nova tarefa:**
-
-- Crie a branch da sua tarefa a partir da branch `main`, para isso certifique-se que o seu git está na branch principal do projeto. O prefixo do nome da branch da tarefa pode ser: `feat` **para novas funcionalidades ou solicitações**, `fix` **para correções** ou `docs` **para documentação**. A descrição é resumida da tarefa. Execute:
-
-    ```shell
-        git checkout -b feat/short-task-description
-    ```
-
-- Com a branch da sua tarefa acessada, você pode dar início ao desenvolvimento.
-
-**3. Subindo alterações para sua branch:**
-
-- Após finalizar as alterações, para subir suas alterações na branch que está atuando, execute:
-
-    ```js
-        git add . // Para adicionar todos arquivos alterados
-        git commit -m "feat: any update to lauch new feature" // Mensagem das alterações, seguindo o padrão de prefixo
-        git push origin feat/short-task-description // Subir alterações para a branch no github
-    ```
-
-**4. Abrindo PR para subir alterações para a versão de testes (homolog):**
-
-- No Github, no menu superior selecione a opção **Pull requests**;
-
-- Clique no botão **New pull request**;
-
-- No menu de seleção de branches, a primeira é a que vai receber as alterações, selecione `homolog`;
-
-- A segunda opção é a branch com as alterações que vc trabalhou, selecione a `feat/short-task-description`;
-
-- Preencha a descrição da PR;
-
-- Ao final da tela, clique em **Open pull request**;
-
-- Quando a PR for aprovada pelo líder, poderá clicar em **Merge pull request** para que a versão de testes receba as alterações da sua tarefa.
-
-**5. Lançando uma nova versão**
-
-- O processo de abertura e atualização da branch `main` é o mesmo padrão que os passos do fluxo anterior. Mas, selecionando a branch `homolog` como branch com alterações.
-
-- O líder revisa o código no geral, pode pedir auxilio do time. Após todos de acordo, pode subir as alterações para a versão principal.
-
-> 🚨 **IMPORTANTE:** Somente o líder do time pode criar a Pull request subindo alterações de homolog para main.
-
-> ⚠️ **OBSERVAÇÃO:** Após lançar uma versão na main, deve atualizar sua branch main local com o comando: `git pull origin main`.
+Uso acadêmico no contexto do projeto integrador CargaMatch. Para qualquer outro uso, consulte a equipe responsável.
