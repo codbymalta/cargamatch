@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import * as driverService from "../services/driverService";
-import type { CreateDriverInput } from "../types/domain";
-import { createDriverSchema } from "../validators/registrationSchemas";
-import { Prisma } from "@prisma/client";
+import * as driverService from "../services/driverService.js";
+import type { CreateDriverInput } from "../types/domain.js";
+import { createDriverSchema } from "../validators/registrationSchemas.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 
 export async function createDriver(

@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import prisma from "../src/database/prismaClient";
+import prisma from "../src/database/prismaClient.js";
 
 async function main(): Promise<void> {
   await prisma.interest.deleteMany();

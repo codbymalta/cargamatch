@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
-import prisma from "../database/prismaClient";
-import type { CreateDispatcherInput } from "../types/domain";
+import prisma from "../database/prismaClient.js";
+import type { CreateDispatcherInput } from "../types/domain.js";
 
 const dispatcherSelect = {
   id: true,

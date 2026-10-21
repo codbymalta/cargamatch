@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import type { AuthenticatedUser, UserRole } from "../types/domain";
-import { sessionCookieName } from "../utils/sessionCookie";
+import type { AuthenticatedUser, UserRole } from "../types/domain.js";
+import { sessionCookieName } from "../utils/sessionCookie.js";
 
 function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   const token = req.cookies[sessionCookieName] as string | undefined;

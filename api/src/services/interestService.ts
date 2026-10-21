@@ -1,5 +1,5 @@
-import prisma from "../database/prismaClient";
-import type { CreateInterestInput } from "../types/domain";
+import prisma from "../database/prismaClient.js";
+import type { CreateInterestInput } from "../types/domain.js";
 
 const driverPublicSelect = {
   id: true,

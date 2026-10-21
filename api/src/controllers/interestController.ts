@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import * as interestService from "../services/interestService";
-import type { CreateInterestInput } from "../types/domain";
-import { createInterestSchema, routeIdSchema } from "../validators/registrationSchemas";
+import * as interestService from "../services/interestService.js";
+import type { CreateInterestInput } from "../types/domain.js";
+import { createInterestSchema, routeIdSchema } from "../validators/registrationSchemas.js";
 
 export async function createInterest(req: Request<unknown, unknown, CreateInterestInput>, res: Response): Promise<void> {
   if (!req.user) {

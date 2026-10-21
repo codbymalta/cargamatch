@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
-import * as authService from "../services/authService";
-import type { LoginInput } from "../types/domain";
-import { loginSchema } from "../validators/registrationSchemas";
+import * as authService from "../services/authService.js";
+import type { LoginInput } from "../types/domain.js";
+import { loginSchema } from "../validators/registrationSchemas.js";
 import {
   clearSessionCookieOptions,
   sessionCookieName,
   sessionCookieOptions,
-} from "../utils/sessionCookie";
+} from "../utils/sessionCookie.js";
 
 export async function login(
   req: Request<unknown, unknown, LoginInput>,

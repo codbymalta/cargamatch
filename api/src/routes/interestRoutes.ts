@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { createInterest, listInterestsByFreight, listMyInterests } from "../controllers/interestController";
-import authMiddleware from "../middlewares/authMiddleware";
-import roleMiddleware from "../middlewares/roleMiddleware";
+import { createInterest, listInterestsByFreight, listMyInterests } from "../controllers/interestController.js";
+import authMiddleware from "../middlewares/authMiddleware.js";
+import roleMiddleware from "../middlewares/roleMiddleware.js";
 
 const router = Router();
 router.post("/",
