@@ -44,18 +44,22 @@ O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** 
 
 Consulte também [ARCHITECTURE.md](ARCHITECTURE.md) para uma visão da comunicação entre as camadas.
 
-## Pré-requisitos
+## Preparação da máquina
 
-- Node.js em versão LTS (recomendado: versão compatível com Next.js 16);
-- npm;
-- MySQL 8 ou compatível em execução;
-- Git.
+Para executar o projeto pela primeira vez, instale os itens abaixo antes de clonar o repositório:
 
-Verifique as instalações:
+1. [Node.js LTS](https://nodejs.org/en/download), que já inclui o npm. Use a versão LTS e mantenha a opção de adicionar o Node ao `PATH` durante a instalação no Windows.
+2. [Git](https://git-scm.com/downloads).
+3. [MySQL Community Server](https://dev.mysql.com/downloads/mysql/) 8 ou compatível. No Windows, o [MySQL Installer](https://dev.mysql.com/downloads/installer/) simplifica a instalação do servidor e do MySQL Workbench. Em macOS e Linux, siga o [guia oficial de instalação do MySQL](https://dev.mysql.com/doc/refman/en/installing.html) para sua distribuição.
+
+Durante a instalação do MySQL, anote a senha do usuário administrador, mantenha a porta padrão `3306` ou registre a porta escolhida e confirme que o serviço MySQL está em execução. No Windows, a instalação padrão configura o MySQL como um serviço do sistema.
+
+Abra um terminal novo depois das instalações e confirme:
 
 ```bash
 node --version
 npm --version
+git --version
 mysql --version
 ```
 
@@ -70,7 +74,13 @@ cd TDS1-PI-CargaMatch
 
 ### 2. Crie o banco de dados
 
-Crie uma base exclusiva para desenvolvimento ou homologação. Pelo cliente MySQL:
+Entre no cliente MySQL com a conta administradora configurada durante a instalação:
+
+```bash
+mysql -u root -p
+```
+
+Informe a senha solicitada e crie uma base exclusiva para desenvolvimento ou homologação:
 
 ```sql
 CREATE DATABASE cargamatch
@@ -79,6 +89,16 @@ CREATE DATABASE cargamatch
 ```
 
 Use um usuário MySQL com acesso apenas à base de desenvolvimento. Não utilize credenciais de produção localmente nem versiona arquivos `.env`.
+
+Crie também um usuário local com acesso apenas a essa base, substituindo a senha de exemplo por uma senha local forte:
+
+```sql
+CREATE USER 'cargamatch'@'localhost' IDENTIFIED BY 'SENHA_LOCAL_FORTE';
+GRANT ALL PRIVILEGES ON cargamatch.* TO 'cargamatch'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Caso a senha tenha caracteres reservados em URL, codifique-os antes de usá-la em `DATABASE_URL`.
 
 ### 3. Configure e execute o backend
 
@@ -93,7 +113,7 @@ No macOS/Linux, use `cp api/.env.example api/.env`.
 Exemplo de `api/.env`:
 
 ```env
-DATABASE_URL="mysql://USUARIO:SENHA@localhost:3306/cargamatch"
+DATABASE_URL="mysql://cargamatch:SENHA_LOCAL_FORTE@localhost:3306/cargamatch"
 PORT=3333
 JWT_SECRET="gere-um-segredo-longo-e-aleatorio"
 FRONTEND_URL="http://localhost:3000"
