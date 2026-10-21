@@ -29,12 +29,12 @@ const port = Number(process.env.PORT) || 3333;
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 
 const sensitiveRequestLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 60 * 1000,
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
-    message: "Muitas tentativas, aguarde 15 minutos antes de tentar novamente"
+    message: "Muitas tentativas, aguarde 1 minuto antes de tentar novamente"
   }
 })
 
