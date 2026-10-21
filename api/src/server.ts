@@ -2,14 +2,14 @@ import "dotenv/config";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import express from "express";
-import authRoutes from "./routes/authRoutes";
-import dispatcherRoutes from "./routes/dispatcherRoutes";
-import driverRoutes from "./routes/driverRoutes";
-import freightRoutes from "./routes/freightRoutes";
-import interestRoutes from "./routes/interestRoutes";
+import authRoutes from "./routes/authRoutes.js";
+import dispatcherRoutes from "./routes/dispatcherRoutes.js";
+import driverRoutes from "./routes/driverRoutes.js";
+import freightRoutes from "./routes/freightRoutes.js";
+import interestRoutes from "./routes/interestRoutes.js";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import errorMiddleware from "./middlewares/errorMiddleware";
+import errorMiddleware from "./middlewares/errorMiddleware.js";
 
 const requiredEnvironmentVariables = [
   "DATABASE_URL",

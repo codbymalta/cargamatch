@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createDispatcher } from "../controllers/dispatcherController";
+import { createDispatcher } from "../controllers/dispatcherController.js";
 
 const router = Router();
 

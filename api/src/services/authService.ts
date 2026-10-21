@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
-import prisma from "../database/prismaClient";
-import type { LoginInput } from "../types/domain";
-import generateToken from "../utils/generateToken";
+import prisma from "../database/prismaClient.js";
+import type { LoginInput } from "../types/domain.js";
+import generateToken from "../utils/generateToken.js";
 
 export async function login(data: LoginInput) {
   const userFound = data.role === "motorista"
