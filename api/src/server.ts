@@ -38,6 +38,17 @@ const sensitiveRequestLimiter = rateLimit({
   }
 })
 
+const loginAttemptLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    message: "Muitas tentativas de login, aguarde 1 minuto antes de tentar novamente",
+  },
+});
+
 app.use(helmet());
 app.use(cors({ origin: frontendUrl, credentials: true }));
 app.use(express.json());
@@ -49,7 +60,8 @@ app.get("/health", (_req, res) => {
 
 app.use("/drivers", sensitiveRequestLimiter, driverRoutes);
 app.use("/dispatchers", sensitiveRequestLimiter, dispatcherRoutes);
-app.use("/auth", sensitiveRequestLimiter, authRoutes);
+app.use("/auth/login", loginAttemptLimiter);
+app.use("/auth", authRoutes);
 app.use("/freights", freightRoutes);
 app.use("/interests", interestRoutes);
 app.use(errorMiddleware);
