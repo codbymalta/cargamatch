@@ -68,7 +68,7 @@ export default function LoginPage() {
       router.replace(
         data.role === "motorista"
           ? "/motorista/fretes"
-          : "/despachante/fretes",
+          : "/despachante/frota",
       );
     } catch (error) {
       toast.error(

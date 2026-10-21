@@ -6,7 +6,7 @@ export const StyledButton = styled.button`
   background: transparent;
   border: 1px solid var(--auth-accent, #f57c00);
   color: var(--auth-accent, #f57c00);
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 700;
   letter-spacing: 1px;
   cursor: pointer;

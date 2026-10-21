@@ -6,7 +6,7 @@ export const StyledInput = styled.input`
   background-color: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  font-size: 0.95rem;
+  font-size: 1rem;
   outline: none;
   box-sizing: border-box;
 
