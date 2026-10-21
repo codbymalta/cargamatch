@@ -49,7 +49,7 @@ export const TerminalCard = styled.section`
 export const Eyebrow = styled.p`
   margin: 0 0 8px;
   color: var(--auth-accent);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 1.2px;
 `;
@@ -59,7 +59,7 @@ export const Title = styled.h1`
   padding-bottom: 13px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: #ffffff;
-  font-size: 1.3rem;
+  font-size: 1.45rem;
   letter-spacing: 1px;
 `;
 
@@ -76,7 +76,7 @@ export const Field = styled.div`
 
   label {
     color: #b0bec5;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.5px;
   }
@@ -85,6 +85,6 @@ export const Field = styled.div`
 export const Description = styled.p`
   margin: 0 0 28px;
   color: #c2d1dc;
-  font-size: 0.92rem;
+  font-size: 1rem;
   line-height: 1.5;
 `;

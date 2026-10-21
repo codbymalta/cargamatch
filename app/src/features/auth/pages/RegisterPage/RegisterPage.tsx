@@ -237,7 +237,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="E-mail do operador" htmlFor="email">
+                            <FormField label="E-mail" htmlFor="email">
                                 <Input
                                     id="email"
                                     name="driverEmail"
@@ -254,7 +254,7 @@ export default function RegisterPage() {
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="CNH (11 DÍGITOS)" htmlFor="cnh">
+                            <FormField label="CNH (11 dígitos)" htmlFor="cnh">
                                 <Input
                                     id="cnh"
                                     inputMode="numeric"
@@ -303,7 +303,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="Capacidade máxima (Toneladas)" htmlFor="capacity">
+                            <FormField label="Capacidade máxima (toneladas)" htmlFor="capacity">
                                 <Select
                                     id="capacity"
                                     value={driverData.capacity}
@@ -324,7 +324,7 @@ export default function RegisterPage() {
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="RENAVAM (11 DÍGITOS)" htmlFor="renavam">
+                            <FormField label="RENAVAM (11 dígitos)" htmlFor="renavam">
                                 <Input
                                     id="renavam"
                                     inputMode="numeric"
@@ -342,7 +342,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="PLACA (AAA-0A00)" htmlFor="plate">
+                            <FormField label="Placa (AAA-0A00)" htmlFor="plate">
                                 <Input
                                     id="plate"
                                     placeholder="ABC-1D23"
@@ -358,7 +358,7 @@ export default function RegisterPage() {
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="Código de acesso" htmlFor="password">
+                            <FormField label="Senha" htmlFor="password">
                                 <Input
                                     id="password"
                                     name="driverPassword"
@@ -373,7 +373,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="Repita o código" htmlFor="confirmPassword">
+                            <FormField label="Confirme a senha" htmlFor="confirmPassword">
                                 <Input
                                     id="confirmPassword"
                                     name="driverConfirmPassword"
@@ -442,7 +442,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="TELEFONE ((00) 00000-0000)" htmlFor="phone">
+                            <FormField label="Telefone (00) 00000-0000" htmlFor="phone">
                                 <Input
                                     id="phone"
                                     type="tel"
@@ -460,7 +460,7 @@ export default function RegisterPage() {
                         </FormRow>
 
                         <FormRow>
-                            <FormField label="Código de acesso" htmlFor="dispatcherPassword">
+                            <FormField label="Senha" htmlFor="dispatcherPassword">
                                 <Input
                                     id="dispatcherPassword"
                                     name="dispatcherPassword"
@@ -478,7 +478,7 @@ export default function RegisterPage() {
                                 />
                             </FormField>
 
-                            <FormField label="Repita o código" htmlFor="dispatcherConfirmPassword">
+                            <FormField label="Confirme a senha" htmlFor="dispatcherConfirmPassword">
 
 
                                 <Input
