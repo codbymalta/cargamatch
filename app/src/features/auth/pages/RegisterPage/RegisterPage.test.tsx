@@ -65,10 +65,10 @@ describe("RegisterPage", () => {
         fireEvent.change(screen.getByLabelText(/telefone/i), {
             target: { value: "51999999999" },
         });
-        fireEvent.change(screen.getByLabelText(/código de acesso/i), {
+        fireEvent.change(screen.getByLabelText(/^senha$/i), {
             target: { value: "senha123" },
         });
-        fireEvent.change(screen.getByLabelText(/repita o código/i), {
+        fireEvent.change(screen.getByLabelText(/confirme a senha/i), {
             target: { value: "senha123" },
         });
 
@@ -124,5 +124,42 @@ describe("RegisterPage", () => {
         expect(
             screen.getByRole("option", { name: /até 60 toneladas/i }),
         ).toHaveValue("60000");
+    });
+
+    // Testa se o cadastro usa rótulos claros e evita preencher senhas salvas.
+    it("uses registration autocomplete attributes for both roles", () => {
+        render(<RegisterPage />);
+
+        expect(screen.getByLabelText("E-mail")).toHaveAttribute(
+            "autocomplete",
+            "email",
+        );
+        expect(screen.getByLabelText("E-mail")).toHaveAttribute(
+            "name",
+            "driverEmail",
+        );
+        expect(screen.getByLabelText("Senha")).toHaveAttribute(
+            "autocomplete",
+            "new-password",
+        );
+        expect(screen.getByLabelText("Confirme a senha")).toHaveAttribute(
+            "autocomplete",
+            "new-password",
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /despachante/i }));
+
+        expect(screen.getByLabelText("E-mail")).toHaveAttribute(
+            "name",
+            "dispatcherEmail",
+        );
+        expect(screen.getByLabelText("Senha")).toHaveAttribute(
+            "autocomplete",
+            "new-password",
+        );
+        expect(screen.getByLabelText("Confirme a senha")).toHaveAttribute(
+            "autocomplete",
+            "new-password",
+        );
     });
 });
