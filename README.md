@@ -29,7 +29,7 @@ O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** 
 | Camada         | Tecnologias                                                                 |
 | -------------- | --------------------------------------------------------------------------- |
 | Frontend       | Next.js 16, React, TypeScript, styled-components, Jest e Testing Library    |
-| Backend        | Express, TypeScript, Prisma, Zod, bcrypt e jsonwebtoken                     |
+| Backend        | Express, TypeScript, Prisma ORM 7, adaptador MariaDB, Zod, bcrypt e jsonwebtoken |
 | Banco de dados | MySQL                                                                       |
 | Segurança      | Helmet, CORS com origem explícita, rate limit e cookie de sessão `HttpOnly` |
 
@@ -116,6 +116,12 @@ npm run dev
 ```
 
 Valide a API em `http://localhost:3333/health`. A resposta esperada contém `"status":"OK"`.
+
+#### Prisma ORM 7
+
+O backend utiliza o Prisma ORM 7 com o adaptador oficial para MySQL/MariaDB. A URL de conexão é lida por `api/prisma.config.ts`, enquanto o client é gerado em `api/src/generated/prisma` e não é versionado.
+
+Execute `npm run prisma:generate` depois de instalar dependências ou modificar `api/prisma/schema.prisma`. Em um deploy, a etapa de build deve instalar as dependências de desenvolvimento, gerar o client e compilar a API antes de reduzir a imagem para as dependências de produção.
 
 #### Massa de teste opcional
 
