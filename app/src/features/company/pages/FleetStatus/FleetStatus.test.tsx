@@ -5,6 +5,7 @@ import {
     listFreightInterests,
     selectFreightDriver,
 } from "@/src/features/freight/services/freightApi";
+import { logoutSession } from "@/src/features/auth/services/authApi";
 import FleetStatus from "./FleetStatus";
 
 const mockPush = jest.fn();
@@ -19,6 +20,10 @@ jest.mock("next/navigation", () => ({
 
 jest.mock("@/src/features/auth/hooks/useRequireAuth", () => ({
     useRequireAuth: jest.fn(),
+}));
+
+jest.mock("@/src/features/auth/services/authApi", () => ({
+    logoutSession: jest.fn(),
 }));
 
 jest.mock("@/src/features/freight/services/freightApi", () => ({
@@ -38,6 +43,7 @@ const mockListDispatcherFreights = listDispatcherFreights as jest.Mock;
 const mockListFreightInterests = listFreightInterests as jest.Mock;
 const mockSelectFreightDriver = selectFreightDriver as jest.Mock;
 const mockToastSuccess = toast.success as jest.Mock;
+const mockLogoutSession = logoutSession as jest.Mock;
 
 const freight = {
     id: 8,
@@ -80,6 +86,7 @@ describe("FleetStatus", () => {
         mockSelectFreightDriver.mockResolvedValue({
             message: "Motorista selecionado com sucesso",
         });
+        mockLogoutSession.mockResolvedValue(undefined);
     });
 
     // Testa se a tela lista o frete do despachante e seu candidato pendente.
@@ -126,18 +133,16 @@ describe("FleetStatus", () => {
         ).toBeInTheDocument();
     });
 
-    // Testa se o logout remove a sessão antes de redirecionar ao login.
-    it("clears the session and redirects on logout", async () => {
-        sessionStorage.setItem("cargamatch_token", "token-de-teste");
-        sessionStorage.setItem("cargamatch_role", "despachante");
-
+    // Testa se o logout encerra a sessão no servidor antes de redirecionar ao login.
+    it("ends the server session and redirects on logout", async () => {
         render(<FleetStatus />);
 
         await screen.findByText(/carga geral/i);
         fireEvent.click(screen.getByRole("button", { name: /sair do sistema/i }));
 
-        expect(sessionStorage.getItem("cargamatch_token")).toBeNull();
-        expect(sessionStorage.getItem("cargamatch_role")).toBeNull();
-        expect(mockReplace).toHaveBeenCalledWith("/login");
+        await waitFor(() => {
+            expect(mockLogoutSession).toHaveBeenCalled();
+            expect(mockReplace).toHaveBeenCalledWith("/login");
+        });
     });
 });

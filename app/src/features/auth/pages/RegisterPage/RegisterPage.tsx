@@ -240,7 +240,9 @@ export default function RegisterPage() {
                             <FormField label="E-mail do operador" htmlFor="email">
                                 <Input
                                     id="email"
+                                    name="driverEmail"
                                     type="email"
+                                    autoComplete="email"
                                     placeholder="motorista@rede.com"
                                     value={driverData.email}
                                     onChange={(e) =>
@@ -359,7 +361,9 @@ export default function RegisterPage() {
                             <FormField label="Código de acesso" htmlFor="password">
                                 <Input
                                     id="password"
+                                    name="driverPassword"
                                     type="password"
+                                    autoComplete="new-password"
                                     placeholder="Mín 8 caracteres"
                                     value={driverData.password}
                                     onChange={(e) =>
@@ -372,7 +376,9 @@ export default function RegisterPage() {
                             <FormField label="Repita o código" htmlFor="confirmPassword">
                                 <Input
                                     id="confirmPassword"
+                                    name="driverConfirmPassword"
                                     type="password"
+                                    autoComplete="new-password"
                                     placeholder="Repetir código"
                                     value={driverData.confirmPassword}
                                     onChange={(e) =>
@@ -424,7 +430,9 @@ export default function RegisterPage() {
                             <FormField label="E-mail" htmlFor="dispatcherEmail">
                                 <Input
                                     id="dispatcherEmail"
+                                    name="dispatcherEmail"
                                     type="email"
+                                    autoComplete="email"
                                     placeholder="email@empresa.com"
                                     value={dispatcherData.email}
                                     onChange={(e) =>
@@ -455,7 +463,9 @@ export default function RegisterPage() {
                             <FormField label="Código de acesso" htmlFor="dispatcherPassword">
                                 <Input
                                     id="dispatcherPassword"
+                                    name="dispatcherPassword"
                                     type="password"
+                                    autoComplete="new-password"
                                     placeholder="Mín 8 caracteres"
                                     value={dispatcherData.password}
                                     onChange={(e) =>
@@ -473,7 +483,9 @@ export default function RegisterPage() {
 
                                 <Input
                                     id="dispatcherConfirmPassword"
+                                    name="dispatcherConfirmPassword"
                                     type="password"
+                                    autoComplete="new-password"
                                     placeholder="Repetir código"
                                     value={dispatcherData.confirmPassword}
                                     onChange={(e) =>

@@ -109,7 +109,9 @@ export default function LoginPage() {
             <label htmlFor="email">ID DO OPERADOR (EMAIL)</label>
             <Input
               id="email"
+              name="email"
               type="email"
+              autoComplete="username"
               placeholder="operador@exemplo.com"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -121,7 +123,9 @@ export default function LoginPage() {
             <label htmlFor="password">CÓDIGO DE ACESSO (SENHA)</label>
             <Input
               id="password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               placeholder="********"
               value={password}
               onChange={(event) => setPassword(event.target.value)}

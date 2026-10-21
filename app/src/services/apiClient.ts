@@ -1,5 +1,15 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
+export class ApiError extends Error {
+    constructor(
+        message: string,
+        public readonly status: number,
+    ) {
+        super(message);
+        this.name = "ApiError";
+    }
+}
+
 export async function apiClient<T>(
     path: string,
     options: RequestInit = {},
@@ -20,10 +30,15 @@ export async function apiClient<T>(
         credentials: "include",
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
 
     if (!response.ok) {
-        throw new Error(data.message || "Não foi possível concluir a operação.");
+        const message =
+            data && typeof data === "object" && "message" in data && typeof data.message === "string"
+                ? data.message
+                : "Não foi possível concluir a operação.";
+
+        throw new ApiError(message, response.status);
     }
 
     return data as T;
