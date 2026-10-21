@@ -8,6 +8,7 @@ import { Button } from "@/src/components/Button/Button";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { LoadingState } from "@/src/components/LoadingState/LoadingState";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
+import { logoutSession } from "@/src/features/auth/services/authApi";
 import {
     listDispatcherFreights,
     listFreightInterests,
@@ -118,10 +119,12 @@ export default function FleetStatus() {
         }
     }
 
-    function handleLogout() {
-        sessionStorage.removeItem("cargamatch_token");
-        sessionStorage.removeItem("cargamatch_role");
-        router.replace("/login");
+    async function handleLogout() {
+        try {
+            await logoutSession();
+        } finally {
+            router.replace("/login");
+        }
     }
 
     return (

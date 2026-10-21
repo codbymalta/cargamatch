@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import type { UserRole } from "../types/auth.types";
 import { getSession } from "../services/authApi";
+import { ApiError } from "@/src/services/apiClient";
 
 export function useRequireAuth(expectedRole: UserRole) {
     const router = useRouter();
@@ -18,9 +20,18 @@ export function useRequireAuth(expectedRole: UserRole) {
                 if (isActive && session.role !== expectedRole) {
                     router.replace("/login");
                 }
-            } catch {
-                if (isActive) {
+            } catch (error) {
+                if (
+                    isActive &&
+                    error instanceof ApiError &&
+                    (error.status === 401 || error.status === 403)
+                ) {
                     router.replace("/login");
+                    return;
+                }
+
+                if (isActive) {
+                    toast.error("Não foi possível validar sua sessão. Tente novamente.");
                 }
             }
         }
