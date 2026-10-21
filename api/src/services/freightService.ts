@@ -1,8 +1,8 @@
-import prisma from "../database/prismaClient";
+import prisma from "../database/prismaClient.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
-} from "../types/domain";
+} from "../types/domain.js";
 
 export function createFreight(data: CreateFreightInput, dispatcherId: number) {
   return prisma.freight.create({

@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import type { UserRole } from "../types/domain";
+import type { UserRole } from "../types/domain.js";
 
 function roleMiddleware(allowedRole: UserRole) {
   return (req: Request, res: Response, next: NextFunction): void => {

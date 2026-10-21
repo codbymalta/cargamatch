@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import * as freightService from "../services/freightService";
-import { createFreightSchema, routeIdSchema, selectDriverSchema } from "../validators/registrationSchemas";
+import * as freightService from "../services/freightService.js";
+import { createFreightSchema, routeIdSchema, selectDriverSchema } from "../validators/registrationSchemas.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
-} from "../types/domain";
+} from "../types/domain.js";
 
 export async function createFreight(
   req: Request<unknown, unknown, CreateFreightInput>,

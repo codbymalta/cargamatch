@@ -1,8 +1,8 @@
 import type { Request, Response } from "express";
-import * as dispatcherService from "../services/dispatcherService";
-import type { CreateDispatcherInput } from "../types/domain";
-import { createDispatcherSchema } from "../validators/registrationSchemas";
-import { Prisma } from "@prisma/client";
+import * as dispatcherService from "../services/dispatcherService.js";
+import type { CreateDispatcherInput } from "../types/domain.js";
+import { createDispatcherSchema } from "../validators/registrationSchemas.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 export async function createDispatcher(
   req: Request<unknown, unknown, CreateDispatcherInput>,

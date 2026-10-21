@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
-import prisma from "../database/prismaClient";
-import type { CreateDriverInput } from "../types/domain";
+import prisma from "../database/prismaClient.js";
+import type { CreateDriverInput } from "../types/domain.js";
 
 const driverSelect = {
   id: true,
