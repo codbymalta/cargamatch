@@ -19,7 +19,7 @@ export async function createInterest(data: CreateInterestInput, driverId: number
   if (!freight) throw new Error("Frete não encontrado");
   if (freight.status !== "ABERTO") {
     throw new Error(
-      "Só é possivél demonstrar interesse em fretes abertos",
+      "Só é possível demonstrar interesse em fretes abertos",
     );
   }
   if (!driver) throw new Error("Motorista não encontrado");
