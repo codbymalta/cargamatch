@@ -1,4 +1,5 @@
 import prisma from "../database/prismaClient.js";
+import { AppError } from "../errors/AppError.js";
 import type { CreateInterestInput } from "../types/domain.js";
 
 const driverPublicSelect = {
@@ -23,19 +24,22 @@ export async function createInterest(data: CreateInterestInput, driverId: number
     prisma.driver.findUnique({ where: { id: driverId } }),
   ]);
 
-  if (!freight) throw new Error("Frete não encontrado");
+  if (!freight) throw new AppError("Frete não encontrado", 404);
   if (freight.status !== "ABERTO") {
-    throw new Error(
+    throw new AppError(
       "Só é possível demonstrar interesse em fretes abertos",
+      409,
     );
   }
-  if (!driver) throw new Error("Motorista não encontrado");
+  if (!driver) throw new AppError("Motorista não encontrado", 404);
 
 
   const existingInterest = await prisma.interest.findUnique({
     where: { freightId_driverId: { freightId, driverId } },
   });
-  if (existingInterest) throw new Error("Motorista já demonstrou interesse neste frete");
+  if (existingInterest) {
+    throw new AppError("Motorista já demonstrou interesse neste frete", 409);
+  }
 
   return prisma.interest.create({ data: { freightId, driverId } });
 }
@@ -44,10 +48,11 @@ export async function createInterest(data: CreateInterestInput, driverId: number
 export async function listInterestsByFreight(freightId: number, dispatcherId: number,) {
   const id = Number(freightId);
   const freight = await prisma.freight.findUnique({ where: { id } });
-  if (!freight) throw new Error("Frete não encontrado");
+  if (!freight) throw new AppError("Frete não encontrado", 404);
   if (freight.dispatcherId !== dispatcherId) {
-    throw new Error(
+    throw new AppError(
       "Você não tem permissão para visualizar candidatos deste frete",
+      403,
     )
   }
 

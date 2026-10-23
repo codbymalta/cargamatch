@@ -1,10 +1,21 @@
 import type { Request, Response } from "express";
+import { AppError } from "../errors/AppError.js";
 import * as freightService from "../services/freightService.js";
 import { createFreightSchema, routeIdSchema, selectDriverSchema } from "../validators/registrationSchemas.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
 } from "../types/domain.js";
+
+function sendServiceError(res: Response, error: unknown): void {
+  if (error instanceof AppError) {
+    res.status(error.statusCode).json({ message: error.message });
+    return;
+  }
+
+  console.error(error);
+  res.status(500).json({ message: "Erro interno do servidor." });
+}
 
 export async function createFreight(
   req: Request<unknown, unknown, CreateFreightInput>,
@@ -103,14 +114,7 @@ export async function selectDriver(
       freight,
     });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao selecionar motorista";
-
-    res.status(400).json({
-      message,
-    });
+    sendServiceError(res, error);
   }
 }
 
@@ -147,14 +151,7 @@ export async function confirmFreight(
       freight,
     });
   } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao confirmar frete";
-
-    res.status(400).json({
-      message,
-    });
+    sendServiceError(res, error);
   }
 }
 
@@ -192,11 +189,7 @@ export async function rejectFreight(
       freight,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao recusar frete";
-
-    res.status(400).json({
-      message,
-    });
+    sendServiceError(res, error);
   }
 }
 

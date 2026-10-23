@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppError } from "../src/errors/AppError.js";
 
 const freightServiceMock = vi.hoisted(() => ({
   confirmFreight: vi.fn(),
@@ -134,15 +135,32 @@ describe("freightController", () => {
 
   it("returns a business error when driver selection is not allowed", async () => {
     const response = createResponse();
-    freightServiceMock.selectDriver.mockRejectedValue(new Error("Motorista indisponível"));
+    freightServiceMock.selectDriver.mockRejectedValue(
+      new AppError("Motorista indisponível", 409),
+    );
 
     await selectDriver(
       { ...dispatcherRequest, params: { id: "10" }, body: { driverId: 30 } } as unknown as Request<{ id: string }>,
       response,
     );
 
-    expect(response.status).toHaveBeenCalledWith(400);
+    expect(response.status).toHaveBeenCalledWith(409);
     expect(response.json).toHaveBeenCalledWith({ message: "Motorista indisponível" });
+  });
+
+  it("does not expose an unexpected selection error", async () => {
+    const response = createResponse();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    freightServiceMock.selectDriver.mockRejectedValue(new Error("Database unavailable"));
+
+    await selectDriver(
+      { ...dispatcherRequest, params: { id: "10" }, body: { driverId: 30 } } as unknown as Request<{ id: string }>,
+      response,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(500);
+    expect(response.json).toHaveBeenCalledWith({ message: "Erro interno do servidor." });
+    consoleError.mockRestore();
   });
 
   it("confirms a selected freight for its driver", async () => {
@@ -188,14 +206,16 @@ describe("freightController", () => {
 
   it("returns a business error when a freight cannot be rejected", async () => {
     const response = createResponse();
-    freightServiceMock.rejectFreight.mockRejectedValue(new Error("Frete não selecionado"));
+    freightServiceMock.rejectFreight.mockRejectedValue(
+      new AppError("Frete não selecionado", 409),
+    );
 
     await rejectFreight(
       { ...driverRequest, params: { id: "10" } } as unknown as Request<{ id: string }>,
       response,
     );
 
-    expect(response.status).toHaveBeenCalledWith(400);
+    expect(response.status).toHaveBeenCalledWith(409);
     expect(response.json).toHaveBeenCalledWith({ message: "Frete não selecionado" });
   });
 

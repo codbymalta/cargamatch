@@ -31,13 +31,10 @@ export async function login(
       user: result.user,
       role: result.role,
     });
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "Erro ao realizar login";
-
-    res.status(401).json({ message });
+  } catch {
+    res.status(401).json({
+      message: "Email, senha ou perfil inválidos",
+    });
   }
 }
 

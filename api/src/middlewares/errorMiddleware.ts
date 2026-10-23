@@ -1,5 +1,6 @@
 
 import type { ErrorRequestHandler } from "express";
+import { AppError } from "../errors/AppError.js";
 
 const errorMiddleware: ErrorRequestHandler = (
     error,
@@ -12,6 +13,13 @@ const errorMiddleware: ErrorRequestHandler = (
     if (error instanceof SyntaxError && "body" in error) {
         res.status(400).json({
             message: "JSON inválido.",
+        });
+        return;
+    }
+
+    if (error instanceof AppError) {
+        res.status(error.statusCode).json({
+            message: error.message,
         });
         return;
     }

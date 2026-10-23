@@ -27,6 +27,14 @@ for (const variableName of requiredEnvironmentVariables) {
 
 const app = express();
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+const trustProxy = process.env.TRUST_PROXY;
+
+if (trustProxy) {
+  app.set(
+    "trust proxy",
+    /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy,
+  );
+}
 
 const sensitiveRequestLimiter = rateLimit({
   windowMs: 60 * 1000,

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AppError } from "../src/errors/AppError.js";
 
 const authServiceMock = vi.hoisted(() => ({ login: vi.fn() }));
 const driverServiceMock = vi.hoisted(() => ({ createDriver: vi.fn() }));
@@ -80,7 +81,9 @@ describe("account controllers", () => {
     );
 
     expect(response.status).toHaveBeenCalledWith(401);
-    expect(response.json).toHaveBeenCalledWith({ message: "Credenciais inválidas" });
+    expect(response.json).toHaveBeenCalledWith({
+      message: "Email, senha ou perfil inválidos",
+    });
   });
 
   it("creates a valid driver account", async () => {
@@ -189,6 +192,23 @@ describe("interest controllers", () => {
     expect(interestServiceMock.createInterest).not.toHaveBeenCalled();
   });
 
+  it("returns a known business error when registering interest", async () => {
+    const response = createResponse();
+    interestServiceMock.createInterest.mockRejectedValue(
+      new AppError("Motorista já demonstrou interesse neste frete", 409),
+    );
+
+    await createInterest(
+      { user: { id: 30 }, body: { freightId: 10 } } as Request,
+      response,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(409);
+    expect(response.json).toHaveBeenCalledWith({
+      message: "Motorista já demonstrou interesse neste frete",
+    });
+  });
+
   it("lists candidates for the dispatcher freight", async () => {
     const response = createResponse();
     interestServiceMock.listInterestsByFreight.mockResolvedValue({ freight: { id: 10 }, interests: [] });
@@ -212,6 +232,25 @@ describe("interest controllers", () => {
 
     expect(response.status).toHaveBeenCalledWith(400);
     expect(interestServiceMock.listInterestsByFreight).not.toHaveBeenCalled();
+  });
+
+  it("does not expose an unexpected error when listing candidates", async () => {
+    const response = createResponse();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    interestServiceMock.listInterestsByFreight.mockRejectedValue(
+      new Error("Database unavailable"),
+    );
+
+    await listInterestsByFreight(
+      { user: { id: 20 }, params: { id: "10" } } as unknown as Request<{ id: string }>,
+      response,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(500);
+    expect(response.json).toHaveBeenCalledWith({
+      message: "Erro interno do servidor.",
+    });
+    consoleError.mockRestore();
   });
 
   it("lists the authenticated driver's applications", async () => {
