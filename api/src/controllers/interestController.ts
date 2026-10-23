@@ -1,7 +1,18 @@
 import type { Request, Response } from "express";
+import { AppError } from "../errors/AppError.js";
 import * as interestService from "../services/interestService.js";
 import type { CreateInterestInput } from "../types/domain.js";
 import { createInterestSchema, routeIdSchema } from "../validators/registrationSchemas.js";
+
+function sendServiceError(res: Response, error: unknown): void {
+  if (error instanceof AppError) {
+    res.status(error.statusCode).json({ message: error.message });
+    return;
+  }
+
+  console.error(error);
+  res.status(500).json({ message: "Erro interno do servidor." });
+}
 
 export async function createInterest(req: Request<unknown, unknown, CreateInterestInput>, res: Response): Promise<void> {
   if (!req.user) {
@@ -21,8 +32,7 @@ export async function createInterest(req: Request<unknown, unknown, CreateIntere
     const interest = await interestService.createInterest(validation.data, req.user.id);
     res.status(201).json({ message: "Interesse registrado com sucesso", interest });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao registrar interesse";
-    res.status(400).json({ message });
+    sendServiceError(res, error);
   }
 }
 
@@ -53,8 +63,7 @@ export async function listInterestsByFreight(req: Request<{ id: string }>, res: 
     res.json(await interestService.listInterestsByFreight(paramsValidation.data.id, req.user.id,),
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao listar interesses";
-    res.status(404).json({ message });
+    sendServiceError(res, error);
   }
 }
 

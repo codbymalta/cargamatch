@@ -1,4 +1,5 @@
 import prisma from "../database/prismaClient.js";
+import { AppError } from "../errors/AppError.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
@@ -81,15 +82,21 @@ export async function selectDriver(
   });
 
   if (!freight) {
-    throw new Error("Frete não encontrado");
+    throw new AppError("Frete não encontrado", 404);
   }
 
   if (freight.dispatcherId !== dispatcherId) {
-    throw new Error("Você não tem permissão para selecionar motorista neste frete");
+    throw new AppError(
+      "Você não tem permissão para selecionar motorista neste frete",
+      403,
+    );
   }
 
   if (freight.status !== "ABERTO") {
-    throw new Error("Apenas fretes abertos podem receber seleção de motorista");
+    throw new AppError(
+      "Apenas fretes abertos podem receber seleção de motorista",
+      409,
+    );
   }
   const interest = await prisma.interest.findUnique({
     where: {
@@ -101,11 +108,11 @@ export async function selectDriver(
   });
 
   if (!interest) {
-    throw new Error("Este motorista não demonstrou interesse no frete");
+    throw new AppError("Este motorista não demonstrou interesse no frete", 404);
   }
 
   if (interest.status !== "PENDENTE") {
-    throw new Error("Este interesse não está disponível para seleção");
+    throw new AppError("Este interesse não está disponível para seleção", 409);
   }
   const driver = await prisma.driver.findUnique({
     where: {
@@ -114,12 +121,13 @@ export async function selectDriver(
   });
 
   if (!driver) {
-    throw new Error("Motorista não encontrado");
+    throw new AppError("Motorista não encontrado", 404);
   }
 
   if (driver.capacity < freight.weight) {
-    throw new Error(
+    throw new AppError(
       "A capacidade do caminhão é insuficiente para o peso deste frete",
+      422,
     );
   }
 
@@ -131,8 +139,9 @@ export async function selectDriver(
   });
 
   if (activeFreight) {
-    throw new Error(
+    throw new AppError(
       "Este motorista já possui um frete aguardando confirmação",
+      409,
     );
   }
 
@@ -173,18 +182,20 @@ export async function confirmFreight(
   });
 
   if (!freight) {
-    throw new Error("Frete não encontrado");
+    throw new AppError("Frete não encontrado", 404);
   }
 
   if (freight.status !== "SELECIONADO") {
-    throw new Error(
+    throw new AppError(
       "Apenas fretes selecionados podem ser confirmados",
+      409,
     );
   }
 
   if (freight.driverId !== driverId) {
-    throw new Error(
+    throw new AppError(
       "Você não foi selecionado para este frete",
+      403,
     );
   }
 
@@ -211,18 +222,20 @@ export async function rejectFreight(
   });
 
   if (!freight) {
-    throw new Error("Frete não encontrado");
+    throw new AppError("Frete não encontrado", 404);
   }
 
   if (freight.status !== "SELECIONADO") {
-    throw new Error(
+    throw new AppError(
       "Apenas fretes selecionados podem ser recusados",
+      409,
     );
   }
 
   if (freight.driverId !== driverId) {
-    throw new Error(
+    throw new AppError(
       "Você não foi selecionado para este frete",
+      403,
     );
   }
 
