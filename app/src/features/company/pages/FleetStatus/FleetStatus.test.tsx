@@ -97,6 +97,8 @@ describe("FleetStatus", () => {
             await screen.findByText(/carga geral/i),
         ).toBeInTheDocument();
         expect(screen.getByText(/motorista teste/i)).toBeInTheDocument();
+        expect(screen.getByText(/caminhão: truck/i)).toBeInTheDocument();
+        expect(screen.getByText(/capacidade: 30\.000 kg/i)).toBeInTheDocument();
         expect(screen.getByText(/2\.500,00/)).toBeInTheDocument();
         expect(
             screen.getByRole("button", { name: /atribuir motorista/i }),

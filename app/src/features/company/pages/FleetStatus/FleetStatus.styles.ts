@@ -312,6 +312,17 @@ export const CandidateLocation = styled.p`
   letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
 `;
 
+export const CandidateDetails = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.xs};
+  margin-top: ${({ theme }) => theme.spacing.m};
+  color: ${({ theme }) => theme.colors.text.secondary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+`;
+
 export const CandidateStatus = styled.span`
   flex: 0 0 auto;
   padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.s}`};
