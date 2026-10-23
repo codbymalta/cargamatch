@@ -7,6 +7,8 @@ export interface FleetCandidate {
     id: number;
     name: string;
     location: string;
+    truckType: string;
+    capacity: number;
     status: ApiInterestStatus;
 }
 

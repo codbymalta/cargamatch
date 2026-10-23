@@ -2,6 +2,15 @@ import { z } from "zod";
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
 
+function isFutureDate(value: string) {
+    const deadline = new Date(`${value}T00:00:00`);
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    return deadline > today;
+}
+
 export const createDriverSchema = z.object({
     name: z
         .string()
@@ -145,11 +154,19 @@ export const createFreightSchema = z.object({
     value: z
         .coerce
         .number()
-        .positive("O valor do frete deve ser maior que zero."),
+        .positive("O valor do frete deve ser maior que zero.")
+        .refine(
+            (value) => Number.isInteger(value * 100),
+            "O valor do frete deve ter no máximo duas casas decimais.",
+        ),
 
     deadline: z
         .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/, "Informe o prazo no formato AAAA-MM-DD",),
+        .pipe(z.iso.date("Informe uma data válida no formato AAAA-MM-DD."))
+        .refine(
+            isFutureDate,
+            "O prazo de entrega deve ser uma data futura.",
+        ),
 });
 
 export const createInterestSchema = z.object({

@@ -50,6 +50,8 @@ function toFleetDispatch(
             id: interest.driver.id,
             name: interest.driver.name,
             location: interest.driver.city,
+            truckType: interest.driver.truckType,
+            capacity: interest.driver.capacity,
             status: interest.status,
         })),
     };
@@ -301,6 +303,15 @@ export default function FleetStatus() {
                                                             <S.CandidateLocation>
                                                                 LOC: {candidate.location}
                                                             </S.CandidateLocation>
+
+                                                            <S.CandidateDetails>
+                                                                <span>
+                                                                    CAMINHÃO: {candidate.truckType}
+                                                                </span>
+                                                                <span>
+                                                                    CAPACIDADE: {candidate.capacity.toLocaleString("pt-BR")} KG
+                                                                </span>
+                                                            </S.CandidateDetails>
                                                         </div>
 
                                                         <S.CandidateStatus>

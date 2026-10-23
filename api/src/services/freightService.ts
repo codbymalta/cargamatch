@@ -4,22 +4,34 @@ import type {
   SelectDriverInput,
 } from "../types/domain.js";
 
-export function createFreight(data: CreateFreightInput, dispatcherId: number) {
-  return prisma.freight.create({
+function serializeFreightValue<T extends { value: unknown }>(freight: T) {
+  return {
+    ...freight,
+    value: Number(freight.value),
+  };
+}
+
+export async function createFreight(
+  data: CreateFreightInput,
+  dispatcherId: number,
+) {
+  const freight = await prisma.freight.create({
     data: {
       ...data,
       containerQuantity: Number(data.containerQuantity),
       weight: Number(data.weight),
       value: Number(data.value),
-      deadline: new Date(data.deadline),
+      deadline: new Date(`${data.deadline}T00:00:00.000Z`),
       status: "ABERTO",
       dispatcherId,
     },
   });
+
+  return serializeFreightValue(freight);
 }
 
-export function listOpenFreights() {
-  return prisma.freight.findMany({
+export async function listOpenFreights() {
+  const freights = await prisma.freight.findMany({
     where: {
       status: "ABERTO",
     },
@@ -32,10 +44,12 @@ export function listOpenFreights() {
       },
     },
   });
+
+  return freights.map(serializeFreightValue);
 }
 
-export function listFreightsByDispatcher(dispatcherId: number) {
-  return prisma.freight.findMany({
+export async function listFreightsByDispatcher(dispatcherId: number) {
+  const freights = await prisma.freight.findMany({
     where: {
       dispatcherId,
     },
@@ -52,6 +66,8 @@ export function listFreightsByDispatcher(dispatcherId: number) {
       },
     },
   });
+
+  return freights.map(serializeFreightValue);
 }
 export async function selectDriver(
   freightId: number,
@@ -143,7 +159,7 @@ export async function selectDriver(
     }),
   ]);
 
-  return updatedFreight;
+  return serializeFreightValue(updatedFreight);
 }
 
 export async function confirmFreight(
@@ -172,7 +188,7 @@ export async function confirmFreight(
     );
   }
 
-  return prisma.freight.update({
+  const updatedFreight = await prisma.freight.update({
     where: {
       id: freightId,
     },
@@ -180,6 +196,8 @@ export async function confirmFreight(
       status: "FECHADO",
     },
   });
+
+  return serializeFreightValue(updatedFreight);
 }
 
 export async function rejectFreight(
@@ -232,11 +250,11 @@ export async function rejectFreight(
     }),
   ]);
 
-  return updatedFreight;
+  return serializeFreightValue(updatedFreight);
 }
 
-export function listFreightByDriver(driverId: number) {
-  return prisma.freight.findMany({
+export async function listFreightByDriver(driverId: number) {
+  const freights = await prisma.freight.findMany({
     where: {
       driverId,
       status: {
@@ -254,4 +272,6 @@ export function listFreightByDriver(driverId: number) {
       },
     },
   });
+
+  return freights.map(serializeFreightValue);
 }
