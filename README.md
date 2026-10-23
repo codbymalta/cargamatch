@@ -117,6 +117,8 @@ DATABASE_URL="mysql://cargamatch:SENHA_LOCAL_FORTE@localhost:3306/cargamatch"
 PORT=3333
 JWT_SECRET="gere-um-segredo-longo-e-aleatorio"
 FRONTEND_URL="http://localhost:3000"
+TRUST_PROXY=""
+SESSION_COOKIE_SAME_SITE="lax"
 ```
 
 Gere um segredo local, por exemplo:
@@ -142,6 +144,18 @@ Valide a API em `http://localhost:3333/health`. A resposta esperada contém `"st
 O backend utiliza o Prisma ORM 7 com o adaptador oficial para MySQL/MariaDB. A URL de conexão é lida por `api/prisma.config.ts`, enquanto o client é gerado em `api/src/generated/prisma` e não é versionado.
 
 Execute `npm run prisma:generate` depois de instalar dependências ou modificar `api/prisma/schema.prisma`. Em um deploy, a etapa de build deve instalar as dependências de desenvolvimento, gerar o client e compilar a API antes de reduzir a imagem para as dependências de produção.
+
+Em produção, aplique migrations existentes sem criar novas migrations com:
+
+```bash
+npm run prisma:migrate:deploy
+```
+
+Nunca execute `prisma migrate dev` ou `npm run seed` em produção. O seed é destinado somente a dados de demonstração.
+
+#### Proxy e cookies de sessão
+
+Em hospedagens atrás de proxy reverso, configure `TRUST_PROXY="1"` para preservar a identificação de IP usada pelo rate limit. Se frontend e API estiverem em domínios distintos, ambos devem usar HTTPS e a API deve usar `SESSION_COOKIE_SAME_SITE="none"`; para o mesmo site, mantenha `"lax"`. Em todos os casos, `FRONTEND_URL` deve corresponder exatamente à origem publicada do frontend.
 
 #### Massa de teste opcional
 

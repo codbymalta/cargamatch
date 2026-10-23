@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage",
     "prisma:format": "prisma format",
     "prisma:migrate": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:generate": "prisma generate",
     "seed": "tsx prisma/seed.ts"
   },
