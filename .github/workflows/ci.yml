@@ -45,6 +45,9 @@ jobs:
   backend:
     name: Backend quality
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: mysql://cargamatch:ci-password@127.0.0.1:3306/cargamatch
+      JWT_SECRET: cargamatch-ci-secret
 
     defaults:
       run:
