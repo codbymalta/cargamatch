@@ -234,6 +234,8 @@ O frontend possui testes unitários com Jest e Testing Library; seu comando `npm
 
 Para validar o MVP funcionalmente, siga [docs/GUIA_TESTES_MVP.md](docs/GUIA_TESTES_MVP.md). O guia inclui massa de teste, cenários por perfil, validações de autorização, responsividade e critérios de aprovação.
 
+Consulte também [docs/DEFINICAO_MVP.md](docs/DEFINICAO_MVP.md) para o escopo e os critérios de aceite aprovados, e [docs/GUIA_DEPLOY.md](docs/GUIA_DEPLOY.md) para a publicação acadêmica do monorepo.
+
 ## Segurança e boas práticas
 
 - Senhas são armazenadas com hash bcrypt.
