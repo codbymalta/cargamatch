@@ -174,9 +174,13 @@ describe("interest service", () => {
   });
 
   it("lists a driver's applications from newest to oldest", async () => {
-    prismaMock.interest.findMany.mockResolvedValue([{ id: 30 }]);
+    prismaMock.interest.findMany.mockResolvedValue([
+      { id: 30, freight: { id: 10, value: "2500.00" } },
+    ]);
 
-    await expect(listInterestsByDriver(20)).resolves.toEqual([{ id: 30 }]);
+    await expect(listInterestsByDriver(20)).resolves.toEqual([
+      { id: 30, freight: { id: 10, value: 2500 } },
+    ]);
     expect(prismaMock.interest.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { driverId: 20 }, orderBy: { createdAt: "desc" } }),
     );
@@ -217,9 +221,9 @@ describe("freight query service", () => {
   });
 
   it("queries only open freights with public dispatcher information", async () => {
-    prismaMock.freight.findMany.mockResolvedValue([{ id: 10 }]);
+    prismaMock.freight.findMany.mockResolvedValue([{ id: 10, value: "2500.00" }]);
 
-    await expect(listOpenFreights()).resolves.toEqual([{ id: 10 }]);
+    await expect(listOpenFreights()).resolves.toEqual([{ id: 10, value: 2500 }]);
     expect(prismaMock.freight.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { status: "ABERTO" } }),
     );

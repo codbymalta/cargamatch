@@ -9,6 +9,13 @@ const driverPublicSelect = {
   capacity: true,
 } as const;
 
+function serializeFreightValue<T extends { value: unknown }>(freight: T) {
+  return {
+    ...freight,
+    value: Number(freight.value),
+  };
+}
+
 export async function createInterest(data: CreateInterestInput, driverId: number) {
   const freightId = Number(data.freightId);
   const [freight, driver] = await Promise.all([
@@ -48,8 +55,8 @@ export async function listInterestsByFreight(freightId: number, dispatcherId: nu
   return { freight, interests };
 }
 
-export function listInterestsByDriver(driverId: number) {
-  return prisma.interest.findMany({
+export async function listInterestsByDriver(driverId: number) {
+  const interests = await prisma.interest.findMany({
     where: {
       driverId,
     },
@@ -69,4 +76,9 @@ export function listInterestsByDriver(driverId: number) {
       createdAt: "desc",
     },
   });
+
+  return interests.map((interest) => ({
+    ...interest,
+    freight: serializeFreightValue(interest.freight),
+  }));
 }

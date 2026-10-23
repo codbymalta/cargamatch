@@ -77,6 +77,30 @@ describe("freightService", () => {
     expect(prismaMock.freight.update).not.toHaveBeenCalled();
   });
 
+  it("reserves a driver only while a freight awaits confirmation", async () => {
+    prismaMock.freight.findUnique.mockResolvedValue(openFreight);
+    prismaMock.interest.findUnique.mockResolvedValue({ status: "PENDENTE" });
+    prismaMock.driver.findUnique.mockResolvedValue({ id: 30, capacity: 25_000 });
+    prismaMock.freight.findFirst.mockResolvedValue(null);
+    prismaMock.freight.update.mockReturnValue("updated-freight");
+    prismaMock.interest.update.mockReturnValue("updated-interest");
+    prismaMock.$transaction.mockResolvedValue([
+      { ...openFreight, driverId: 30, status: "SELECIONADO" },
+      { status: "ACEITO" },
+    ]);
+
+    await expect(selectDriver(10, { driverId: 30 }, 20)).resolves.toMatchObject({
+      driverId: 30,
+      status: "SELECIONADO",
+    });
+    expect(prismaMock.freight.findFirst).toHaveBeenCalledWith({
+      where: {
+        driverId: 30,
+        status: "SELECIONADO",
+      },
+    });
+  });
+
   it("confirms a freight only for the selected driver", async () => {
     prismaMock.freight.findUnique.mockResolvedValue({
       ...openFreight,

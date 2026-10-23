@@ -58,7 +58,7 @@ describe("freightController", () => {
         containerQuantity: 1,
         weight: 20_000,
         value: 2_500,
-        deadline: "2026-12-20",
+        deadline: "2099-12-20",
       },
     } as Request;
     const response = createResponse();

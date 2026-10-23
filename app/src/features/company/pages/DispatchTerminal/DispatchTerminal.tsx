@@ -30,6 +30,14 @@ const initialFormData: DispatchFormData = {
   deadline: "",
 };
 
+function getMinimumDeadline() {
+  const tomorrow = new Date();
+
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  return tomorrow.toISOString().slice(0, 10);
+}
+
 export default function DispatchTerminal() {
   useRequireAuth("despachante");
 
@@ -56,6 +64,7 @@ export default function DispatchTerminal() {
   ).length;
 
   const progress = Math.round((filledFields / values.length) * 100);
+  const minimumDeadline = getMinimumDeadline();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -279,6 +288,7 @@ export default function DispatchTerminal() {
                   type="number"
                   min="0.01"
                   step="0.01"
+                  inputMode="decimal"
                   placeholder="0,00"
                   value={formData.value}
                   onChange={(event) =>
@@ -296,6 +306,7 @@ export default function DispatchTerminal() {
                   id="deadline"
                   name="deadline"
                   type="date"
+                  min={minimumDeadline}
                   value={formData.deadline}
                   onChange={(event) =>
                     updateField("deadline", event.target.value)
