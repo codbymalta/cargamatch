@@ -195,7 +195,7 @@ Abra `http://localhost:3000`.
 | Públicas        | `/`, `/login`, `/register`                                                                             |
 | Motorista       | `/motorista/fretes`, `/motorista/trabalhos`                                                            |
 | Despachante     | `/despachante/fretes`, `/despachante/frota`                                                            |
-| Compatibilidade | `/freights`, `/jobs`, `/terminal` e `/FleetStatus` redirecionam para as rotas atuais quando aplicável. |
+| Compatibilidade | `/freights` e `/jobs` mantêm aliases das telas do motorista; `/terminal` redireciona para `/despachante/fretes` e `/FleetStatus` para `/despachante/frota`. |
 
 ## Qualidade e validação
 
@@ -205,15 +205,18 @@ Execute os comandos antes de abrir uma pull request:
 # frontend
 cd app
 npm test
+npm run test:coverage
 npm run lint
 npm run build
 
 # backend
 cd ../api
+npm test
+npm run test:coverage
 npm run build
 ```
 
-O frontend possui testes unitários com Jest e Testing Library. O backend é validado pela compilação TypeScript e pelo roteiro manual de homologação.
+O frontend possui testes unitários com Jest e Testing Library; seu comando `npm run test:coverage` exige no mínimo 80% global de linhas, instruções e funções. O backend possui testes de integração com Vitest e Supertest para saúde, sessão, logout, validação de requisições e autorização por perfil, com a mesma exigência de cobertura. O roteiro manual complementa a validação dos fluxos com banco de dados.
 
 Para validar o MVP funcionalmente, siga [docs/GUIA_TESTES_MVP.md](docs/GUIA_TESTES_MVP.md). O guia inclui massa de teste, cenários por perfil, validações de autorização, responsividade e critérios de aprovação.
 
@@ -221,7 +224,7 @@ Para validar o MVP funcionalmente, siga [docs/GUIA_TESTES_MVP.md](docs/GUIA_TEST
 
 - Senhas são armazenadas com hash bcrypt.
 - A sessão é enviada em cookie `HttpOnly`; nenhum token deve ser armazenado no `localStorage`, `sessionStorage` ou devolvido pelo JSON de login.
-- Em produção, use HTTPS, `NODE_ENV=production`, origens CORS restritas e um `JWT_SECRET` exclusivo e rotacionável.
+- Em produção, use HTTPS, `NODE_ENV=production`, `FRONTEND_URL` obrigatório e explícito, origens CORS restritas e um `JWT_SECRET` exclusivo e rotacionável.
 - `NEXT_PUBLIC_*` é exposto ao navegador. Nunca coloque senhas, tokens ou URLs privadas nessas variáveis.
 - Não versione `.env`, `node_modules`, `coverage`, `.next` ou `dist`.
 - Revise dependências periodicamente com `npm audit --omit=dev`; atualizações maiores devem ser testadas em branch própria.
