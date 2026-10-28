@@ -105,3 +105,33 @@ export const DateValue = styled(DetailValue)`
     color: ${({ theme }) => theme.colors.brand.primary};
     font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
 `;
+
+export const CardFooter = styled.footer`
+    display: flex;
+    justify-content: flex-end;
+    padding: ${({ theme }) => theme.spacing.m} ${({ theme }) => theme.spacing.l};
+    border-top: 1px solid ${({ theme }) => theme.colors.brand.secondary};
+`;
+
+export const RemoveButton = styled.button`
+    padding: ${({ theme }) => theme.spacing.s} ${({ theme }) => theme.spacing.m};
+    background: transparent;
+    border: 1px solid ${({ theme }) => theme.colors.status.error};
+    color: ${({ theme }) => theme.colors.status.error};
+    cursor: pointer;
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xs};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+    text-transform: uppercase;
+
+    &:hover:not(:disabled) {
+        background: ${({ theme }) => theme.colors.status.error};
+        color: ${({ theme }) => theme.colors.background.primary};
+    }
+
+    &:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+`;

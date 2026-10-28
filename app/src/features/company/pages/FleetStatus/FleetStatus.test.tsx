@@ -136,6 +136,19 @@ describe("FleetStatus", () => {
     });
 
     // Testa se o logout encerra a sessão no servidor antes de redirecionar ao login.
+    it("reloads fleet data when the dispatcher requests an update", async () => {
+        render(<FleetStatus />);
+
+        await screen.findByText(/carga geral/i);
+        mockListDispatcherFreights.mockClear();
+
+        fireEvent.click(screen.getByRole("button", { name: /^atualizar$/i }));
+
+        await waitFor(() => {
+            expect(mockListDispatcherFreights).toHaveBeenCalledTimes(1);
+        });
+    });
+
     it("ends the server session and redirects on logout", async () => {
         render(<FleetStatus />);
 

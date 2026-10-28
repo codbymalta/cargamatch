@@ -48,8 +48,23 @@ export function rejectFreight(freightId: number) {
     );
 }
 
+export function completeFreight(freightId: number) {
+    return apiClient<ApiMessageResponse>(
+        `/freights/${freightId}/complete`,
+        {
+            method: "PATCH",
+        },
+    );
+}
+
 export function listMyInterests() {
     return apiClient<ApiInterest[]>("/interests/my");
+}
+
+export function removeCancelledInterest(interestId: number) {
+    return apiClient<ApiMessageResponse>(`/interests/${interestId}`, {
+        method: "DELETE",
+    });
 }
 
 export function listDispatcherFreights() {

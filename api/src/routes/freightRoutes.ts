@@ -4,6 +4,7 @@ import {
     listFreights,
     selectDriver,
     confirmFreight,
+    completeFreight,
     rejectFreight,
     listMyFreights,
     listAssignedFreights,
@@ -34,6 +35,12 @@ router.patch(
     roleMiddleware("motorista"),
     rejectFreight,
 )
+router.patch(
+    "/:id/complete",
+    authMiddleware,
+    roleMiddleware("motorista"),
+    completeFreight,
+);
 router.get(
     "/my",
     authMiddleware,

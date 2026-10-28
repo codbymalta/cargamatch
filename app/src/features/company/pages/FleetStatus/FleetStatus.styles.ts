@@ -75,13 +75,16 @@ export const PageIntro = styled.div`
 `;
 
 export const NewDispatchWrapper = styled.div`
-  width: 200px;
+  display: flex;
+  width: 420px;
   flex: 0 0 auto;
+  gap: ${({ theme }) => theme.spacing.m};
 
   > button {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 1;
     min-height: 48px;
     gap: ${({ theme }) => theme.spacing.s};
 
@@ -92,6 +95,7 @@ export const NewDispatchWrapper = styled.div`
 
   @media (max-width: 900px) {
     width: 100%;
+    flex-direction: column;
   }
 `;
 

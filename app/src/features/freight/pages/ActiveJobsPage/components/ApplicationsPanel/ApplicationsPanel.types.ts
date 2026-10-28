@@ -1,7 +1,8 @@
 export type ApplicationStatus =
     | "PENDENTE"
     | "SELECIONADO"
-    | "RECUSADO";
+    | "RECUSADO"
+    | "CANCELADO";
 
 export interface ApplicationData {
     id: number;
@@ -18,4 +19,6 @@ export interface ApplicationData {
 export interface ApplicationsPanelProps {
     applications: ApplicationData[];
     isLoading?: boolean;
+    pendingRemovalId?: number | null;
+    onRemoveCancelled?: (applicationId: number) => void;
 }

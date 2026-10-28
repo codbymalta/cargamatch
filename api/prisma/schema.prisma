@@ -15,13 +15,15 @@ datasource db {
 enum FreightStatus {
   ABERTO
   SELECIONADO
-  FECHADO
+  EM_ANDAMENTO
+  FINALIZADO
 }
 
 enum InterestStatus {
   PENDENTE
   ACEITO
   RECUSADO
+  CANCELADO
 }
 
 model Driver {
@@ -35,6 +37,7 @@ model Driver {
   plate     String @unique
   renavam   String @unique
   capacity  Int
+  pendingSelection Boolean @default(false)
 
   interests Interest[]
 

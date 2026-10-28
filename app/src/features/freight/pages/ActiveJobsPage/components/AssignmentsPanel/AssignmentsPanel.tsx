@@ -44,8 +44,8 @@ const statusConfig: Record<
         label: "Aguardando confirmação",
         variant: "warning",
     },
-    FECHADO: {
-        label: "Trabalho confirmado",
+    EM_ANDAMENTO: {
+        label: "Em andamento",
         variant: "success",
     },
 };
@@ -56,6 +56,7 @@ export function AssignmentsPanel({
     pendingAssignmentId = null,
     onAccept,
     onReject,
+    onComplete,
 }: AssignmentsPanelProps) {
     if (isLoading) {
         return <LoadingState message="CARREGANDO ATRIBUIÇÕES..." />;
@@ -78,6 +79,7 @@ export function AssignmentsPanel({
                 const isPending = pendingAssignmentId === assignment.id;
                 const isAwaitingConfirmation =
                     assignment.status === "SELECIONADO";
+                const isInProgress = assignment.status === "EM_ANDAMENTO";
 
                 return (
                     <AssignmentCard key={assignment.id}>
@@ -149,6 +151,24 @@ export function AssignmentsPanel({
                                     >
                                         ⊠ Recusar
                                     </RejectButton>
+                                </ActionButtons>
+                            </ActionFooter>
+                        )}
+
+                        {isInProgress && (
+                            <ActionFooter>
+                                <ActionNotice>
+                                    Entrega em andamento: finalize ao concluir.
+                                </ActionNotice>
+
+                                <ActionButtons>
+                                    <AcceptButton
+                                        type="button"
+                                        disabled={isPending}
+                                        onClick={() => void onComplete?.(assignment.id)}
+                                    >
+                                        Finalizar entrega
+                                    </AcceptButton>
                                 </ActionButtons>
                             </ActionFooter>
                         )}
