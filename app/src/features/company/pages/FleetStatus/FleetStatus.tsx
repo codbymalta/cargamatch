@@ -102,6 +102,10 @@ export default function FleetStatus() {
         return () => window.clearTimeout(timeoutId);
     }, []);
 
+    function handleRefresh() {
+        void loadDispatches();
+    }
+
     async function handleAssignDriver(freightId: number, driverId: number) {
         try {
             setAssigningCandidateId(driverId);
@@ -163,6 +167,17 @@ export default function FleetStatus() {
                     </S.PageIntro>
 
                     <S.NewDispatchWrapper>
+                        <Button
+                            type="button"
+                            disabled={isLoading}
+                            onClick={handleRefresh}
+                        >
+                            <span className="material-icons" aria-hidden="true">
+                                refresh
+                            </span>
+                            {isLoading ? "ATUALIZANDO..." : "ATUALIZAR"}
+                        </Button>
+
                         <Button
                             type="button"
                             onClick={() => router.push("/despachante/fretes")}

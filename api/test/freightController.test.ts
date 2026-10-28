@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AppError } from "../src/errors/AppError.js";
 
 const freightServiceMock = vi.hoisted(() => ({
+  completeFreight: vi.fn(),
   confirmFreight: vi.fn(),
   createFreight: vi.fn(),
   listFreightByDriver: vi.fn(),
@@ -16,6 +17,7 @@ vi.mock("../src/services/freightService.js", () => freightServiceMock);
 
 import {
   confirmFreight,
+  completeFreight,
   createFreight,
   listAssignedFreights,
   listFreights,
@@ -169,7 +171,7 @@ describe("freightController", () => {
       params: { id: "10" },
     } as unknown as Request<{ id: string }>;
     const response = createResponse();
-    freightServiceMock.confirmFreight.mockResolvedValue({ id: 10, status: "FECHADO" });
+    freightServiceMock.confirmFreight.mockResolvedValue({ id: 10, status: "EM_ANDAMENTO" });
 
     await confirmFreight(request, response);
 
@@ -186,6 +188,22 @@ describe("freightController", () => {
 
     expect(response.status).toHaveBeenCalledWith(401);
     expect(freightServiceMock.confirmFreight).not.toHaveBeenCalled();
+  });
+
+  it("finalizes an in-progress freight for its driver", async () => {
+    const request = {
+      ...driverRequest,
+      params: { id: "10" },
+    } as unknown as Request<{ id: string }>;
+    const response = createResponse();
+    freightServiceMock.completeFreight.mockResolvedValue({ id: 10, status: "FINALIZADO" });
+
+    await completeFreight(request, response);
+
+    expect(freightServiceMock.completeFreight).toHaveBeenCalledWith(10, 30);
+    expect(response.json).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Entrega finalizada com sucesso" }),
+    );
   });
 
   it("reopens a rejected freight for its driver", async () => {

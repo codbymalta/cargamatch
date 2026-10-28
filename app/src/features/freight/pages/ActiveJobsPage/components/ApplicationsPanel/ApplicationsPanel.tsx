@@ -10,6 +10,7 @@ import type {
 import {
     ApplicationCard,
     CardHeader,
+    CardFooter,
     DateValue,
     DetailGroup,
     DetailLabel,
@@ -20,6 +21,7 @@ import {
     DispatcherName,
     PanelContainer,
     PriceValue,
+    RemoveButton,
 } from "./ApplicationsPanel.styles";
 
 const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -46,11 +48,17 @@ const statusConfig: Record<
         label: "RECUSADO",
         variant: "danger",
     },
+    CANCELADO: {
+        label: "CANCELADO",
+        variant: "danger",
+    },
 };
 
 export function ApplicationsPanel({
     applications,
     isLoading = false,
+    pendingRemovalId = null,
+    onRemoveCancelled,
 }: ApplicationsPanelProps) {
     if (isLoading) {
         return (
@@ -79,6 +87,7 @@ export function ApplicationsPanel({
         <PanelContainer>
             {applications.map((application) => {
                 const status = statusConfig[application.status];
+                const isPendingRemoval = pendingRemovalId === application.id;
 
                 return (
                     <ApplicationCard key={application.id}>
@@ -135,6 +144,20 @@ export function ApplicationsPanel({
                                 </DateValue>
                             </DetailGroup>
                         </DetailsGrid>
+
+                        {application.status === "CANCELADO" && onRemoveCancelled && (
+                            <CardFooter>
+                                <RemoveButton
+                                    type="button"
+                                    disabled={isPendingRemoval}
+                                    onClick={() => onRemoveCancelled(application.id)}
+                                >
+                                    {isPendingRemoval
+                                        ? "Removendo..."
+                                        : "Remover do histórico"}
+                                </RemoveButton>
+                            </CardFooter>
+                        )}
                     </ApplicationCard>
                 );
             })}

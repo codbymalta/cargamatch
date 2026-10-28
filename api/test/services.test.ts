@@ -2,9 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const prismaMock = vi.hoisted(() => ({
   dispatcher: { create: vi.fn(), findUnique: vi.fn() },
-  driver: { create: vi.fn(), findUnique: vi.fn() },
+  driver: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
   freight: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
-  interest: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
+  interest: { create: vi.fn(), deleteMany: vi.fn(), findMany: vi.fn(), findUnique: vi.fn() },
+  $transaction: vi.fn(),
 }));
 
 const bcryptMock = vi.hoisted(() => ({
@@ -31,11 +32,13 @@ import {
   createInterest,
   listInterestsByDriver,
   listInterestsByFreight,
+  removeCancelledInterest,
 } from "../src/services/interestService.js";
 
 describe("registration and authentication services", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    prismaMock.$transaction.mockImplementation(async (callback) => callback(prismaMock));
   });
 
   it("hashes the driver password before saving the profile", async () => {
@@ -117,11 +120,13 @@ describe("registration and authentication services", () => {
 describe("interest service", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    prismaMock.$transaction.mockImplementation(async (callback) => callback(prismaMock));
   });
 
   it("creates interest only for an open freight and an existing driver", async () => {
     prismaMock.freight.findUnique.mockResolvedValue({ id: 10, status: "ABERTO" });
-    prismaMock.driver.findUnique.mockResolvedValue({ id: 20 });
+    prismaMock.driver.findUnique.mockResolvedValue({ id: 20, pendingSelection: false });
+    prismaMock.driver.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.interest.findUnique.mockResolvedValue(null);
     prismaMock.interest.create.mockResolvedValue({ id: 30, freightId: 10, driverId: 20 });
 
@@ -135,7 +140,8 @@ describe("interest service", () => {
 
   it("rejects duplicate interest from the same driver", async () => {
     prismaMock.freight.findUnique.mockResolvedValue({ id: 10, status: "ABERTO" });
-    prismaMock.driver.findUnique.mockResolvedValue({ id: 20 });
+    prismaMock.driver.findUnique.mockResolvedValue({ id: 20, pendingSelection: false });
+    prismaMock.driver.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.interest.findUnique.mockResolvedValue({ id: 30 });
 
     await expect(createInterest({ freightId: 10 }, 20)).rejects.toThrow(
@@ -145,12 +151,24 @@ describe("interest service", () => {
   });
 
   it("rejects interest for a freight that is no longer open", async () => {
-    prismaMock.freight.findUnique.mockResolvedValue({ id: 10, status: "FECHADO" });
-    prismaMock.driver.findUnique.mockResolvedValue({ id: 20 });
+    prismaMock.freight.findUnique.mockResolvedValue({ id: 10, status: "EM_ANDAMENTO" });
+    prismaMock.driver.findUnique.mockResolvedValue({ id: 20, pendingSelection: false });
+    prismaMock.driver.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(createInterest({ freightId: 10 }, 20)).rejects.toThrow(
       "Só é possível demonstrar interesse em fretes abertos",
     );
+  });
+
+  it("rejects interest while the driver is reserved by another freight", async () => {
+    prismaMock.freight.findUnique.mockResolvedValue({ id: 10, status: "ABERTO" });
+    prismaMock.driver.findUnique.mockResolvedValue({ id: 20, pendingSelection: true });
+    prismaMock.driver.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(createInterest({ freightId: 10 }, 20)).rejects.toThrow(
+      "Você possui um frete em andamento e não pode se candidatar agora",
+    );
+    expect(prismaMock.interest.create).not.toHaveBeenCalled();
   });
 
   it("returns freight candidates only to its dispatcher", async () => {
@@ -183,6 +201,23 @@ describe("interest service", () => {
     ]);
     expect(prismaMock.interest.findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { driverId: 20 }, orderBy: { createdAt: "desc" } }),
+    );
+  });
+
+  it("removes only the driver's cancelled application", async () => {
+    prismaMock.interest.deleteMany.mockResolvedValue({ count: 1 });
+
+    await expect(removeCancelledInterest(30, 20)).resolves.toBeUndefined();
+    expect(prismaMock.interest.deleteMany).toHaveBeenCalledWith({
+      where: { id: 30, driverId: 20, status: "CANCELADO" },
+    });
+  });
+
+  it("does not remove an application that is not cancelled or does not belong to the driver", async () => {
+    prismaMock.interest.deleteMany.mockResolvedValue({ count: 0 });
+
+    await expect(removeCancelledInterest(30, 20)).rejects.toThrow(
+      "Candidatura cancelada não encontrada",
     );
   });
 });
@@ -240,7 +275,7 @@ describe("freight query service", () => {
     );
     expect(prismaMock.freight.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { driverId: 30, status: { in: ["SELECIONADO", "FECHADO"] } },
+        where: { driverId: 30, status: { in: ["SELECIONADO", "EM_ANDAMENTO"] } },
       }),
     );
   });

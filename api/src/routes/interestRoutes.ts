@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { createInterest, listInterestsByFreight, listMyInterests } from "../controllers/interestController.js";
+import {
+    createInterest,
+    listInterestsByFreight,
+    listMyInterests,
+    removeCancelledInterest,
+} from "../controllers/interestController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
 
@@ -15,6 +20,12 @@ router.get(
     authMiddleware,
     roleMiddleware("motorista"),
     listMyInterests,
+);
+router.delete(
+    "/:id",
+    authMiddleware,
+    roleMiddleware("motorista"),
+    removeCancelledInterest,
 );
 router.get("/freight/:id",
     authMiddleware,

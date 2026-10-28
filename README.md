@@ -14,6 +14,7 @@ O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** 
 - Solicitar atribuição para um frete.
 - Acompanhar trabalhos atribuídos.
 - Confirmar ou recusar uma atribuição.
+- Finalizar uma entrega em andamento para voltar a ficar disponível.
 
 ### Despachante
 

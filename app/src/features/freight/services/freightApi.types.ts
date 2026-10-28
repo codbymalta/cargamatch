@@ -1,10 +1,11 @@
 export type ApiFreightStatus =
     | "ABERTO"
     | "SELECIONADO"
-    | "FECHADO";
+    | "EM_ANDAMENTO"
+    | "FINALIZADO";
 
 export type ApiAssignedFreight = Omit<ApiFreight, "status"> & {
-    status: Extract<ApiFreightStatus, "SELECIONADO" | "FECHADO">;
+    status: Extract<ApiFreightStatus, "SELECIONADO" | "EM_ANDAMENTO">;
 };
 
 export interface ApiDispatcher {
@@ -44,7 +45,8 @@ export interface ApiMessageResponse {
 export type ApiInterestStatus =
     | "PENDENTE"
     | "ACEITO"
-    | "RECUSADO";
+    | "RECUSADO"
+    | "CANCELADO";
 
 export interface ApiInterest {
     id: number;

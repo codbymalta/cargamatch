@@ -9,6 +9,7 @@ const interestServiceMock = vi.hoisted(() => ({
   createInterest: vi.fn(),
   listInterestsByDriver: vi.fn(),
   listInterestsByFreight: vi.fn(),
+  removeCancelledInterest: vi.fn(),
 }));
 
 vi.mock("../src/services/authService.js", () => authServiceMock);
@@ -23,6 +24,7 @@ import {
   createInterest,
   listInterestsByFreight,
   listMyInterests,
+  removeCancelledInterest,
 } from "../src/controllers/interestController.js";
 
 function createResponse() {
@@ -270,5 +272,20 @@ describe("interest controllers", () => {
     await listMyInterests({ user: { id: 30 } } as Request, response);
 
     expect(response.status).toHaveBeenCalledWith(500);
+  });
+
+  it("removes a cancelled application owned by the authenticated driver", async () => {
+    const response = createResponse();
+    interestServiceMock.removeCancelledInterest.mockResolvedValue(undefined);
+
+    await removeCancelledInterest(
+      { user: { id: 30 }, params: { id: "10" } } as unknown as Request<{ id: string }>,
+      response,
+    );
+
+    expect(interestServiceMock.removeCancelledInterest).toHaveBeenCalledWith(10, 30);
+    expect(response.json).toHaveBeenCalledWith({
+      message: "Candidatura removida do histórico",
+    });
   });
 });

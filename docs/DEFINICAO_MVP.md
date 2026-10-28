@@ -61,19 +61,21 @@ Validar um fluxo digital básico entre despachantes e motoristas: publicar um fr
 | --- | --- | --- |
 | Frete | `ABERTO` | Disponível para candidaturas ou para nova seleção após uma recusa. |
 | Frete | `SELECIONADO` | Um motorista foi escolhido e ainda deve responder. |
-| Frete | `FECHADO` | O motorista confirmou a atribuição; não significa entrega concluída. |
+| Frete | `EM_ANDAMENTO` | O motorista confirmou a atribuição e está executando a entrega. |
+| Frete | `FINALIZADO` | O motorista informou a conclusão da entrega e voltou a ficar disponível. |
 | Candidatura | `PENDENTE` | Interesse registrado e ainda elegível à seleção. |
 | Candidatura | `ACEITO` | Candidato selecionado pelo despachante. |
 | Candidatura | `RECUSADO` | Atribuição recusada pelo motorista; o registro permanece para acompanhamento. |
+| Candidatura | `CANCELADO` | Candidatura removida automaticamente após o motorista confirmar outro frete. |
 
 Transições suportadas:
 
 ```text
-ABERTO -> SELECIONADO -> FECHADO  (motorista confirma)
+ABERTO -> SELECIONADO -> EM_ANDAMENTO -> FINALIZADO  (motorista confirma e conclui)
 ABERTO -> SELECIONADO -> ABERTO   (motorista recusa)
 ```
 
-Enquanto houver um frete `SELECIONADO`, o motorista não pode ser selecionado para outro. Um frete `FECHADO` não bloqueia nova atribuição: como a finalização operacional não existe neste MVP, essa regra evita bloquear o motorista indefinidamente.
+Enquanto houver um frete `SELECIONADO` ou `EM_ANDAMENTO`, o motorista não pode se candidatar ou ser selecionado para outro. A confirmação cancela suas demais candidaturas `PENDENTE`; a recusa preserva essas candidaturas. Somente `FINALIZADO` libera o motorista novamente.
 
 ## 4. Critérios de aceite
 
@@ -85,15 +87,16 @@ Enquanto houver um frete `SELECIONADO`, o motorista não pode ser selecionado pa
 | MVP-AC-04 | Consulta | Motorista vê fretes `ABERTO` e filtros não alteram dados persistidos. |
 | MVP-AC-05 | Interesse | Motorista cria uma candidatura por frete e seu estado persiste após recarga. |
 | MVP-AC-06 | Privacidade | Apenas o proprietário do frete vê candidatos; dados sensíveis não são retornados nesse fluxo. |
-| MVP-AC-07 | Seleção | Despachante seleciona candidato `PENDENTE` de frete próprio e aberto. A capacidade em kg deve suportar o peso em kg; motorista com frete `SELECIONADO` é recusado. |
-| MVP-AC-08 | Confirmação | Somente o motorista selecionado confirma. Frete passa para `FECHADO` e a candidatura permanece `ACEITO`. |
+| MVP-AC-07 | Seleção | Despachante seleciona candidato `PENDENTE` de frete próprio e aberto. A capacidade em kg deve suportar o peso em kg; motorista com frete `SELECIONADO` ou `EM_ANDAMENTO` é recusado. |
+| MVP-AC-08 | Confirmação | Somente o motorista selecionado confirma. Frete passa para `EM_ANDAMENTO`, a candidatura permanece `ACEITO` e as demais candidaturas pendentes do motorista são `CANCELADO`. |
 | MVP-AC-09 | Recusa | Somente o motorista selecionado recusa. Frete reabre, candidatura vira `RECUSADO` e outro pendente pode ser selecionado. |
-| MVP-AC-10 | Feedback e segurança | Ações mostram feedback compreensível; erros inesperados não expõem detalhes internos, senhas ou tokens. |
-| MVP-AC-11 | Uso básico | Formulários possuem rótulos, foco visível e operação por teclado. Validar em 360 px e 1280 px. |
+| MVP-AC-10 | Finalização | Somente o motorista responsável finaliza um frete `EM_ANDAMENTO`. O frete passa para `FINALIZADO` e o motorista volta a ficar disponível. |
+| MVP-AC-11 | Feedback e segurança | Ações mostram feedback compreensível; erros inesperados não expõem detalhes internos, senhas ou tokens. |
+| MVP-AC-12 | Uso básico | Formulários possuem rótulos, foco visível e operação por teclado. Validar em 360 px e 1280 px. |
 
 ## 5. Fora do escopo
 
-- Finalizar, cancelar ou aprovar a conclusão de uma entrega.
+- Aprovação da finalização pelo despachante ou cancelamento de entrega após confirmação.
 - Expiração automática, prazo de confirmação ou reabertura por temporizador.
 - Edição ou exclusão de frete publicado.
 - Avaliações, nota média, histórico ou total de entregas concluídas.

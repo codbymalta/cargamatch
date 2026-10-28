@@ -47,7 +47,7 @@ O MVP organiza a publicação e a seleção inicial. Não acompanha a execução
 - A seleção é manual. Não há recomendação automática nem compatibilidade por tipo de contêiner.
 - A capacidade é escolhida em toneladas na interface e armazenada, enviada e comparada em quilogramas pela API. A regra é `capacidadeEmKg >= pesoEmKg`.
 - Na consulta de candidatos, o despachante vê somente nome, cidade, tipo de caminhão e capacidade. CNH, RENAVAM, senha e placa não fazem parte desses dados exibidos. Avaliações e histórico ou total de entregas ficam fora do MVP.
-- O despachante pode selecionar candidato com interesse `PENDENTE` para um frete próprio `ABERTO`, desde que a capacidade seja suficiente e o motorista não tenha outro frete `SELECIONADO`.
+- O despachante pode selecionar candidato com interesse `PENDENTE` para um frete próprio `ABERTO`, desde que a capacidade seja suficiente e o motorista não tenha outro frete `SELECIONADO` ou `EM_ANDAMENTO`.
 
 ### 3.4 Estados e atribuição
 
@@ -55,12 +55,14 @@ O MVP organiza a publicação e a seleção inicial. Não acompanha a execução
 | ----------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
 | Frete       | `ABERTO`      | Publicado e disponível para candidaturas ou nova seleção após recusa                                            |
 | Frete       | `SELECIONADO` | Motorista escolhido; aguarda confirmação ou recusa                                                              |
-| Frete       | `FECHADO`     | Atribuição confirmada pelo motorista; não significa entrega concluída                                           |
+| Frete       | `EM_ANDAMENTO` | Atribuição confirmada pelo motorista; entrega em execução                                                       |
+| Frete       | `FINALIZADO`   | Entrega concluída pelo motorista; motorista volta a ficar disponível                                            |
 | Candidatura | `PENDENTE`    | Interesse registrado                                                                                            |
 | Candidatura | `ACEITO`      | Candidato selecionado pelo despachante; no fluxo atual, aguarda resposta do motorista ou registra a confirmação |
 | Candidatura | `RECUSADO`    | Atribuição recusada; a recusa é definitiva para aquele frete                                                    |
+| Candidatura | `CANCELADO`   | Candidatura removida automaticamente porque o motorista confirmou outro frete                                  |
 
-Transições do frete: `ABERTO → SELECIONADO → FECHADO` após confirmação, ou `ABERTO → SELECIONADO → ABERTO` após recusa. Somente `SELECIONADO` bloqueia nova atribuição ao motorista. `FECHADO` não bloqueia, pois o MVP não tem etapa de conclusão da entrega nem controle de disponibilidade operacional.
+Transições do frete: `ABERTO → SELECIONADO → EM_ANDAMENTO → FINALIZADO` após confirmação e conclusão, ou `ABERTO → SELECIONADO → ABERTO` após recusa. `SELECIONADO` e `EM_ANDAMENTO` bloqueiam nova candidatura ou atribuição ao motorista. A confirmação cancela as demais candidaturas pendentes; a recusa mantém essas candidaturas.
 
 ## 4. Critérios de aceite
 
@@ -72,9 +74,10 @@ Transições do frete: `ABERTO → SELECIONADO → FECHADO` após confirmação,
 | MVP-AC-04 | Consulta                   | Motorista autenticado consulta fretes `ABERTO`; filtros de origem e destino restringem os resultados.                                                                                                                          |
 | MVP-AC-05 | Interesse                  | Motorista candidata-se uma vez a um frete aberto; candidatura e estado persistem após recarregar. Uma recusa impede nova candidatura ao mesmo frete.                                                                           |
 | MVP-AC-06 | Privacidade dos candidatos | Despachante consulta apenas candidatos dos próprios fretes; outro despachante ou papel não autorizado não acessa esses dados. A lista exibe nome, cidade, tipo de caminhão e capacidade, sem CNH, RENAVAM, senha ou placa.     |
-| MVP-AC-07 | Seleção e unidades         | Despachante seleciona candidato `PENDENTE` para frete próprio `ABERTO`. Capacidade e peso são comparados em quilogramas (`capacidadeEmKg >= pesoEmKg`). Capacidade insuficiente ou outro frete `SELECIONADO` impede a seleção. |
-| MVP-AC-08 | Confirmação                | Somente o motorista selecionado confirma. O frete passa a `FECHADO` e a candidatura permanece `ACEITO`, com estado persistido.                                                                                                 |
+| MVP-AC-07 | Seleção e unidades         | Despachante seleciona candidato `PENDENTE` para frete próprio `ABERTO`. Capacidade e peso são comparados em quilogramas (`capacidadeEmKg >= pesoEmKg`). Capacidade insuficiente ou outro frete `SELECIONADO`/`EM_ANDAMENTO` impede a seleção. |
+| MVP-AC-08 | Confirmação                | Somente o motorista selecionado confirma. O frete passa a `EM_ANDAMENTO`, a candidatura permanece `ACEITO` e as demais candidaturas pendentes são canceladas. |
 | MVP-AC-09 | Recusa                     | Somente o motorista selecionado recusa. O frete volta a `ABERTO`, a candidatura passa a `RECUSADO` e outro candidato pendente pode ser selecionado.                                                                            |
+| MVP-AC-10 | Finalização                | Somente o motorista responsável finaliza um frete `EM_ANDAMENTO`. O frete passa a `FINALIZADO` e o motorista volta a ficar disponível. |
 | MVP-AC-10 | Feedback                   | Sucesso, validação, sessão inválida e falha de serviço apresentam retorno compreensível, sem expor detalhes internos, credenciais ou tokens.                                                                                   |
 | MVP-AC-11 | Uso básico                 | Cadastro, login, publicação, candidatura e seleção têm rótulos associados, controles operáveis por teclado e foco visível. Conferir em viewports de 360 px, 768 px e 1440 px, conforme o guia de testes.                       |
 
@@ -97,7 +100,7 @@ O MVP está pronto quando os critérios de aceite forem verificados na branch in
 
 Os requisitos iniciais são mais amplos que este MVP. Cadastro, autenticação, publicação, consulta, candidaturas, seleção e confirmação compõem o fluxo aprovado. “Histórico” significa acompanhar candidaturas e atribuições, não consultar entregas concluídas.
 
-Requisitos e diagramas que incluam finalização, expiração, avaliação, total de entregas ou liberação operacional devem ser removidos do recorte do MVP ou identificados como evolução futura. O fluxo aprovado termina em `FECHADO`, que significa atribuição confirmada. Requisitos de resposta inferior a dois segundos e disponibilidade 24/7 não são compromissos do MVP.
+Requisitos e diagramas que incluam aprovação da finalização, expiração, avaliação, total de entregas ou recursos operacionais adicionais devem ser removidos do recorte do MVP ou identificados como evolução futura. O fluxo aprovado termina em `FINALIZADO`. Requisitos de resposta inferior a dois segundos e disponibilidade 24/7 não são compromissos do MVP.
 
 ## 8. Aderência observada no código
 
@@ -108,7 +111,7 @@ Esta seção registra uma leitura estática da branch atual. Ela não afirma que
 - As validações da API cobrem formato e unicidade da CNH, data real futura e limite de casas decimais. A interface inicia o prazo a partir do dia seguinte.
 - O cadastro de capacidade apresenta toneladas, os valores são tratados como quilogramas e a seleção compara capacidade e peso nessa unidade.
 - A consulta de candidatos usa uma projeção com os quatro dados aprovados. A rota de fretes próprios pode incluir a placa do motorista já atribuído; confirmar com a equipe se essa resposta também deve ocultá-la.
-- A regra de bloqueio considera fretes `SELECIONADO`, não `FECHADO`. A consulta de disponibilidade é feita antes da transação de seleção; requisições concorrentes não têm exclusão mútua explicitamente garantida no código observado.
+- A regra de bloqueio considera fretes `SELECIONADO` e `EM_ANDAMENTO`. A seleção usa atualizações condicionais dentro de transação para impedir que requisições concorrentes reservem o mesmo motorista ou frete.
 - Falhas inesperadas de frete/candidatura não expõem detalhes internos. O login devolve erro genérico com status 401 para qualquer falha, inclusive uma possível falha interna, que pode parecer credencial inválida.
 - Existem testes automatizados, mas os testes de API usam Prisma mockado e o CI não inicia MySQL. A homologação em base descartável prevista na definição de pronto continua necessária. O roteiro manual de cadastro deve incluir explicitamente a tentativa de CNH duplicada.
 

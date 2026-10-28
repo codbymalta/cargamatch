@@ -75,100 +75,127 @@ export async function selectDriver(
   data: SelectDriverInput,
   dispatcherId: number,
 ) {
-  const freight = await prisma.freight.findUnique({
-    where: {
-      id: freightId,
-    },
-  });
-
-  if (!freight) {
-    throw new AppError("Frete não encontrado", 404);
-  }
-
-  if (freight.dispatcherId !== dispatcherId) {
-    throw new AppError(
-      "Você não tem permissão para selecionar motorista neste frete",
-      403,
-    );
-  }
-
-  if (freight.status !== "ABERTO") {
-    throw new AppError(
-      "Apenas fretes abertos podem receber seleção de motorista",
-      409,
-    );
-  }
-  const interest = await prisma.interest.findUnique({
-    where: {
-      freightId_driverId: {
-        freightId,
-        driverId: data.driverId,
-      },
-    },
-  });
-
-  if (!interest) {
-    throw new AppError("Este motorista não demonstrou interesse no frete", 404);
-  }
-
-  if (interest.status !== "PENDENTE") {
-    throw new AppError("Este interesse não está disponível para seleção", 409);
-  }
-  const driver = await prisma.driver.findUnique({
-    where: {
-      id: data.driverId,
-    },
-  });
-
-  if (!driver) {
-    throw new AppError("Motorista não encontrado", 404);
-  }
-
-  if (driver.capacity < freight.weight) {
-    throw new AppError(
-      "A capacidade do caminhão é insuficiente para o peso deste frete",
-      422,
-    );
-  }
-
-  const activeFreight = await prisma.freight.findFirst({
-    where: {
-      driverId: data.driverId,
-      status: "SELECIONADO",
-    },
-  });
-
-  if (activeFreight) {
-    throw new AppError(
-      "Este motorista já possui um frete aguardando confirmação",
-      409,
-    );
-  }
-
-  const [updatedFreight] = await prisma.$transaction([
-    prisma.freight.update({
+  return prisma.$transaction(async (tx) => {
+    const freight = await tx.freight.findUnique({
       where: {
         id: freightId,
       },
-      data: {
-        driverId: data.driverId,
-        status: "SELECIONADO",
-      },
-    }),
-    prisma.interest.update({
+    });
+
+    if (!freight) {
+      throw new AppError("Frete não encontrado", 404);
+    }
+
+    if (freight.dispatcherId !== dispatcherId) {
+      throw new AppError(
+        "Você não tem permissão para selecionar motorista neste frete",
+        403,
+      );
+    }
+
+    if (freight.status !== "ABERTO") {
+      throw new AppError(
+        "Apenas fretes abertos podem receber seleção de motorista",
+        409,
+      );
+    }
+    const interest = await tx.interest.findUnique({
       where: {
         freightId_driverId: {
           freightId,
           driverId: data.driverId,
         },
       },
+    });
+
+    if (!interest) {
+      throw new AppError("Este motorista não demonstrou interesse no frete", 404);
+    }
+
+    if (interest.status !== "PENDENTE") {
+      throw new AppError("Este interesse não está disponível para seleção", 409);
+    }
+    const driver = await tx.driver.findUnique({
+      where: {
+        id: data.driverId,
+      },
+    });
+
+    if (!driver) {
+      throw new AppError("Motorista não encontrado", 404);
+    }
+
+    if (driver.capacity < freight.weight) {
+      throw new AppError(
+        "A capacidade do caminhão é insuficiente para o peso deste frete",
+        422,
+      );
+    }
+
+    const driverLock = await tx.driver.updateMany({
+      where: {
+        id: data.driverId,
+        pendingSelection: false,
+      },
+      data: {
+        pendingSelection: true,
+      },
+    });
+
+    if (driverLock.count !== 1) {
+      throw new AppError(
+        "Este motorista já possui um frete em andamento",
+        409,
+      );
+    }
+
+    const freightLock = await tx.freight.updateMany({
+      where: {
+        id: freightId,
+        dispatcherId,
+        status: "ABERTO",
+      },
+      data: {
+        driverId: data.driverId,
+        status: "SELECIONADO",
+      },
+    });
+
+    if (freightLock.count !== 1) {
+      throw new AppError(
+        "Este frete não está mais disponível para seleção",
+        409,
+      );
+    }
+
+    const interestLock = await tx.interest.updateMany({
+      where: {
+        freightId,
+        driverId: data.driverId,
+        status: "PENDENTE",
+      },
       data: {
         status: "ACEITO",
       },
-    }),
-  ]);
+    });
 
-  return serializeFreightValue(updatedFreight);
+    if (interestLock.count !== 1) {
+      throw new AppError(
+        "Este interesse não está disponível para seleção",
+        409,
+      );
+    }
+
+    const updatedFreight = await tx.freight.findUnique({
+      where: { id: freightId },
+    });
+
+    if (!updatedFreight) {
+      throw new AppError("Frete não encontrado", 404);
+    }
+
+    return serializeFreightValue(updatedFreight);
+  });
 }
 
 export async function confirmFreight(
@@ -199,14 +226,26 @@ export async function confirmFreight(
     );
   }
 
-  const updatedFreight = await prisma.freight.update({
-    where: {
-      id: freightId,
-    },
-    data: {
-      status: "FECHADO",
-    },
-  });
+  const [updatedFreight] = await prisma.$transaction([
+    prisma.freight.update({
+      where: {
+        id: freightId,
+      },
+      data: {
+        status: "EM_ANDAMENTO",
+      },
+    }),
+    prisma.interest.updateMany({
+      where: {
+        driverId,
+        freightId: { not: freightId },
+        status: "PENDENTE",
+      },
+      data: {
+        status: "CANCELADO",
+      },
+    }),
+  ]);
 
   return serializeFreightValue(updatedFreight);
 }
@@ -261,6 +300,47 @@ export async function rejectFreight(
         status: "RECUSADO",
       },
     }),
+    prisma.driver.update({
+      where: { id: driverId },
+      data: { pendingSelection: false },
+    }),
+  ]);
+
+  return serializeFreightValue(updatedFreight);
+}
+
+export async function completeFreight(
+  freightId: number,
+  driverId: number,
+) {
+  const freight = await prisma.freight.findUnique({
+    where: { id: freightId },
+  });
+
+  if (!freight) {
+    throw new AppError("Frete não encontrado", 404);
+  }
+
+  if (freight.status !== "EM_ANDAMENTO") {
+    throw new AppError(
+      "Apenas fretes em andamento podem ser finalizados",
+      409,
+    );
+  }
+
+  if (freight.driverId !== driverId) {
+    throw new AppError("Você não foi selecionado para este frete", 403);
+  }
+
+  const [updatedFreight] = await prisma.$transaction([
+    prisma.freight.update({
+      where: { id: freightId },
+      data: { status: "FINALIZADO" },
+    }),
+    prisma.driver.update({
+      where: { id: driverId },
+      data: { pendingSelection: false },
+    }),
   ]);
 
   return serializeFreightValue(updatedFreight);
@@ -271,7 +351,7 @@ export async function listFreightByDriver(driverId: number) {
     where: {
       driverId,
       status: {
-        in: ["SELECIONADO", "FECHADO"],
+        in: ["SELECIONADO", "EM_ANDAMENTO"],
       },
     },
     include: {
