@@ -11,7 +11,7 @@ Fluxos críticos:
 - cadastro e autenticação;
 - publicação de frete;
 - candidatura do motorista;
-- seleção, confirmação ou recusa da atribuição;
+- seleção, confirmação, recusa ou finalização da atribuição;
 - consulta da frota pelo despachante;
 - encerramento de sessão e bloqueio de rotas protegidas.
 
@@ -87,9 +87,11 @@ Fluxos críticos:
 | MOT-02 | Solicite atribuição em um frete aberto. | Toast confirma a solicitação; a ação não permite candidatura duplicada. | Crítica |
 | MOT-03 | Atualize a lista após solicitar interesse. | O frete permanece identificado como solicitado e não reaparece como nova candidatura disponível. | Alta |
 | MOT-04 | Abra `/motorista/trabalhos` após o despachante selecionar o motorista. | A atribuição aparece com dados de carga, rota, prazo, remuneração e estado pendente. | Crítica |
-| MOT-05 | Confirme uma atribuição. | Toast de sucesso; frete fica fechado/confirmado e deixa de oferecer ações pendentes. | Crítica |
+| MOT-05 | Confirme uma atribuição. | Toast de sucesso; frete passa para `EM_ANDAMENTO`, as demais candidaturas pendentes são canceladas e a tela oferece apenas a finalização. | Crítica |
 | MOT-06 | Em uma nova atribuição, recuse o trabalho. | Toast de sucesso; estado é atualizado sem fechar incorretamente o frete de outro motorista. | Alta |
-| MOT-07 | Simule API indisponível ou lista vazia. | Página mostra estado de erro/vazio utilizável, sem travar o layout. | Média |
+| MOT-07 | Finalize uma entrega em andamento. | Toast de sucesso; frete passa para `FINALIZADO`, sai de trabalhos ativos e o motorista pode voltar a candidatar-se. | Crítica |
+| MOT-08 | Com frete `SELECIONADO` ou `EM_ANDAMENTO`, tente candidatar-se ou ser selecionado em outro frete. | API recusa a ação sem criar atribuição concorrente. | Crítica |
+| MOT-09 | Simule API indisponível ou lista vazia. | Página mostra estado de erro/vazio utilizável, sem travar o layout. | Média |
 
 ### E. Despachante: despacho e frota
 
@@ -136,6 +138,7 @@ Para cada caso crítico, registre **status**, **data**, **responsável** e **evi
 | DES-02 |  |  |  |
 | MOT-02 |  |  |  |
 | MOT-05 |  |  |  |
+| MOT-07 |  |  |  |
 | SEG-01 |  |  |  |
 | SEG-04 |  |  |  |
 

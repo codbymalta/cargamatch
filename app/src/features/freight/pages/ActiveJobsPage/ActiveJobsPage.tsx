@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import AppHeader from "@/src/components/AppHeader";
 import { EmptyState } from "@/src/components/EmptyState/EmptyState";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
 import { logoutSession } from "@/src/features/auth/services/authApi";
 import {
     confirmFreight,
+    completeFreight,
     listAssignedFreights,
     rejectFreight,
     listMyInterests,
+    removeCancelledInterest,
 } from "@/src/features/freight/services/freightApi";
 import type { ApplicationData } from "./components/ApplicationsPanel/ApplicationsPanel.types";
 import { toAssignedFreight, toApplicationData } from "@/src/features/freight/services/freightMapper";
@@ -42,6 +45,9 @@ export default function ActiveJobsPage() {
     const [isLoadingAssignments, setIsLoadingAssignments] = useState(true);
     const [assignmentsError, setAssignmentsError] = useState("");
     const [pendingAssignmentId, setPendingAssignmentId] = useState<number | null>(
+        null,
+    );
+    const [pendingApplicationRemovalId, setPendingApplicationRemovalId] = useState<number | null>(
         null,
     );
 
@@ -110,7 +116,7 @@ export default function ActiveJobsPage() {
             setAssignments((currentAssignments) =>
                 currentAssignments.map((assignment) =>
                     assignment.id === assignmentId
-                        ? { ...assignment, status: "FECHADO" }
+                        ? { ...assignment, status: "EM_ANDAMENTO" }
                         : assignment,
                 ),
             );
@@ -143,6 +149,48 @@ export default function ActiveJobsPage() {
             );
         } finally {
             setPendingAssignmentId(null);
+        }
+    }
+
+    async function handleCompleteAssignment(assignmentId: number) {
+        try {
+            setPendingAssignmentId(assignmentId);
+            setAssignmentsError("");
+
+            await completeFreight(assignmentId);
+
+            setAssignments((currentAssignments) =>
+                currentAssignments.filter((assignment) => assignment.id !== assignmentId),
+            );
+        } catch (error) {
+            setAssignmentsError(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível finalizar a entrega.",
+            );
+        } finally {
+            setPendingAssignmentId(null);
+        }
+    }
+
+    async function handleRemoveCancelledApplication(applicationId: number) {
+        try {
+            setPendingApplicationRemovalId(applicationId);
+
+            const response = await removeCancelledInterest(applicationId);
+
+            setApplications((currentApplications) =>
+                currentApplications.filter((application) => application.id !== applicationId),
+            );
+            toast.success(response.message);
+        } catch (error) {
+            toast.error(
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível remover a candidatura.",
+            );
+        } finally {
+            setPendingApplicationRemovalId(null);
         }
     }
 
@@ -222,6 +270,8 @@ export default function ActiveJobsPage() {
                         <ApplicationsPanel
                             applications={applications}
                             isLoading={isLoadingApplications}
+                            pendingRemovalId={pendingApplicationRemovalId}
+                            onRemoveCancelled={handleRemoveCancelledApplication}
                         />
                     )
                 ) : assignmentsError ? (
@@ -237,6 +287,7 @@ export default function ActiveJobsPage() {
                         pendingAssignmentId={pendingAssignmentId}
                         onAccept={handleAcceptAssignment}
                         onReject={handleRejectAssignment}
+                        onComplete={handleCompleteAssignment}
                     />
                 )}
             </TabPanel>

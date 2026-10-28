@@ -90,3 +90,33 @@ export async function listMyInterests(
     });
   }
 }
+
+export async function removeCancelledInterest(
+  req: Request<{ id: string }>,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ message: "Usuário não autenticado" });
+    return;
+  }
+
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message: paramsValidation.error.issues[0]?.message ?? "Identificador inválido.",
+    });
+    return;
+  }
+
+  try {
+    await interestService.removeCancelledInterest(
+      paramsValidation.data.id,
+      req.user.id,
+    );
+
+    res.json({ message: "Candidatura removida do histórico" });
+  } catch (error) {
+    sendServiceError(res, error);
+  }
+}

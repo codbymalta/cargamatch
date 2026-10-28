@@ -193,6 +193,38 @@ export async function rejectFreight(
   }
 }
 
+export async function completeFreight(
+  req: Request<{ id: string }>,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ message: "Usuário não autenticado" });
+    return;
+  }
+
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+
+  if (!paramsValidation.success) {
+    res.status(400).json({
+      message:
+        paramsValidation.error.issues[0]?.message ??
+        "Identificador inválido.",
+    });
+    return;
+  }
+
+  try {
+    const freight = await freightService.completeFreight(
+      paramsValidation.data.id,
+      req.user.id,
+    );
+
+    res.json({ message: "Entrega finalizada com sucesso", freight });
+  } catch (error) {
+    sendServiceError(res, error);
+  }
+}
+
 export async function listMyFreights(
   req: Request,
   res: Response,

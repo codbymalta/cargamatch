@@ -75,35 +75,35 @@ describe("AssignmentsPanel", () => {
         expect(onAccept).not.toHaveBeenCalled();
     });
 
-    it("hides action buttons for a closed freight", () => {
+    it("offers delivery completion for an in-progress freight", () => {
         // Arrange
         const onAccept = jest.fn();
         const onReject = jest.fn();
 
-        const closedAssignments = mockAssignments.map((assignment) => ({
+        const inProgressAssignments = mockAssignments.map((assignment) => ({
             ...assignment,
-            status: "FECHADO" as const,
+            status: "EM_ANDAMENTO" as const,
         }));
+        const onComplete = jest.fn();
 
         // Act
         render(
             <AssignmentsPanel
-                assignments={closedAssignments}
+                assignments={inProgressAssignments}
                 onAccept={onAccept}
                 onReject={onReject}
+                onComplete={onComplete}
             />,
         );
 
         // Assert
         expect(screen.getByText("Outros")).toBeInTheDocument();
 
-        expect(
-            screen.queryByRole("button", { name: /aceitar trabalho/i }),
-        ).not.toBeInTheDocument();
+        fireEvent.click(
+            screen.getByRole("button", { name: /finalizar entrega/i }),
+        );
 
-        expect(
-            screen.queryByRole("button", { name: /recusar/i }),
-        ).not.toBeInTheDocument();
+        expect(onComplete).toHaveBeenCalledWith(mockAssignments[0].id);
     });
     it("renders the loading state", () => {
         // Arrange

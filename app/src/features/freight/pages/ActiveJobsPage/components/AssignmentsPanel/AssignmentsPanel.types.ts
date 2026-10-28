@@ -1,4 +1,4 @@
-export type AssignmentStatus = "SELECIONADO" | "FECHADO";
+export type AssignmentStatus = "SELECIONADO" | "EM_ANDAMENTO";
 
 export interface AssignedFreight {
     id: number;
@@ -22,4 +22,5 @@ export interface AssignmentsPanelProps {
     pendingAssignmentId?: number | null;
     onAccept: (assignmentId: number) => void | Promise<void>;
     onReject: (assignmentId: number) => void | Promise<void>;
+    onComplete?: (assignmentId: number) => void | Promise<void>;
 }
