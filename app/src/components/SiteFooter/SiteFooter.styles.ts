@@ -10,4 +10,10 @@ export const Footer = styled.footer`
     color: #f7931e;
     font-weight: 700;
   }
+
+  p {
+    margin: 0;
+    line-height: 1.5;
+    text-align: center;
+  }
 `;

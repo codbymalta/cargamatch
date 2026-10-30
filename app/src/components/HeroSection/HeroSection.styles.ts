@@ -21,6 +21,11 @@ export const Container = styled.div`
   justify-content: space-between;
   padding: 2rem 4rem;
   box-sizing: border-box;
+
+  @media (max-width: 600px) {
+    padding: 1.5rem;
+    background-position: center;
+  }
 `;
 
 export const MainContent = styled.main`
@@ -38,6 +43,11 @@ export const StatusLog = styled.div`
   font-size: 1.1rem;
   line-height: 1.8;
   margin-bottom: 2.5rem;
+
+  @media (max-width: 600px) {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
 `;
 
 export const Actions = styled.div`
@@ -57,5 +67,12 @@ export const Actions = styled.div`
     width: 20px;
     height: 20px;
     object-fit: contain;
+  }
+
+  @media (max-width: 600px) {
+    button {
+      width: 100%;
+      padding: 0.95rem 1.5rem;
+    }
   }
 `;
