@@ -21,4 +21,8 @@ export const MainTitle = styled.h1`
     color: #f7931e;
     display: block;
   }
+
+  @media (max-width: 600px) {
+    font-size: clamp(2rem, 10vw, 2.5rem);
+  }
 `;
