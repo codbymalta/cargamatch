@@ -8,6 +8,7 @@ import {
     rejectFreight,
     listMyFreights,
     listAssignedFreights,
+    updateFreight,
 } from "../controllers/freightController.js";
 import authMiddleware from "../middlewares/authMiddleware.js";
 import roleMiddleware from "../middlewares/roleMiddleware.js";
@@ -17,6 +18,7 @@ router.post("/", authMiddleware,
     roleMiddleware("despachante"),
     createFreight
 );
+router.patch("/:id", authMiddleware, roleMiddleware("despachante"), updateFreight);
 router.patch("/:id/select-driver",
     authMiddleware,
     roleMiddleware("despachante"),

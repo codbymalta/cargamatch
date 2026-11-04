@@ -112,6 +112,55 @@ export const DispatchList = styled.section`
   gap: ${({ theme }) => theme.spacing.l};
 `;
 
+export const Summary = styled.section`
+  display: flex;
+  flex-wrap: wrap;
+  gap: ${({ theme }) => theme.spacing.m};
+  margin-bottom: ${({ theme }) => theme.spacing.l};
+
+  span {
+    padding: ${({ theme }) => `${theme.spacing.m} ${theme.spacing.l}`};
+    border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+    background-color: ${({ theme }) => theme.colors.background.card};
+    color: ${({ theme }) => theme.colors.text.primary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.s};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+  }
+`;
+
+export const SortBar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: ${({ theme }) => theme.spacing.m};
+  margin-bottom: ${({ theme }) => theme.spacing.l};
+
+  label {
+    color: ${({ theme }) => theme.colors.text.secondary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.s};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+  }
+
+  @media (max-width: 600px) {
+    align-items: stretch;
+    flex-direction: column;
+  }
+`;
+
+export const SortSelect = styled.select`
+  min-height: 44px;
+  padding: ${({ theme }) => `0 ${theme.spacing.m}`};
+  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  background: ${({ theme }) => theme.colors.background.card};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
 export const DispatchCard = styled.article`
   overflow: hidden;
   border: 1px solid ${({ theme }) => theme.colors.border.subtle};
@@ -161,6 +210,31 @@ export const StatusBadge = styled.span`
   font-family: ${({ theme }) => theme.typography.fontFamily.primary};
   font-size: ${({ theme }) => theme.typography.fontSize.m};
   font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+`;
+
+export const ProgressSteps = styled.div<{ $step: number }>`
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.spacing.s};
+  padding: ${({ theme }) => `${theme.spacing.m} ${theme.spacing.xl}`};
+  border-top: 1px solid ${({ theme }) => theme.colors.border.subtle};
+
+  span {
+    color: ${({ theme }) => theme.colors.text.secondary};
+    font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+    font-size: ${({ theme }) => theme.typography.fontSize.xs};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+    letter-spacing: ${({ theme }) => theme.typography.letterSpacing.wide};
+  }
+
+  span:nth-child(-n + ${({ $step }) => $step}) {
+    color: ${({ theme }) => theme.colors.brand.primary};
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: ${({ theme }) => theme.spacing.l};
+  }
 `;
 
 export const DispatchInfoGrid = styled.section`
@@ -342,5 +416,74 @@ export const EmptyMessage = styled.p`
   color: ${({ theme }) => theme.colors.text.secondary};
   font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
   font-size: ${({ theme }) => theme.typography.fontSize.s};
+`;
+
+export const EditButton = styled.button`
+  min-height: 44px;
+  margin-top: ${({ theme }) => theme.spacing.l};
+  padding: ${({ theme }) => `${theme.spacing.s} ${theme.spacing.l}`};
+  border: 1px solid ${({ theme }) => theme.colors.brand.primary};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.brand.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  cursor: pointer;
+
+  &:hover {
+    background: ${({ theme }) => `${theme.colors.brand.primary}18`};
+  }
+`;
+
+export const ModalBackdrop = styled.div`
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: ${({ theme }) => theme.spacing.l};
+  background: rgba(0, 0, 0, 0.72);
+`;
+
+export const ConfirmationModal = styled.section`
+  width: min(100%, 520px);
+  padding: ${({ theme }) => theme.spacing.xl};
+  border: 1px solid ${({ theme }) => theme.colors.brand.primary};
+  border-left: 5px solid ${({ theme }) => theme.colors.brand.primary};
+  background: ${({ theme }) => theme.colors.background.card};
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+
+  > .material-icons { color: ${({ theme }) => theme.colors.brand.primary}; font-size: 34px; }
+  h2 { margin: ${({ theme }) => `${theme.spacing.m} 0`}; color: ${({ theme }) => theme.colors.text.primary}; }
+  p, small { color: ${({ theme }) => theme.colors.text.secondary}; }
+  strong { color: ${({ theme }) => theme.colors.brand.primary}; }
+`;
+
+export const ConfirmationDetails = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.spacing.s};
+  margin: ${({ theme }) => `${theme.spacing.l} 0`};
+  padding: ${({ theme }) => theme.spacing.m};
+  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.secondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.s};
+`;
+
+export const ConfirmationActions = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: ${({ theme }) => theme.spacing.m};
+  margin-top: ${({ theme }) => theme.spacing.l};
+  > button { min-height: 48px; }
+`;
+
+export const CancelConfirmationButton = styled.button`
+  border: 1px solid ${({ theme }) => theme.colors.border.subtle};
+  background: transparent;
+  color: ${({ theme }) => theme.colors.text.primary};
+  font-family: ${({ theme }) => theme.typography.fontFamily.primary};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
+  cursor: pointer;
 `;
 

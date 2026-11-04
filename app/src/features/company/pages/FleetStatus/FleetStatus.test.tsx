@@ -115,6 +115,10 @@ describe("FleetStatus", () => {
             }),
         );
 
+        fireEvent.click(
+            await screen.findByRole("button", { name: /confirmar motorista/i }),
+        );
+
         await waitFor(() => {
             expect(mockSelectFreightDriver).toHaveBeenCalledWith(8, 12);
         });
@@ -131,7 +135,7 @@ describe("FleetStatus", () => {
         render(<FleetStatus />);
 
         expect(
-            await screen.findByText("NENHUM FRETE DESPACHADO"),
+            await screen.findByText("NENHUM FRETE ATIVO"),
         ).toBeInTheDocument();
     });
 
@@ -147,6 +151,30 @@ describe("FleetStatus", () => {
         await waitFor(() => {
             expect(mockListDispatcherFreights).toHaveBeenCalledTimes(1);
         });
+    });
+
+    it("orders active freights by highest remuneration", async () => {
+        const higherValueFreight = {
+            ...freight,
+            id: 9,
+            cargoType: "Carga urgente",
+            value: 5000,
+        };
+        mockListDispatcherFreights.mockResolvedValueOnce([
+            freight,
+            higherValueFreight,
+        ]);
+        mockListFreightInterests.mockResolvedValue({ freight, interests: [] });
+
+        render(<FleetStatus />);
+
+        await screen.findByText(/carga urgente/i);
+        fireEvent.change(screen.getByLabelText(/ordenar por/i), {
+            target: { value: "value" },
+        });
+
+        const cargoTitles = screen.getAllByRole("heading", { level: 2 });
+        expect(cargoTitles[0]).toHaveTextContent("Carga urgente");
     });
 
     it("ends the server session and redirects on logout", async () => {

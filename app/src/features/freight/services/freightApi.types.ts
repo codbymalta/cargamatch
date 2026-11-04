@@ -42,6 +42,10 @@ export interface ApiMessageResponse {
     message: string;
 }
 
+export type ApiFreightMessageResponse = ApiMessageResponse & {
+    freight: ApiDispatcherFreight;
+};
+
 export type ApiInterestStatus =
     | "PENDENTE"
     | "ACEITO"
