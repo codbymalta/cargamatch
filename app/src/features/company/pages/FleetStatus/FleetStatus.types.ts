@@ -1,4 +1,5 @@
 import type {
+    ApiDriver,
     ApiFreightStatus,
     ApiInterestStatus,
 } from "@/src/features/freight/services/freightApi.types";
@@ -20,5 +21,6 @@ export interface FleetDispatch {
     destination: string;
     value: number;
     deadline: string;
+    driver: ApiDriver | null;
     candidates: FleetCandidate[];
 }

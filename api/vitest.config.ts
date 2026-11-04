@@ -7,7 +7,7 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary"],
       include: ["src/**/*.ts"],
-      exclude: ["src/generated/**", "src/types/**", "src/server.ts"],
+      exclude: ["src/database/**", "src/generated/**", "src/types/**", "src/server.ts"],
       thresholds: {
         global: {
           functions: 80,

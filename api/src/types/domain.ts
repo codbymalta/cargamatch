@@ -43,6 +43,8 @@ export interface CreateFreightInput {
   deadline: string;
 }
 
+export type UpdateFreightInput = CreateFreightInput;
+
 export interface CreateInterestInput {
   freightId: number;
 }

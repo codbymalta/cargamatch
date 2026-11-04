@@ -11,6 +11,7 @@ const freightServiceMock = vi.hoisted(() => ({
   listOpenFreights: vi.fn(),
   rejectFreight: vi.fn(),
   selectDriver: vi.fn(),
+  updateFreight: vi.fn(),
 }));
 
 vi.mock("../src/services/freightService.js", () => freightServiceMock);
@@ -24,6 +25,7 @@ import {
   listMyFreights,
   rejectFreight,
   selectDriver,
+  updateFreight,
 } from "../src/controllers/freightController.js";
 
 function createResponse() {
@@ -95,6 +97,19 @@ describe("freightController", () => {
 
     expect(response.status).toHaveBeenCalledWith(400);
     expect(freightServiceMock.createFreight).not.toHaveBeenCalled();
+  });
+
+  it("updates a valid open freight for its dispatcher", async () => {
+    const response = createResponse();
+    freightServiceMock.updateFreight.mockResolvedValue({ id: 10 });
+    await updateFreight({ ...dispatcherRequest, params: { id: "10" }, body: {
+      origin: "Rio Grande", destination: "Porto Alegre", cargoType: "Carga geral",
+      containerType: "40 pés", containerQuantity: 1, weight: 20_000,
+      value: 2500, deadline: "2099-12-20",
+    } } as unknown as Request<{ id: string }>, response);
+
+    expect(freightServiceMock.updateFreight).toHaveBeenCalledWith(10, expect.any(Object), 20);
+    expect(response.json).toHaveBeenCalledWith(expect.objectContaining({ message: "Frete atualizado com sucesso" }));
   });
 
   it("lists open freights", async () => {

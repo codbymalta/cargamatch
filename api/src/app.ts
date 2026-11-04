@@ -10,6 +10,7 @@ import driverRoutes from "./routes/driverRoutes.js";
 import freightRoutes from "./routes/freightRoutes.js";
 import interestRoutes from "./routes/interestRoutes.js";
 import errorMiddleware from "./middlewares/errorMiddleware.js";
+import prisma from "./database/prismaClient.js";
 
 const requiredEnvironmentVariables = ["DATABASE_URL", "JWT_SECRET"];
 
@@ -62,8 +63,16 @@ app.use(cors({ origin: frontendUrl, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-app.get("/health", (_req, res) => {
-  res.json({ message: "Servidor CargaMatch rodando", status: "OK" });
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ message: "Servidor CargaMatch rodando", status: "OK" });
+  } catch {
+    res.status(503).json({
+      message: "Serviço temporariamente indisponível.",
+      status: "UNAVAILABLE",
+    });
+  }
 });
 
 app.use("/drivers", sensitiveRequestLimiter, driverRoutes);
