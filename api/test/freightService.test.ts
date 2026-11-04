@@ -28,6 +28,7 @@ import {
   confirmFreight,
   rejectFreight,
   selectDriver,
+  updateFreight,
 } from "../src/services/freightService.js";
 
 const openFreight = {
@@ -182,5 +183,31 @@ describe("freightService", () => {
       where: { id: 30 },
       data: { pendingSelection: false },
     });
+  });
+
+  it("updates an open freight that has no applications", async () => {
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.freight.findUnique.mockResolvedValue({ ...openFreight, origin: "Pelotas" });
+
+    const result = await updateFreight(10, {
+      origin: "Pelotas", destination: "Porto Alegre", cargoType: "Carga geral",
+      containerType: "40 pés", containerQuantity: 1, weight: 20_000,
+      value: 2_500, deadline: "2099-12-20",
+    }, 20);
+
+    expect(result).toMatchObject({ origin: "Pelotas" });
+    expect(prismaMock.freight.updateMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({ id: 10, dispatcherId: 20, status: "ABERTO", interests: { none: {} } }),
+    }));
+  });
+
+  it("blocks editing when the freight has applications or changed status", async () => {
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 0 });
+
+    await expect(updateFreight(10, {
+      origin: "Pelotas", destination: "Porto Alegre", cargoType: "Carga geral",
+      containerType: "40 pés", containerQuantity: 1, weight: 20_000,
+      value: 2_500, deadline: "2099-12-20",
+    }, 20)).rejects.toThrow("não pode mais ser editado");
   });
 });

@@ -1,5 +1,5 @@
-import FleetStatus from "@/src/features/company/pages/FleetStatus/FleetStatus";
+import { redirect } from "next/navigation";
 
 export default function DispatcherFleetPage() {
-  return <FleetStatus />;
+  redirect("/despachante/ativos");
 }

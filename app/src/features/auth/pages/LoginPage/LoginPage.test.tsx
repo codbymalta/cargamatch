@@ -341,7 +341,7 @@ describe("LoginPage", () => {
         // Assert
         await waitFor(() => {
             expect(mockReplace).toHaveBeenCalledWith(
-                "/despachante/frota",
+                "/despachante/ativos",
             );
         });
 

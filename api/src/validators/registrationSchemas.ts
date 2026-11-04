@@ -169,6 +169,8 @@ export const createFreightSchema = z.object({
         ),
 });
 
+export const updateFreightSchema = createFreightSchema;
+
 export const createInterestSchema = z.object({
     freightId: z
         .coerce

@@ -1,10 +1,11 @@
 import type { Request, Response } from "express";
 import { AppError } from "../errors/AppError.js";
 import * as freightService from "../services/freightService.js";
-import { createFreightSchema, routeIdSchema, selectDriverSchema } from "../validators/registrationSchemas.js";
+import { createFreightSchema, routeIdSchema, selectDriverSchema, updateFreightSchema } from "../validators/registrationSchemas.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
+  UpdateFreightInput,
 } from "../types/domain.js";
 
 function sendServiceError(res: Response, error: unknown): void {
@@ -54,6 +55,40 @@ export async function createFreight(
     res.status(500).json({
       message: "Erro interno do servidor.",
     });
+  }
+}
+
+export async function updateFreight(
+  req: Request<{ id: string }, unknown, UpdateFreightInput>,
+  res: Response,
+): Promise<void> {
+  if (!req.user) {
+    res.status(401).json({ message: "Usuário não autenticado" });
+    return;
+  }
+
+  const paramsValidation = routeIdSchema.safeParse(req.params);
+  const validation = updateFreightSchema.safeParse(req.body);
+
+  if (!paramsValidation.success || !validation.success) {
+    res.status(400).json({
+      message: !paramsValidation.success
+        ? paramsValidation.error.issues[0]?.message ?? "Identificador inválido."
+        : validation.error!.issues[0]?.message ?? "Dados inválidos.",
+    });
+    return;
+  }
+
+  try {
+    const freight = await freightService.updateFreight(
+      paramsValidation.data.id,
+      validation.data,
+      req.user.id,
+    );
+
+    res.json({ message: "Frete atualizado com sucesso", freight });
+  } catch (error) {
+    sendServiceError(res, error);
   }
 }
 

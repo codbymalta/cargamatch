@@ -1,11 +1,11 @@
 import styled from 'styled-components';
 
-export const Badge = styled.div`
+export const Badge = styled.div<{ $status: "checking" | "online" | "offline" }>`
   display: inline-block;
-  border: 1px solid #f7931e;
-  color: #f7931e;
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
+  border: 1px solid ${({ $status }) => $status === "online" ? "#36c275" : $status === "offline" ? "#ef5350" : "#f7931e"};
+  color: ${({ $status }) => $status === "online" ? "#36c275" : $status === "offline" ? "#ef5350" : "#f7931e"};
+  font-size: 0.9rem;
+  padding: 0.35rem 0.75rem;
   width: fit-content;
   margin-bottom: 1.5rem;
 `;

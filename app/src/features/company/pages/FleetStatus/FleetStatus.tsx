@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "react-hot-toast";
 import AppHeader from "@/src/components/AppHeader";
@@ -18,8 +18,30 @@ import type {
     ApiDispatcherFreight,
     ApiFreightInterest,
 } from "@/src/features/freight/services/freightApi.types";
-import type { FleetDispatch } from "./FleetStatus.types";
+import type { FleetCandidate, FleetDispatch } from "./FleetStatus.types";
 import * as S from "./FleetStatus.styles";
+
+type FleetStatusMode = "active" | "history";
+
+type FleetStatusProps = {
+    mode?: FleetStatusMode;
+};
+
+type SortOption = "priority" | "value" | "deadline" | "recent";
+
+const statusLabels = {
+    ABERTO: "ABERTO",
+    SELECIONADO: "AGUARDANDO ACEITE",
+    EM_ANDAMENTO: "EM ANDAMENTO",
+    FINALIZADO: "FINALIZADO",
+} as const;
+
+const statusStep = {
+    ABERTO: 1,
+    SELECIONADO: 2,
+    EM_ANDAMENTO: 3,
+    FINALIZADO: 4,
+} as const;
 
 function formatCurrency(value: number) {
     return new Intl.NumberFormat("pt-BR", {
@@ -46,6 +68,7 @@ function toFleetDispatch(
         destination: freight.destination,
         value: freight.value,
         deadline: freight.deadline,
+        driver: freight.driver,
         candidates: interests.map((interest) => ({
             id: interest.driver.id,
             name: interest.driver.name,
@@ -57,18 +80,25 @@ function toFleetDispatch(
     };
 }
 
-export default function FleetStatus() {
+export default function FleetStatus({ mode = "active" }: FleetStatusProps) {
     useRequireAuth("despachante");
 
     const router = useRouter();
     const [dispatches, setDispatches] = useState<FleetDispatch[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState("");
+    const [sortOption, setSortOption] = useState<SortOption>(
+        mode === "active" ? "priority" : "recent",
+    );
     const [assigningCandidateId, setAssigningCandidateId] = useState<number | null>(
         null,
     );
+    const [assignmentToConfirm, setAssignmentToConfirm] = useState<{
+        freightId: number;
+        candidate: FleetCandidate;
+    } | null>(null);
 
-    async function loadDispatches() {
+    const loadDispatches = useCallback(async () => {
         try {
             setIsLoading(true);
             setErrorMessage("");
@@ -82,7 +112,13 @@ export default function FleetStatus() {
                 }),
             );
 
-            setDispatches(dispatchesWithCandidates);
+            setDispatches(
+                dispatchesWithCandidates.filter((dispatch) =>
+                    mode === "active"
+                        ? dispatch.status !== "FINALIZADO"
+                        : dispatch.status === "FINALIZADO",
+                ),
+            );
         } catch (error) {
             setErrorMessage(
                 error instanceof Error
@@ -92,7 +128,7 @@ export default function FleetStatus() {
         } finally {
             setIsLoading(false);
         }
-    }
+    }, [mode]);
 
     useEffect(() => {
         const timeoutId = window.setTimeout(() => {
@@ -100,11 +136,19 @@ export default function FleetStatus() {
         }, 0);
 
         return () => window.clearTimeout(timeoutId);
-    }, []);
+    }, [loadDispatches]);
 
     function handleRefresh() {
         void loadDispatches();
     }
+
+    const sortedDispatches = [...dispatches].sort((first, second) => {
+        if (sortOption === "value") return second.value - first.value;
+        if (sortOption === "deadline") return new Date(first.deadline).getTime() - new Date(second.deadline).getTime();
+        if (sortOption === "recent") return second.id - first.id;
+
+        return statusStep[first.status] - statusStep[second.status];
+    });
 
     async function handleAssignDriver(freightId: number, driverId: number) {
         try {
@@ -113,6 +157,7 @@ export default function FleetStatus() {
             const response = await selectFreightDriver(freightId, driverId);
 
             toast.success(response.message);
+            setAssignmentToConfirm(null);
             await loadDispatches();
         } catch (error) {
             toast.error(
@@ -144,9 +189,16 @@ export default function FleetStatus() {
                         onClick: () => router.push("/despachante/fretes"),
                     },
                     {
-                        id: "fleet",
-                        label: "STATUS DE FROTA",
-                        active: true,
+                        id: "active",
+                        label: "FRETES ATIVOS",
+                        active: mode === "active",
+                        onClick: () => router.push("/despachante/ativos"),
+                    },
+                    {
+                        id: "history",
+                        label: "HISTÓRICO",
+                        active: mode === "history",
+                        onClick: () => router.push("/despachante/historico"),
                     },
                 ]}
                 account={{ label: "FUNÇÃO ATIVA", value: "DESPACHANTE" }}
@@ -161,8 +213,12 @@ export default function FleetStatus() {
                         </span>
 
                         <div>
-                            <h1>STATUS DE FROTA</h1>
-                            <p>&gt; MONITORANDO CARGAS DESPACHADAS E CANDIDATOS</p>
+                            <h1>{mode === "active" ? "FRETES ATIVOS" : "HISTÓRICO DE FRETES"}</h1>
+                            <p>
+                                {mode === "active"
+                                    ? "> MONITORE CANDIDATURAS, ACEITES E ENTREGAS EM CURSO"
+                                    : "> CONSULTE AS OPERAÇÕES JÁ FINALIZADAS"}
+                            </p>
                         </div>
                     </S.PageIntro>
 
@@ -211,8 +267,12 @@ export default function FleetStatus() {
                                 local_shipping
                             </span>
                         }
-                        title="NENHUM FRETE DESPACHADO"
-                        description="Publique um frete para acompanhar candidatos e atribuições."
+                        title={mode === "active" ? "NENHUM FRETE ATIVO" : "NENHUM FRETE FINALIZADO"}
+                        description={
+                            mode === "active"
+                                ? "Publique um frete para acompanhar candidatos e atribuições."
+                                : "Os fretes concluídos aparecerão aqui."
+                        }
                         action={
                             <Button
                                 type="button"
@@ -223,8 +283,29 @@ export default function FleetStatus() {
                         }
                     />
                 ) : (
+                    <>
+                    {mode === "active" && (
+                        <S.Summary aria-label="Resumo dos fretes ativos">
+                            <span>ABERTOS: {dispatches.filter((item) => item.status === "ABERTO").length}</span>
+                            <span>AGUARDANDO ACEITE: {dispatches.filter((item) => item.status === "SELECIONADO").length}</span>
+                            <span>EM ANDAMENTO: {dispatches.filter((item) => item.status === "EM_ANDAMENTO").length}</span>
+                        </S.Summary>
+                    )}
+                    <S.SortBar>
+                        <label htmlFor="freight-sort">ORDENAR POR</label>
+                        <S.SortSelect
+                            id="freight-sort"
+                            value={sortOption}
+                            onChange={(event) => setSortOption(event.target.value as SortOption)}
+                        >
+                            {mode === "active" && <option value="priority">PRIORIDADE OPERACIONAL</option>}
+                            <option value="value">MAIOR REMUNERAÇÃO</option>
+                            <option value="deadline">PRAZO MAIS PRÓXIMO</option>
+                            <option value="recent">{mode === "active" ? "MAIS RECENTES" : "FINALIZADOS MAIS RECENTES"}</option>
+                        </S.SortSelect>
+                    </S.SortBar>
                     <S.DispatchList>
-                        {dispatches.map((dispatch) => (
+                        {sortedDispatches.map((dispatch) => (
                             <S.DispatchCard key={dispatch.id}>
                                 <S.DispatchCardHeader>
                                     <div>
@@ -235,8 +316,15 @@ export default function FleetStatus() {
                                         <S.CargoType>{dispatch.cargoType}</S.CargoType>
                                     </div>
 
-                                    <S.StatusBadge>{dispatch.status}</S.StatusBadge>
+                                    <S.StatusBadge>{statusLabels[dispatch.status]}</S.StatusBadge>
                                 </S.DispatchCardHeader>
+
+                                <S.ProgressSteps $step={statusStep[dispatch.status]}>
+                                    <span>PUBLICADO</span>
+                                    <span>SELECIONADO</span>
+                                    <span>EM ANDAMENTO</span>
+                                    <span>FINALIZADO</span>
+                                </S.ProgressSteps>
 
                                 <S.DispatchInfoGrid>
                                     <S.InfoItem>
@@ -294,12 +382,19 @@ export default function FleetStatus() {
                                     </S.InfoItem>
                                 </S.DispatchInfoGrid>
 
+                                {mode === "active" && (
                                 <S.CandidateRoster>
                                     <S.RosterTitle>ROSTER DE CANDIDATOS</S.RosterTitle>
 
-                                    {dispatch.candidates.length === 0 ? (
+                                    {dispatch.status === "ABERTO" && dispatch.candidates.length === 0 ? (
                                         <S.EmptyMessage>
                                             Nenhum motorista demonstrou interesse neste frete.
+                                        </S.EmptyMessage>
+                                    ) : dispatch.status !== "ABERTO" ? (
+                                        <S.EmptyMessage>
+                                            {dispatch.driver
+                                                ? `MOTORISTA: ${dispatch.driver.name} — ${dispatch.driver.truckType}`
+                                                : "Aguardando atualização do frete."}
                                         </S.EmptyMessage>
                                     ) : (
                                         dispatch.candidates.map((candidate) => {
@@ -342,10 +437,10 @@ export default function FleetStatus() {
                                                                 candidate.id
                                                             }
                                                             onClick={() =>
-                                                                void handleAssignDriver(
-                                                                    dispatch.id,
-                                                                    candidate.id,
-                                                                )
+                                                                setAssignmentToConfirm({
+                                                                    freightId: dispatch.id,
+                                                                    candidate,
+                                                                })
                                                             }
                                                         >
                                                             {assigningCandidateId === candidate.id
@@ -357,12 +452,44 @@ export default function FleetStatus() {
                                             );
                                         })
                                     )}
+                                    {dispatch.status === "ABERTO" && dispatch.candidates.length === 0 && (
+                                        <S.EditButton
+                                            type="button"
+                                            onClick={() => router.push(`/despachante/fretes?editar=${dispatch.id}`)}
+                                        >
+                                            EDITAR FRETE
+                                        </S.EditButton>
+                                    )}
                                 </S.CandidateRoster>
+                                )}
                             </S.DispatchCard>
                         ))}
                     </S.DispatchList>
+                    </>
                 )}
             </S.Content>
+            {assignmentToConfirm && (
+                <S.ModalBackdrop>
+                    <S.ConfirmationModal role="dialog" aria-modal="true" aria-labelledby="assignment-title">
+                        <span className="material-icons" aria-hidden="true">person_add</span>
+                        <h2 id="assignment-title">CONFIRMAR ATRIBUIÇÃO</h2>
+                        <p>Deseja atribuir <strong>{assignmentToConfirm.candidate.name}</strong> a este frete?</p>
+                        <S.ConfirmationDetails>
+                            <span>CAMINHÃO: {assignmentToConfirm.candidate.truckType}</span>
+                            <span>CAPACIDADE: {assignmentToConfirm.candidate.capacity.toLocaleString("pt-BR")} KG</span>
+                        </S.ConfirmationDetails>
+                        <small>O motorista deverá confirmar a atribuição antes do início da entrega.</small>
+                        <S.ConfirmationActions>
+                            <S.CancelConfirmationButton type="button" onClick={() => setAssignmentToConfirm(null)}>
+                                CANCELAR
+                            </S.CancelConfirmationButton>
+                            <Button type="button" disabled={assigningCandidateId === assignmentToConfirm.candidate.id} onClick={() => void handleAssignDriver(assignmentToConfirm.freightId, assignmentToConfirm.candidate.id)}>
+                                {assigningCandidateId === assignmentToConfirm.candidate.id ? "ATRIBUINDO..." : "CONFIRMAR MOTORISTA"}
+                            </Button>
+                        </S.ConfirmationActions>
+                    </S.ConfirmationModal>
+                </S.ModalBackdrop>
+            )}
         </S.Page>
     );
 }

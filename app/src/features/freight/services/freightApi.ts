@@ -5,6 +5,7 @@ import type {
     ApiMessageResponse,
     ApiInterest,
     ApiDispatcherFreight,
+    ApiFreightMessageResponse,
     ApiFreightInterestsResponse,
     CreateFreightPayload,
 } from "./freightApi.types";
@@ -12,6 +13,13 @@ import type {
 export function createFreight(payload: CreateFreightPayload) {
     return apiClient<ApiMessageResponse>("/freights", {
         method: "POST",
+        body: JSON.stringify(payload),
+    });
+}
+
+export function updateFreight(freightId: number, payload: CreateFreightPayload) {
+    return apiClient<ApiFreightMessageResponse>(`/freights/${freightId}`, {
+        method: "PATCH",
         body: JSON.stringify(payload),
     });
 }

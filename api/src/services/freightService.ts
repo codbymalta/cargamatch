@@ -3,6 +3,7 @@ import { AppError } from "../errors/AppError.js";
 import type {
   CreateFreightInput,
   SelectDriverInput,
+  UpdateFreightInput,
 } from "../types/domain.js";
 
 function serializeFreightValue<T extends { value: unknown }>(freight: T) {
@@ -27,6 +28,43 @@ export async function createFreight(
       dispatcherId,
     },
   });
+
+  return serializeFreightValue(freight);
+}
+
+export async function updateFreight(
+  freightId: number,
+  data: UpdateFreightInput,
+  dispatcherId: number,
+) {
+  const updated = await prisma.freight.updateMany({
+    where: {
+      id: freightId,
+      dispatcherId,
+      status: "ABERTO",
+      interests: { none: {} },
+    },
+    data: {
+      ...data,
+      containerQuantity: Number(data.containerQuantity),
+      weight: Number(data.weight),
+      value: Number(data.value),
+      deadline: new Date(`${data.deadline}T00:00:00.000Z`),
+    },
+  });
+
+  if (updated.count !== 1) {
+    throw new AppError(
+      "Este frete não pode mais ser editado porque recebeu candidaturas ou mudou de status.",
+      409,
+    );
+  }
+
+  const freight = await prisma.freight.findUnique({ where: { id: freightId } });
+
+  if (!freight) {
+    throw new AppError("Frete não encontrado", 404);
+  }
 
   return serializeFreightValue(freight);
 }

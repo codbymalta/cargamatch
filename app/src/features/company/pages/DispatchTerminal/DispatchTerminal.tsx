@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import AppHeader from "@/src/components/AppHeader";
 import { Button } from "@/src/components/Button/Button";
 import { FormField } from "@/src/components/FormField/FormField";
@@ -10,7 +10,11 @@ import { Select } from "@/src/components/Select/Select";
 import { useRouter } from "next/navigation";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
 import { logoutSession } from "@/src/features/auth/services/authApi";
-import { createFreight } from "@/src/features/freight/services/freightApi";
+import {
+  createFreight,
+  listDispatcherFreights,
+  updateFreight,
+} from "@/src/features/freight/services/freightApi";
 import type { DispatchFormData } from "./DispatchTerminal.types";
 import * as S from "./DispatchTerminal.styles";
 
@@ -38,6 +42,21 @@ function getMinimumDeadline() {
   return tomorrow.toISOString().slice(0, 10);
 }
 
+function formatCurrencyInput(value: string) {
+  const sanitized = value.replace(/[^\d,]/g, "");
+  const [integerPart = "", decimalPart] = sanitized.split(",");
+  const normalizedInteger = integerPart.replace(/^0+(?=\d)/, "") || "0";
+  const formattedInteger = normalizedInteger.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+  return decimalPart === undefined
+    ? `R$ ${formattedInteger}`
+    : `R$ ${formattedInteger},${decimalPart.slice(0, 2)}`;
+}
+
+function parseCurrency(value: string) {
+  return Number(value.replace("R$", "").replace(/\./g, "").replace(",", ".").trim());
+}
+
 export default function DispatchTerminal() {
   useRequireAuth("despachante");
 
@@ -46,6 +65,36 @@ export default function DispatchTerminal() {
     useState<DispatchFormData>(initialFormData);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<SubmissionFeedback | null>(null);
+  const [editingFreightId, setEditingFreightId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const freightId = Number(new URLSearchParams(window.location.search).get("editar"));
+
+    if (!Number.isInteger(freightId) || freightId <= 0) return;
+
+    void listDispatcherFreights().then((freights) => {
+      const freight = freights.find((item) => item.id === freightId);
+
+      if (!freight || freight.status !== "ABERTO") {
+        setFeedback({ type: "error", message: "Este frete não está disponível para edição." });
+        return;
+      }
+
+      setEditingFreightId(freight.id);
+      setFormData({
+        origin: freight.origin,
+        destination: freight.destination,
+        cargoType: freight.cargoType,
+        containerType: freight.containerType,
+        containerQuantity: String(freight.containerQuantity),
+        weight: String(freight.weight),
+        value: formatCurrencyInput(String(freight.value)),
+        deadline: freight.deadline.slice(0, 10),
+      });
+    }).catch((error) => {
+      setFeedback({ type: "error", message: error instanceof Error ? error.message : "Não foi possível carregar o frete." });
+    });
+  }, []);
 
   function updateField<K extends keyof DispatchFormData>(
     field: K,
@@ -73,19 +122,24 @@ export default function DispatchTerminal() {
       setIsSubmitting(true);
       setFeedback(null);
 
-      const response = await createFreight({
+      const payload = {
         origin: formData.origin,
         destination: formData.destination,
         cargoType: formData.cargoType,
         containerType: formData.containerType,
         containerQuantity: Number(formData.containerQuantity),
         weight: Number(formData.weight),
-        value: Number(formData.value),
+        value: parseCurrency(formData.value),
         deadline: formData.deadline,
-      });
+      };
+      const response = editingFreightId
+        ? await updateFreight(editingFreightId, payload)
+        : await createFreight(payload);
 
       setFormData(initialFormData);
       setFeedback({ type: "success", message: response.message });
+      setEditingFreightId(null);
+      window.history.replaceState(null, "", "/despachante/fretes");
     } catch (error) {
       setFeedback({
         type: "error",
@@ -124,9 +178,14 @@ export default function DispatchTerminal() {
             onClick: () => router.push("/despachante/fretes"),
           },
           {
-            id: "fleet",
-            label: "STATUS DE FROTA",
-            onClick: () => router.push("/despachante/frota"),
+            id: "active",
+            label: "FRETES ATIVOS",
+            onClick: () => router.push("/despachante/ativos"),
+          },
+          {
+            id: "history",
+            label: "HISTÓRICO",
+            onClick: () => router.push("/despachante/historico"),
           },
         ]}
         account={{
@@ -145,8 +204,8 @@ export default function DispatchTerminal() {
           </S.IntroIcon>
 
           <div>
-            <h1>TERMINAL DE DESPACHO</h1>
-            <p>&gt; PREENCHA OS DADOS PARA PUBLICAR O FRETE</p>
+            <h1>{editingFreightId ? "EDITAR FRETE" : "TERMINAL DE DESPACHO"}</h1>
+            <p>&gt; {editingFreightId ? "ATUALIZE OS DADOS ENQUANTO O FRETE ESTIVER ABERTO" : "PREENCHA OS DADOS PARA PUBLICAR O FRETE"}</p>
           </div>
         </S.PageIntro>
 
@@ -285,14 +344,12 @@ export default function DispatchTerminal() {
                 <Input
                   id="value"
                   name="value"
-                  type="number"
-                  min="0.01"
-                  step="0.01"
+                  type="text"
                   inputMode="decimal"
-                  placeholder="0,00"
+                  placeholder="R$ 0,00"
                   value={formData.value}
                   onChange={(event) =>
-                    updateField("value", event.target.value)
+                    updateField("value", formatCurrencyInput(event.target.value))
                   }
                   required
                 />
@@ -331,7 +388,9 @@ export default function DispatchTerminal() {
               <span className="material-icons" aria-hidden="true">
                 send
               </span>
-              {isSubmitting ? "PUBLICANDO..." : "PUBLICAR FRETE"}
+              {isSubmitting
+                ? editingFreightId ? "ATUALIZANDO..." : "PUBLICANDO..."
+                : editingFreightId ? "SALVAR ALTERAÇÕES" : "PUBLICAR FRETE"}
             </Button>
 
             <S.AbortButton
