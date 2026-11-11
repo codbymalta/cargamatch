@@ -49,6 +49,22 @@ jobs:
       DATABASE_URL: mysql://cargamatch:ci-password@127.0.0.1:3306/cargamatch
       JWT_SECRET: cargamatch-ci-secret
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: cargamatch
+          MYSQL_USER: cargamatch
+          MYSQL_PASSWORD: ci-password
+          MYSQL_ROOT_PASSWORD: root-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     defaults:
       run:
         working-directory: api
@@ -73,8 +89,14 @@ jobs:
       - name: Generate Prisma client
         run: npm run prisma:generate
 
+      - name: Apply database migrations
+        run: npm run prisma:migrate:deploy
+
       - name: Run automated tests
         run: npm run test:coverage
+
+      - name: Run database integration tests
+        run: npm run test:integration
 
       - name: Build API
         run: npm run build

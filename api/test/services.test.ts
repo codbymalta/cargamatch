@@ -172,7 +172,7 @@ describe("interest service", () => {
   });
 
   it("returns freight candidates only to its dispatcher", async () => {
-    const freight = { id: 10, dispatcherId: 40 };
+    const freight = { id: 10, dispatcherId: 40, value: 2_500.5 };
     prismaMock.freight.findUnique.mockResolvedValue(freight);
     prismaMock.interest.findMany.mockResolvedValue([{ id: 30 }]);
 

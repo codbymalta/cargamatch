@@ -8,12 +8,7 @@ export function getSession() {
 }
 
 export async function logoutSession(): Promise<void> {
-    if (!apiUrl) {
-        return;
-    }
+    if (!apiUrl) throw new Error("A URL da API não está configurada.");
 
-    await fetch(`${apiUrl}/auth/logout`, {
-        method: "POST",
-        credentials: "include",
-    });
+    await apiClient<void>("/auth/logout", { method: "POST" });
 }

@@ -8,6 +8,7 @@ import { Input } from "@/src/components/Input/Input";
 import { ProgressBar } from "@/src/components/ProgressBar/ProgressBar";
 import { Select } from "@/src/components/Select/Select";
 import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { useRequireAuth } from "@/src/features/auth/hooks/useRequireAuth";
 import { logoutSession } from "@/src/features/auth/services/authApi";
 import {
@@ -161,8 +162,9 @@ export default function DispatchTerminal() {
   async function handleLogout() {
     try {
       await logoutSession();
-    } finally {
       router.replace("/login");
+    } catch {
+      toast.error("Não foi possível encerrar a sessão. Tente novamente.");
     }
   }
 

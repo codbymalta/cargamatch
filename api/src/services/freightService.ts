@@ -240,148 +240,94 @@ export async function confirmFreight(
   freightId: number,
   driverId: number,
 ) {
-  const freight = await prisma.freight.findUnique({
-    where: {
-      id: freightId,
-    },
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.freight.updateMany({
+      where: { id: freightId, driverId, status: "SELECIONADO" },
+      data: { status: "EM_ANDAMENTO" },
+    });
+
+    if (updated.count !== 1) {
+      const freight = await tx.freight.findUnique({ where: { id: freightId } });
+      if (!freight) throw new AppError("Frete não encontrado", 404);
+      if (freight.driverId !== driverId) {
+        throw new AppError("Você não foi selecionado para este frete", 403);
+      }
+      throw new AppError("Apenas fretes selecionados podem ser confirmados", 409);
+    }
+
+    await tx.interest.updateMany({
+      where: { driverId, freightId: { not: freightId }, status: "PENDENTE" },
+      data: { status: "CANCELADO" },
+    });
+
+    const freight = await tx.freight.findUnique({ where: { id: freightId } });
+    if (!freight) throw new AppError("Frete não encontrado", 404);
+    return serializeFreightValue(freight);
   });
-
-  if (!freight) {
-    throw new AppError("Frete não encontrado", 404);
-  }
-
-  if (freight.status !== "SELECIONADO") {
-    throw new AppError(
-      "Apenas fretes selecionados podem ser confirmados",
-      409,
-    );
-  }
-
-  if (freight.driverId !== driverId) {
-    throw new AppError(
-      "Você não foi selecionado para este frete",
-      403,
-    );
-  }
-
-  const [updatedFreight] = await prisma.$transaction([
-    prisma.freight.update({
-      where: {
-        id: freightId,
-      },
-      data: {
-        status: "EM_ANDAMENTO",
-      },
-    }),
-    prisma.interest.updateMany({
-      where: {
-        driverId,
-        freightId: { not: freightId },
-        status: "PENDENTE",
-      },
-      data: {
-        status: "CANCELADO",
-      },
-    }),
-  ]);
-
-  return serializeFreightValue(updatedFreight);
 }
 
 export async function rejectFreight(
   freightId: number,
   driverId: number,
 ) {
-  const freight = await prisma.freight.findUnique({
-    where: {
-      id: freightId,
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.freight.updateMany({
+      where: { id: freightId, driverId, status: "SELECIONADO" },
+      data: { driverId: null, status: "ABERTO" },
+    });
 
-  if (!freight) {
-    throw new AppError("Frete não encontrado", 404);
-  }
+    if (updated.count !== 1) {
+      const freight = await tx.freight.findUnique({ where: { id: freightId } });
+      if (!freight) throw new AppError("Frete não encontrado", 404);
+      if (freight.driverId !== driverId) {
+        throw new AppError("Você não foi selecionado para este frete", 403);
+      }
+      throw new AppError("Apenas fretes selecionados podem ser recusados", 409);
+    }
 
-  if (freight.status !== "SELECIONADO") {
-    throw new AppError(
-      "Apenas fretes selecionados podem ser recusados",
-      409,
-    );
-  }
-
-  if (freight.driverId !== driverId) {
-    throw new AppError(
-      "Você não foi selecionado para este frete",
-      403,
-    );
-  }
-
-
-  const [updatedFreight] = await prisma.$transaction([
-    prisma.freight.update({
-      where: {
-        id: freightId,
-      },
-      data: {
-        driverId: null,
-        status: "ABERTO",
-      },
-    }),
-    prisma.interest.update({
-      where: {
-        freightId_driverId: {
-          freightId,
-          driverId,
-        },
-      },
-      data: {
-        status: "RECUSADO",
-      },
-    }),
-    prisma.driver.update({
+    await tx.interest.updateMany({
+      where: { freightId, driverId, status: "ACEITO" },
+      data: { status: "RECUSADO" },
+    });
+    await tx.driver.update({
       where: { id: driverId },
       data: { pendingSelection: false },
-    }),
-  ]);
+    });
 
-  return serializeFreightValue(updatedFreight);
+    const freight = await tx.freight.findUnique({ where: { id: freightId } });
+    if (!freight) throw new AppError("Frete não encontrado", 404);
+    return serializeFreightValue(freight);
+  });
 }
 
 export async function completeFreight(
   freightId: number,
   driverId: number,
 ) {
-  const freight = await prisma.freight.findUnique({
-    where: { id: freightId },
-  });
-
-  if (!freight) {
-    throw new AppError("Frete não encontrado", 404);
-  }
-
-  if (freight.status !== "EM_ANDAMENTO") {
-    throw new AppError(
-      "Apenas fretes em andamento podem ser finalizados",
-      409,
-    );
-  }
-
-  if (freight.driverId !== driverId) {
-    throw new AppError("Você não foi selecionado para este frete", 403);
-  }
-
-  const [updatedFreight] = await prisma.$transaction([
-    prisma.freight.update({
-      where: { id: freightId },
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.freight.updateMany({
+      where: { id: freightId, driverId, status: "EM_ANDAMENTO" },
       data: { status: "FINALIZADO" },
-    }),
-    prisma.driver.update({
+    });
+
+    if (updated.count !== 1) {
+      const freight = await tx.freight.findUnique({ where: { id: freightId } });
+      if (!freight) throw new AppError("Frete não encontrado", 404);
+      if (freight.driverId !== driverId) {
+        throw new AppError("Você não foi selecionado para este frete", 403);
+      }
+      throw new AppError("Apenas fretes em andamento podem ser finalizados", 409);
+    }
+
+    await tx.driver.update({
       where: { id: driverId },
       data: { pendingSelection: false },
-    }),
-  ]);
+    });
 
-  return serializeFreightValue(updatedFreight);
+    const freight = await tx.freight.findUnique({ where: { id: freightId } });
+    if (!freight) throw new AppError("Frete não encontrado", 404);
+    return serializeFreightValue(freight);
+  });
 }
 
 export async function listFreightByDriver(driverId: number) {

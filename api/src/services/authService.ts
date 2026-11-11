@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import prisma from "../database/prismaClient.js";
+import { AppError } from "../errors/AppError.js";
 import type { LoginInput } from "../types/domain.js";
 import generateToken from "../utils/generateToken.js";
 
@@ -9,7 +10,7 @@ export async function login(data: LoginInput) {
     : await prisma.dispatcher.findUnique({ where: { email: data.email } });
 
   if (!userFound || !(await bcrypt.compare(data.password, userFound.password))) {
-    throw new Error("Email, senha ou perfil inválidos");
+    throw new AppError("Email, senha ou perfil inválidos", 401);
   }
 
   const { password: _password, ...user } = userFound;
