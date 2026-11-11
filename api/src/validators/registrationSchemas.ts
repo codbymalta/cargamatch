@@ -2,6 +2,11 @@ import { z } from "zod";
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
 
+function hasAtMostTwoDecimalPlaces(value: number) {
+    const cents = value * 100;
+    return Math.abs(cents - Math.round(cents)) < 0.0000001;
+}
+
 function isFutureDate(value: string) {
     const deadline = new Date(`${value}T00:00:00`);
     const today = new Date();
@@ -156,7 +161,7 @@ export const createFreightSchema = z.object({
         .number()
         .positive("O valor do frete deve ser maior que zero.")
         .refine(
-            (value) => Number.isInteger(value * 100),
+            hasAtMostTwoDecimalPlaces,
             "O valor do frete deve ter no máximo duas casas decimais.",
         ),
 

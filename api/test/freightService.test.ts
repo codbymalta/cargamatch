@@ -122,18 +122,18 @@ describe("freightService", () => {
     prismaMock.freight.findUnique.mockResolvedValue({
       ...openFreight,
       driverId: 30,
-      status: "SELECIONADO",
-    });
-    prismaMock.freight.update.mockResolvedValue({
-      ...openFreight,
-      driverId: 30,
       status: "EM_ANDAMENTO",
     });
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.interest.updateMany.mockResolvedValue({ count: 2 });
 
     const result = await confirmFreight(10, 30);
 
     expect(result).toMatchObject({ status: "EM_ANDAMENTO" });
+    expect(prismaMock.freight.updateMany).toHaveBeenCalledWith({
+      where: { id: 10, driverId: 30, status: "SELECIONADO" },
+      data: { status: "EM_ANDAMENTO" },
+    });
     expect(prismaMock.interest.updateMany).toHaveBeenCalledWith({
       where: { driverId: 30, freightId: { not: 10 }, status: "PENDENTE" },
       data: { status: "CANCELADO" },
@@ -143,16 +143,20 @@ describe("freightService", () => {
   it("reopens a rejected freight and releases the driver", async () => {
     prismaMock.freight.findUnique.mockResolvedValue({
       ...openFreight,
-      driverId: 30,
-      status: "SELECIONADO",
+      driverId: null,
+      status: "ABERTO",
     });
-    prismaMock.freight.update.mockResolvedValue({ ...openFreight, driverId: null });
-    prismaMock.interest.update.mockResolvedValue({ status: "RECUSADO" });
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 1 });
+    prismaMock.interest.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.driver.update.mockResolvedValue({ pendingSelection: false });
 
     const result = await rejectFreight(10, 30);
 
     expect(result).toMatchObject({ driverId: null, status: "ABERTO" });
+    expect(prismaMock.freight.updateMany).toHaveBeenCalledWith({
+      where: { id: 10, driverId: 30, status: "SELECIONADO" },
+      data: { driverId: null, status: "ABERTO" },
+    });
     expect(prismaMock.driver.update).toHaveBeenCalledWith({
       where: { id: 30 },
       data: { pendingSelection: false },
@@ -163,26 +167,64 @@ describe("freightService", () => {
     prismaMock.freight.findUnique.mockResolvedValue({
       ...openFreight,
       driverId: 30,
-      status: "EM_ANDAMENTO",
-    });
-    prismaMock.freight.update.mockResolvedValue({
-      ...openFreight,
-      driverId: 30,
       status: "FINALIZADO",
     });
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 1 });
     prismaMock.driver.update.mockResolvedValue({ pendingSelection: false });
 
     const result = await completeFreight(10, 30);
 
     expect(result).toMatchObject({ status: "FINALIZADO" });
-    expect(prismaMock.freight.update).toHaveBeenCalledWith({
-      where: { id: 10 },
+    expect(prismaMock.freight.updateMany).toHaveBeenCalledWith({
+      where: { id: 10, driverId: 30, status: "EM_ANDAMENTO" },
       data: { status: "FINALIZADO" },
     });
     expect(prismaMock.driver.update).toHaveBeenCalledWith({
       where: { id: 30 },
       data: { pendingSelection: false },
     });
+  });
+
+  it("rejects a repeated confirmation without changing related applications", async () => {
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.freight.findUnique.mockResolvedValue({
+      ...openFreight,
+      driverId: 30,
+      status: "EM_ANDAMENTO",
+    });
+
+    await expect(confirmFreight(10, 30)).rejects.toThrow(
+      "Apenas fretes selecionados podem ser confirmados",
+    );
+    expect(prismaMock.interest.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects a repeated refusal without releasing the driver twice", async () => {
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.freight.findUnique.mockResolvedValue({
+      ...openFreight,
+      driverId: 30,
+      status: "ABERTO",
+    });
+
+    await expect(rejectFreight(10, 30)).rejects.toThrow(
+      "Apenas fretes selecionados podem ser recusados",
+    );
+    expect(prismaMock.driver.update).not.toHaveBeenCalled();
+  });
+
+  it("rejects a repeated completion without releasing the driver twice", async () => {
+    prismaMock.freight.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.freight.findUnique.mockResolvedValue({
+      ...openFreight,
+      driverId: 30,
+      status: "FINALIZADO",
+    });
+
+    await expect(completeFreight(10, 30)).rejects.toThrow(
+      "Apenas fretes em andamento podem ser finalizados",
+    );
+    expect(prismaMock.driver.update).not.toHaveBeenCalled();
   });
 
   it("updates an open freight that has no applications", async () => {

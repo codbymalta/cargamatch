@@ -173,8 +173,9 @@ export default function FleetStatus({ mode = "active" }: FleetStatusProps) {
     async function handleLogout() {
         try {
             await logoutSession();
-        } finally {
             router.replace("/login");
+        } catch {
+            toast.error("Não foi possível encerrar a sessão. Tente novamente.");
         }
     }
 

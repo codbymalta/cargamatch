@@ -1,113 +1,142 @@
-# Guia de deploy acadêmico
+# Guia de deploy acadêmico — CargaMatch
 
-Este roteiro publica o monorepo para demonstração acadêmica. A combinação sugerida é **Vercel** para o frontend Next.js e **Railway** para a API Express e o MySQL. Ela mantém cada serviço no diretório correto sem exigir Docker neste MVP.
+Este guia descreve a infraestrutura usada na demonstração do MVP:
 
-> O plano gratuito e as cotas dos provedores podem mudar. Confira os limites atuais antes de publicar e nunca cadastre segredos reais no repositório, em capturas de tela ou em documentação.
+```text
+Cloudflare Pages (frontend estático) -> Render (API Express) -> Aiven (MySQL)
+```
+
+> Nunca versione `.env`, URI de banco, certificado CA, senhas, tokens ou valor
+> de `JWT_SECRET`. Se algum segredo aparecer em um commit, conversa, captura ou
+> log compartilhado, faça a rotação no provedor correspondente.
 
 ## 1. Pré-requisitos
 
-- A `main` deve estar atualizada e o GitHub Actions deve estar verde.
-- O repositório precisa estar conectado às contas dos provedores.
-- Defina uma URL final para o frontend, por exemplo `https://cargamatch.vercel.app`.
-- Gere um segredo JWT exclusivo, com pelo menos 32 bytes aleatórios:
+- `main` atualizada e GitHub Actions verde;
+- contas com acesso ao repositório, Aiven, Render e Cloudflare;
+- um serviço MySQL ativo no Aiven;
+- um segredo JWT único, gerado por exemplo com:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-## 2. Banco MySQL no Railway
+## 2. Banco MySQL no Aiven
 
-1. Crie um projeto no Railway.
-2. Adicione um serviço MySQL.
-3. Copie a URL de conexão fornecida pelo Railway para uso exclusivo como `DATABASE_URL` da API.
-4. Não execute o seed nessa base: ele limpa tabelas e é destinado apenas a ambientes descartáveis.
+1. Crie ou abra o serviço MySQL e espere o estado `Running`.
+2. Em **Connection information**, copie a Service URI para uso exclusivo como
+   `DATABASE_URL` da API.
+3. Baixe o CA certificate (`ca.pem`). Ele é necessário porque a API valida TLS
+   em produção.
+4. Converta o arquivo para Base64 sem expor o conteúdo:
 
-## 3. API no Railway
-
-1. No mesmo projeto, crie um serviço a partir do repositório GitHub.
-2. Configure **Root Directory** como `api`.
-3. Use Node 22 ou superior.
-4. Configure os comandos:
-
-```text
-Build: npm ci && npm run prisma:generate && npm run build
-Start: npm start
+```powershell
+$certificatePath = "$env:USERPROFILE\Downloads\ca.pem"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes($certificatePath)) | Set-Clipboard
 ```
 
-5. Antes do primeiro start da versão publicada, execute uma vez no ambiente da API:
+O conteúdo da área de transferência será o valor de `DATABASE_SSL_CA_BASE64` no
+Render. Não use `seed` nessa base: ele é destinado a ambientes descartáveis.
 
-```bash
-npm run prisma:migrate:deploy
-```
+## 3. API no Render
 
-Se o provedor oferecer uma etapa de pré-deploy, use esse comando nela. Ele aplica apenas migrations versionadas; nunca use `prisma migrate dev` ou `npm run seed` em produção.
+Crie **New > Web Service**, conecte o repositório e use:
 
-6. Cadastre as variáveis abaixo no painel da API:
+| Campo | Valor |
+| --- | --- |
+| Branch | `main` |
+| Root Directory | `api` |
+| Runtime | Node |
+| Build Command | `npm ci && npm run prisma:generate && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/health` |
+
+Cadastre as variáveis no serviço da API:
 
 ```env
 NODE_ENV=production
-DATABASE_URL=<URL_PRIVADA_DO_MYSQL>
-JWT_SECRET=<SEGREDO_ALEATORIO_GERADO>
-FRONTEND_URL=https://<DOMINIO_DO_FRONTEND>
+DATABASE_URL=<SERVICE_URI_PRIVADA_DO_AIVEN>
+DATABASE_SSL_CA_BASE64=<BASE64_DO_CA.pem>
+DATABASE_CONNECTION_LIMIT=3
+JWT_SECRET=<SEGREDO_ALEATORIO>
+FRONTEND_URL=https://<projeto>.pages.dev
 TRUST_PROXY=1
 SESSION_COOKIE_SAME_SITE=none
 ```
 
-`PORT` normalmente é fornecida pelo Railway e não deve ser fixada. A API já a utiliza. Anote a URL pública da API, por exemplo `https://cargamatch-api.up.railway.app`.
+O Render fornece `PORT`; a API a utiliza automaticamente. Não fixe `3333` em
+produção. Após salvar variáveis, faça redeploy e valide:
 
-## 4. Frontend no Vercel
-
-1. Importe o mesmo repositório no Vercel.
-2. Configure **Root Directory** como `app`.
-3. Mantenha os comandos padrão do Next.js ou use:
-
-```text
-Build: npm run build
-Start: npm start
+```powershell
+Invoke-RestMethod https://<servico>.onrender.com/health
 ```
 
-4. Defina a variável de ambiente de produção antes do deploy:
+O resultado esperado é `status: "OK"`. Esse endpoint consulta o banco; um
+`503` indica indisponibilidade da API ou da sua conexão com MySQL.
+
+## 4. Migrations de produção
+
+Antes de usar a aplicação, aplique as migrations versionadas uma vez, em uma
+máquina confiável:
+
+```powershell
+Set-Location api
+$env:DATABASE_URL = '<SERVICE_URI_PRIVADA_DO_AIVEN>'
+npm.cmd run prisma:migrate:deploy
+Remove-Item Env:DATABASE_URL
+```
+
+Use `prisma migrate deploy`, nunca `prisma migrate dev` em produção. Caso uma
+migration falhe, pare e investigue antes de usar `migrate resolve`.
+
+## 5. Frontend no Cloudflare Pages
+
+Em **Workers & Pages > Create > Pages > Connect to Git**, selecione o
+repositório e configure:
+
+| Campo | Valor |
+| --- | --- |
+| Production branch | `main` |
+| Framework preset | `Next.js (Static HTML Export)` |
+| Root directory | `app` |
+| Build command | `npm run build` |
+| Build output directory | `out` |
+
+Crie a variável de produção:
 
 ```env
-NEXT_PUBLIC_API_URL=https://<DOMINIO_DA_API>
+NEXT_PUBLIC_API_URL=https://<servico>.onrender.com
 ```
 
-`NEXT_PUBLIC_API_URL` é incorporada no build do Next.js. Toda alteração exige novo deploy do frontend.
+Esse valor é público e entra no bundle do navegador. Nunca coloque URI de banco
+ou segredo com o prefixo `NEXT_PUBLIC_`. Ao alterá-lo, publique novamente o
+frontend. Depois, atualize `FRONTEND_URL` no Render com a URL exata do Pages,
+sem barra no final.
 
-5. Faça o deploy e volte à API para confirmar que `FRONTEND_URL` corresponde **exatamente** ao domínio efetivamente publicado pelo Vercel, sem barra final.
+## 6. Cookies, CORS e validação
 
-## 5. Cookies, CORS e HTTPS
+O frontend e a API usam domínios diferentes. Por isso, em produção:
 
-Vercel e Railway usam domínios diferentes. Portanto, a configuração de produção proposta usa `SESSION_COOKIE_SAME_SITE=none`, que exige HTTPS, e o navegador envia a sessão somente quando o frontend faz requisições com credenciais. Ambos os provedores fornecem HTTPS nas URLs públicas.
+- `FRONTEND_URL` deve ser uma única origem explícita, nunca `*`;
+- requisições do frontend usam credenciais de cookie;
+- a sessão usa cookie `HttpOnly`, `Secure` e `SameSite=None`;
+- `TRUST_PROXY=1` preserva o comportamento de rate limit atrás do proxy.
 
-- Não use `*` em `FRONTEND_URL` nem em CORS.
-- Não exponha `JWT_SECRET` ou `DATABASE_URL` com prefixo `NEXT_PUBLIC_`.
-- Mantenha `TRUST_PROXY=1` atrás do proxy do provedor para que o rate limit identifique o IP corretamente.
-- Caso frontend e API sejam hospedados no mesmo site futuramente, `SESSION_COOKIE_SAME_SITE=lax` pode ser usado novamente.
+Valide em janela anônima:
 
-## 6. Validação pós-publicação
-
-Execute no ambiente publicado, em janela anônima e em navegador comum:
-
-- [ ] `GET https://<api>/health` responde `200` e `status: OK`.
-- [ ] Cadastro de motorista e de despachante funciona; duplicidades são recusadas.
-- [ ] Login não devolve token no corpo da resposta e não grava token no `localStorage` ou `sessionStorage`.
-- [ ] Após atualizar a página, a sessão continua válida; logout encerra a sessão.
-- [ ] Despachante publica frete com data futura e valor com duas casas.
-- [ ] Motorista consulta fretes, candidata-se, confirma e recusa uma atribuição nos cenários válidos.
-- [ ] Despachante vê somente candidatos de fretes próprios e os quatro campos aprovados: nome, cidade, caminhão e capacidade.
-- [ ] Outra origem não autorizada é rejeitada; rotas protegidas sem sessão retornam erro adequado.
-- [ ] Fluxo é utilizável em viewport de 360 px e em desktop.
-
-Registre a URL, data, navegador e resultado no roteiro de homologação. Não registre cookie, token, senha ou URL privada de banco como evidência.
+- [ ] `/health` retorna `200` e `status: OK`;
+- [ ] cadastro e login funcionam para motorista e despachante;
+- [ ] atualizar a página preserva a sessão; logout a encerra;
+- [ ] publicação, candidatura, seleção, confirmação/recusa e finalização seguem
+      os estados previstos no MVP;
+- [ ] dados sensíveis, senha e token não aparecem em respostas, armazenamento do
+      navegador ou logs compartilhados;
+- [ ] fluxo funciona em 360 px e desktop.
 
 ## 7. Atualização e rollback
 
-1. Valide alterações em branch e passe pela `homolog` antes de integrar à `main`.
-2. Confirme os checks do CI antes de publicar.
-3. Faça backup do banco antes de migrations destrutivas ou mudanças futuras de schema.
-4. Se uma publicação falhar, restaure o deployment anterior pelo painel do provedor e investigue os logs sem copiar segredos para issues.
-
-## 8. Limites conhecidos para apresentação
-
-Esta arquitetura é suficiente para demonstração acadêmica. Para produção comercial seriam necessários, entre outros, monitoramento, backup automatizado testado, rotação/revogação de sessão, logs estruturados, múltiplas instâncias com rate limit compartilhado e uma estratégia formal de recuperação de desastre.
+1. Desenvolva em branch, valide em `homolog` e integre em `main`.
+2. Espere os checks do CI antes do deploy automático.
+3. Faça backup antes de migrations destrutivas.
+4. Em falha de publicação, use o painel do provedor para restaurar o deployment
+   anterior e investigue logs sem expor segredos.

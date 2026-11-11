@@ -75,7 +75,9 @@ describe("account controllers", () => {
 
   it("returns unauthorized when authentication fails", async () => {
     const response = createResponse();
-    authServiceMock.login.mockRejectedValue(new Error("Credenciais inválidas"));
+    authServiceMock.login.mockRejectedValue(
+      new AppError("Email, senha ou perfil inválidos", 401),
+    );
 
     await login(
       { body: { email: "ana@teste.com", password: "senha-segura", role: "motorista" } } as Request,
@@ -86,6 +88,21 @@ describe("account controllers", () => {
     expect(response.json).toHaveBeenCalledWith({
       message: "Email, senha ou perfil inválidos",
     });
+  });
+
+  it("returns a sanitized server error when authentication fails unexpectedly", async () => {
+    const response = createResponse();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    authServiceMock.login.mockRejectedValue(new Error("Database unavailable"));
+
+    await login(
+      { body: { email: "ana@teste.com", password: "senha-segura", role: "motorista" } } as Request,
+      response,
+    );
+
+    expect(response.status).toHaveBeenCalledWith(500);
+    expect(response.json).toHaveBeenCalledWith({ message: "Erro interno do servidor." });
+    consoleError.mockRestore();
   });
 
   it("creates a valid driver account", async () => {
