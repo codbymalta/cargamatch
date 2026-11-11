@@ -7,6 +7,7 @@ import {
   sessionCookieName,
   sessionCookieOptions,
 } from "../utils/sessionCookie.js";
+import { AppError } from "../errors/AppError.js";
 
 export async function login(
   req: Request<unknown, unknown, LoginInput>,
@@ -31,10 +32,16 @@ export async function login(
       user: result.user,
       role: result.role,
     });
-  } catch {
-    res.status(401).json({
-      message: "Email, senha ou perfil inválidos",
-    });
+  } catch (error) {
+    if (error instanceof AppError && error.statusCode === 401) {
+      res.status(401).json({
+        message: "Email, senha ou perfil inválidos",
+      });
+      return;
+    }
+
+    console.error(error);
+    res.status(500).json({ message: "Erro interno do servidor." });
   }
 }
 

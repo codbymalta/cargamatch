@@ -70,7 +70,7 @@ export async function listInterestsByFreight(freightId: number, dispatcherId: nu
   }
 
   const interests = await prisma.interest.findMany({ where: { freightId: id }, include: { driver: { select: driverPublicSelect, } } });
-  return { freight, interests };
+  return { freight: serializeFreightValue(freight), interests };
 }
 
 export async function listInterestsByDriver(driverId: number) {

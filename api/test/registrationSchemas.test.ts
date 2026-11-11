@@ -17,6 +17,12 @@ describe("createFreightSchema", () => {
     expect(createFreightSchema.safeParse(validFreight).success).toBe(true);
   });
 
+  it("accepts a common value with two decimal places", () => {
+    expect(
+      createFreightSchema.safeParse({ ...validFreight, value: 1.15 }).success,
+    ).toBe(true);
+  });
+
   it("rejects a past or invalid deadline", () => {
     expect(
       createFreightSchema.safeParse({ ...validFreight, deadline: "2020-01-01" })

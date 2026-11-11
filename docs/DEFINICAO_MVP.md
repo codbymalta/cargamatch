@@ -10,7 +10,7 @@ Este documento delimita o produto que será apresentado no Projeto Integrador. E
 
 ## 1. Objetivo
 
-Validar um fluxo digital básico entre despachantes e motoristas: publicar um frete, receber candidaturas, selecionar um motorista e confirmar ou recusar a atribuição. O MVP registra a seleção; não acompanha a execução física da entrega até a sua conclusão.
+Validar um fluxo digital básico entre despachantes e motoristas: publicar um frete, receber candidaturas, selecionar um motorista e confirmar, recusar ou finalizar a atribuição. O MVP registra a conclusão informada pelo motorista, mas não acompanha a execução física por rastreamento, geolocalização ou aprovação operacional.
 
 ## 2. Perfis e funcionalidades
 
@@ -27,6 +27,7 @@ Validar um fluxo digital básico entre despachantes e motoristas: publicar um fr
 
 - Cadastra empresa e entra e sai da própria sessão.
 - Publica fretes com rota, carga, contêiner, peso, remuneração e prazo.
+- Edita somente fretes próprios `ABERTO` que ainda não receberam candidaturas.
 - Consulta os próprios fretes e seus candidatos.
 - Vê nome, cidade, tipo de caminhão e capacidade dos candidatos.
 - Seleciona um candidato elegível e acompanha o status da frota.
@@ -98,7 +99,7 @@ Enquanto houver um frete `SELECIONADO` ou `EM_ANDAMENTO`, o motorista não pode 
 
 - Aprovação da finalização pelo despachante ou cancelamento de entrega após confirmação.
 - Expiração automática, prazo de confirmação ou reabertura por temporizador.
-- Edição ou exclusão de frete publicado.
+- Exclusão de frete publicado e edição de frete que já recebeu candidatura ou mudou de status.
 - Avaliações, nota média, histórico ou total de entregas concluídas.
 - Compatibilidade automática por contêiner ou tipo de caminhão além da capacidade/peso.
 - Notificações em tempo real, chat, rastreamento, pagamento e consulta documental externa.
@@ -110,4 +111,4 @@ O MVP está pronto para apresentação quando os critérios de aceite forem veri
 
 ## 7. Rastreabilidade de escopo
 
-O documento de requisitos mais amplo menciona finalização, expiração, avaliações e disponibilidade operacional. Para este MVP, esses tópicos são evolução futura. Caso diagramas ainda exibam `Frete Finalizado` ou funcionalidades fora da seção 5, devem ser identificados como futuros ou atualizados antes da apresentação.
+O documento de requisitos mais amplo menciona expiração, avaliações e disponibilidade operacional. Para este MVP, esses tópicos são evolução futura. A finalização manual pelo motorista e a edição restrita de frete fazem parte do escopo definido neste documento. Caso diagramas exibam funcionalidades fora da seção 5, devem ser identificados como futuras ou atualizados antes da apresentação.
