@@ -1,7 +1,10 @@
 import { render } from "@/src/test-utils";
 import { ToastProvider } from "./ToastProvider";
 
-const toaster = jest.fn((_props: unknown) => null);
+const toaster = jest.fn((props: unknown) => {
+    void props;
+    return null;
+});
 
 jest.mock("react-hot-toast", () => ({ Toaster: (props: unknown) => toaster(props) }));
 
