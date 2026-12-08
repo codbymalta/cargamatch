@@ -22,7 +22,9 @@
   },
   "overrides": {
     "body-parser": "2.4.0",
-    "ip-address": "10.7.4"
+    "ip-address": "10.7.4",
+    "cross-spawn": "7.1.1",
+    "effect": "3.22.1"
   },
   "keywords": [],
   "author": "",
