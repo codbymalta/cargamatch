@@ -1,5 +1,7 @@
 # CargaMatch
 
+[![Continuous Integration](https://github.com/codbymalta/cargamatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/codbymalta/cargamatch/actions/workflows/ci.yml)
+
 O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** e **motoristas**. Despachantes publicam fretes, motoristas se candidatam e ambas as partes acompanham a atribuição até sua confirmação ou recusa.
 
 > Status: MVP para desenvolvimento e homologação local. Antes de expor a aplicação publicamente, revise as dependências, as variáveis de produção e a configuração de HTTPS.
@@ -70,6 +72,56 @@ flowchart TD
 ```
 
 Consulte também [ARCHITECTURE.md](ARCHITECTURE.md) para uma visão da comunicação entre as camadas.
+
+## Modelo de dados (DER)
+
+O diagrama abaixo resume o schema Prisma. Os atributos apresentados são uma seleção dos campos de negócio e das chaves.
+
+```mermaid
+erDiagram
+    DISPATCHER ||--o{ FREIGHT : publica
+    DRIVER o|--o{ FREIGHT : recebe
+    FREIGHT ||--o{ INTEREST : possui
+    DRIVER ||--o{ INTEREST : registra
+
+    DISPATCHER {
+        Int id PK
+        String companyName
+        String cnpj UK
+        String email UK
+    }
+    DRIVER {
+        Int id PK
+        String name
+        String cnh UK
+        String email UK
+        String plate UK
+        String renavam UK
+        Int capacity
+        Boolean pendingSelection
+    }
+    FREIGHT {
+        Int id PK
+        Int dispatcherId FK
+        Int driverId FK "opcional"
+        String origin
+        String destination
+        Int weight
+        Decimal value
+        DateTime deadline
+        FreightStatus status
+    }
+    INTEREST {
+        Int id PK
+        Int freightId FK
+        Int driverId FK
+        InterestStatus status
+    }
+```
+
+A entidade `Interest` possui uma restrição de unicidade composta por `freightId` e `driverId`, impedindo candidaturas duplicadas. Cada frete pertence a um despachante e pode ter um motorista atribuído; um motorista pode estar associado a vários fretes ao longo do tempo.
+
+Consulte o [schema Prisma](api/prisma/schema.prisma) para a definição completa.
 
 ## Preparação da máquina
 
