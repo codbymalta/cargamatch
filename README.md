@@ -1,8 +1,19 @@
 # CargaMatch
 
+[![Continuous Integration](https://github.com/codbymalta/cargamatch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/codbymalta/cargamatch/actions/workflows/ci.yml)
+
 O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** e **motoristas**. Despachantes publicam fretes, motoristas se candidatam e ambas as partes acompanham a atribuição até sua confirmação ou recusa.
 
 > Status: MVP para desenvolvimento e homologação local. Antes de expor a aplicação publicamente, revise as dependências, as variáveis de produção e a configuração de HTTPS.
+
+## Visão geral do projeto
+
+Desenvolvido como projeto integrador do curso Técnico em Desenvolvimento de Sistemas do Senac RS, o CargaMatch propõe centralizar a publicação de fretes, as candidaturas de motoristas e o acompanhamento das atribuições em uma plataforma web.
+
+- **Objetivo:** facilitar a conexão entre despachantes e motoristas de frete.
+- **Solução:** aplicação full-stack com perfis distintos, autenticação e acompanhamento do fluxo de fretes.
+- **Stack principal:** Next.js, React, TypeScript, Node.js, Express, Prisma ORM e MySQL.
+- **Qualidade:** testes automatizados no frontend e backend, documentação técnica e roteiro de homologação.
 
 ## Funcionalidades do MVP
 
@@ -43,7 +54,74 @@ O CargaMatch é um MVP de plataforma logística para aproximar **despachantes** 
 | `docs/`   | Documentação técnica e roteiro de homologação do MVP.                          |
 | `shared/` | Espaço reservado para contratos ou tipos compartilhados.                       |
 
+## Arquitetura do sistema
+
+O monorepo separa a interface web, a API REST e a persistência de dados. O diagrama representa a comunicação lógica entre as camadas, independentemente do ambiente de hospedagem.
+
+```mermaid
+flowchart TD
+    U[Motorista / Despachante] --> F[Frontend - Next.js / React]
+    F -->|HTTP com cookies| A[API REST - Express / TypeScript]
+    subgraph Backend
+        A --> M[Middlewares - autenticação e autorização]
+        M --> C[Controladores]
+        C --> S[Serviços e regras de negócio]
+        S --> P[Prisma ORM]
+    end
+    P --> D[(MySQL)]
+```
+
 Consulte também [ARCHITECTURE.md](ARCHITECTURE.md) para uma visão da comunicação entre as camadas.
+
+## Modelo de dados (DER)
+
+O diagrama abaixo resume o schema Prisma. Os atributos apresentados são uma seleção dos campos de negócio e das chaves.
+
+```mermaid
+erDiagram
+    DISPATCHER ||--o{ FREIGHT : publica
+    DRIVER o|--o{ FREIGHT : recebe
+    FREIGHT ||--o{ INTEREST : possui
+    DRIVER ||--o{ INTEREST : registra
+
+    DISPATCHER {
+        Int id PK
+        String companyName
+        String cnpj UK
+        String email UK
+    }
+    DRIVER {
+        Int id PK
+        String name
+        String cnh UK
+        String email UK
+        String plate UK
+        String renavam UK
+        Int capacity
+        Boolean pendingSelection
+    }
+    FREIGHT {
+        Int id PK
+        Int dispatcherId FK
+        Int driverId FK "opcional"
+        String origin
+        String destination
+        Int weight
+        Decimal value
+        DateTime deadline
+        FreightStatus status
+    }
+    INTEREST {
+        Int id PK
+        Int freightId FK
+        Int driverId FK
+        InterestStatus status
+    }
+```
+
+A entidade `Interest` possui uma restrição de unicidade composta por `freightId` e `driverId`, impedindo candidaturas duplicadas. Cada frete pertence a um despachante e pode ter um motorista atribuído; um motorista pode estar associado a vários fretes ao longo do tempo.
+
+Consulte o [schema Prisma](api/prisma/schema.prisma) para a definição completa.
 
 ## Preparação da máquina
 
@@ -69,8 +147,8 @@ mysql --version
 ### 1. Clone o repositório
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
-cd TDS1-PI-CargaMatch
+git clone https://github.com/codbymalta/cargamatch.git
+cd cargamatch
 ```
 
 ### 2. Crie o banco de dados
